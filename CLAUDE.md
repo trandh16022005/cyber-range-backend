@@ -1,460 +1,286 @@
 # CLAUDE.md
 
-# 1. Project Context
+Development instructions for AI coding agents working on the Cyber Range and Automated Defensive Skills Assessment System.
 
-This repository contains the backend of a **Cyber Range and Automated Defensive Skills Assessment System**.
+## 1. Project Context
 
-The system is designed for cybersecurity training and defensive-skill assessment in a controlled Cyber Range environment.
+This repository contains an integrated full-stack Cyber Range platform for controlled cybersecurity training and evidence-based defensive skills assessment.
 
-The backend is responsible for:
+Technology stack:
 
-- User and system-role management
-- Team management
-- Scenario management
-- Cyber Range and asset management
-- Exercise management
-- Event and evidence management
-- Automated assessment
-- Automated scoring
-- Incident report management
-- Audit logging
-- REST API for the frontend
+- Backend: Java 21, Spring Boot 4.1.1, Maven, Spring Security, Spring Data JPA.
+- Frontend: React 19, TypeScript, Vite, Tailwind CSS, React Router, Axios.
+- Database: PostgreSQL.
+- Laboratory runtime: Docker Compose and Python.
+- Authentication: JWT.
+- Development environment: Windows, PowerShell, IntelliJ IDEA.
 
-The system supports Red Team, Blue Team, and White Team roles within an exercise.
+Main application:
 
-## Exercise Roles
+- Frontend: http://127.0.0.1:5173
+- Backend: http://127.0.0.1:8080
+- API prefix: /api/v1
+- Database: cyber_range_db
+- Database schema: public
 
-- `RED` — performs attack activities defined by the exercise.
-- `BLUE` — performs defensive activities.
-- `WHITE` — administers, monitors, controls, and reviews the exercise.
+Current scenario implementations:
 
-White Team is an **exercise role**, not a system-level RBAC role.
+- SSH Security Incident Response.
+- Web Attack Scenario V1.
 
-## System Roles
+Both scenarios use shared management, evidence, assessment and scoring functionality.
 
-- `ADMIN`
-- `INSTRUCTOR`
-- `STUDENT`
+Do not assume that implemented functionality has completed acceptance testing.
 
-System roles and exercise roles are separate concepts.
+## 2. Working Principles
 
----
+- Focus on the user's current request.
+- Inspect only the source files and dependencies relevant to the task.
+- Do not read the entire repository or documentation directory unnecessarily.
+- Do not produce lengthy implementation plans unless requested.
+- Start implementation directly when requirements are sufficiently clear.
+- Prefer small, complete and maintainable changes.
+- Reuse existing components, services, APIs and database structures.
+- Do not rebuild functionality that already exists.
+- Do not perform unrelated refactoring.
+- Do not introduce unnecessary frameworks, dependencies or architectural patterns.
+- Ask for clarification only when an important requirement cannot be safely determined.
+- Respect the user's requested implementation scope and stopping point.
 
-# 2. Documentation and Source of Truth
+Current source code, configuration, database migrations and verified runtime behavior establish the implemented state.
 
-Before modifying code, read `CLAUDE.md` and the relevant documentation in `docs/`.
+Documentation describes intended behavior and may be outdated.
 
-The documentation is organized into the following groups.
+Consult relevant documentation only when needed to resolve business rules, architectural constraints or API requirements.
 
-## 2.1 Core Project Documentation
+Do not silently change important business rules when documentation and implementation conflict.
 
-These documents define the overall system:
-
-| Document | Purpose |
-|---|---|
-| [01-overview.md](docs/01-overview.md) | Project goals, scope, and core concepts |
-| [02-architecture.md](docs/02-architecture.md) | System architecture and component responsibilities |
-| [03-database.md](docs/03-database.md) | Database design and entity relationships |
-| [04-security.md](docs/04-security.md) | Authentication, authorization, and security rules |
-| [05-api.md](docs/05-api.md) | REST API contract |
-| [06-assessment-and-scoring.md](docs/06-assessment-and-scoring.md) | Overall assessment and scoring specification |
-| [07-project-structure-coding-convention.md](docs/07-project-structure-coding-convention.md) | Package structure and coding conventions |
-
-## 2.2 Blue Team Documentation
-
-Read these documents when implementing or modifying defensive workflows:
-
-| Document | Purpose |
-|---|---|
-| [Blue Team Overview](docs/blue-team/overview.md) | Blue Team responsibilities and defensive workflow |
-| [Detection](docs/blue-team/detection.md) | Detection concepts and defensive event analysis |
-| [Incident Response](docs/blue-team/incident-response.md) | Incident response and containment workflow |
-| [Blue Team Assessment](docs/blue-team/assessment.md) | Blue Team assessment and evaluation |
-
-## 2.3 Assessment Documentation
-
-Read these documents when working on assessment, scoring, or performance metrics:
-
-| Document | Purpose |
-|---|---|
-| [Assessment Engine](docs/assessment/assessment-engine.md) | Assessment Engine responsibilities and evaluation logic |
-| [Scoring](docs/assessment/scoring.md) | Scoring rules and score calculation |
-| [Metrics](docs/assessment/metrics.md) | Detection time, response time, and other assessment metrics |
-
-## 2.4 Scenario Documentation
-
-Read these documents when implementing or modifying scenario-related functionality:
-
-| Document | Purpose |
-|---|---|
-| [Scenario Overview](docs/scenarios/overview.md) | Scenario concepts and structure |
-| [Port Scanning](docs/scenarios/port-scanning.md) | Port scanning scenario |
-| [SSH Brute Force](docs/scenarios/ssh-brute-force.md) | SSH brute-force scenario |
-| [Web Attack](docs/scenarios/web-attack.md) | Web attack scenario |
-
-## 2.5 Documentation Reading Rules
-
-Select documents according to the task:
-
-- User or authentication tasks: read the relevant core, security, database, and API documents.
-- Blue Team tasks: read the relevant Blue Team documents and related assessment/scoring documents.
-- Assessment tasks: read the Assessment Engine, Scoring, Metrics, and overall assessment specification.
-- Scenario tasks: read Scenario Overview and the specific scenario document.
-- Database tasks: read the database design before changing entities or relationships.
-- API tasks: read the API contract before adding or modifying endpoints.
-
-Do not read every document unnecessarily. Read the documents that directly affect the requested task and its dependencies.
-
-## Documentation Priority
-
-When implementing a feature:
-
-1. Follow the existing project documentation.
-2. Follow the architecture and database design.
-3. Follow the API contract.
-4. Follow the security rules.
-5. Follow the relevant Blue Team, scenario, assessment, and scoring specifications.
-6. Follow the coding conventions.
-
-Do **not** invent a new architecture, database entity, API contract, security model, or assessment model when an existing design already defines it.
-
-If requirements conflict with the documentation, stop and ask for clarification instead of silently changing the architecture.
-
----
-
-# 3. Technology Stack
-
-The backend uses:
-
-- Java 21
-- Spring Boot
-- Spring Web
-- Spring Data JPA
-- Spring Security
-- JWT
-- Bean Validation
-- PostgreSQL
-- Maven
-- JUnit
-
-Use the existing dependencies and project configuration in `pom.xml`.
-
-Do not introduce a new framework, library, database, or architectural pattern unless explicitly requested.
-
----
-
-# 4. Architecture Rules
-
-The project follows a **package-by-feature** structure.
-
-Main modules include:
+## 3. Repository Structure
 
 ```text
-com.cyberrange.backend/
-├── auth/
-├── user/
-├── team/
-├── scenario/
-├── lab/
-├── event/
-├── assessment/
-├── scoring/
-├── report/
-├── common/
-└── config/
+src/main/java/com/cyberrange/backend/
+src/main/resources/
+src/test/
+
+frontend/src/features/
+frontend/src/layouts/
+frontend/src/routes/
+
+cyber-range-lab/
+cyber-range-lab/web/
+
+database/database.sql
+database/migrations/
+database/seeds/
+
+docs/
 ```
 
-A feature may contain:
+Use the actual repository structure when locating files.
 
-```text
-feature/
-├── controller/
-├── dto/
-├── entity/
-├── repository/
-├── service/
-└── mapper/
-```
+Backend dependencies are defined in `pom.xml`.
 
-## Layer Responsibilities
+Frontend dependencies are defined in `frontend/package.json` and its lockfile.
 
-### Controller
+## 4. Backend Rules
 
-Responsible for:
+Preserve the existing package-by-feature architecture.
 
-- HTTP endpoints
-- Request parameters
-- Request/response DTOs
-- HTTP status codes
+- Controllers handle HTTP requests and responses.
+- Services handle business logic, authorization and transactions.
+- Repositories handle persistence and database queries.
+- Entities represent persistent state.
+- DTOs define API contracts.
+- Mappers handle data conversion.
 
-Controllers should not contain complex business logic.
+Use constructor injection, Bean Validation and existing centralized exception handling.
 
-### Service
+Reuse the existing API response format and HTTP status conventions.
 
-Responsible for:
+Keep business logic out of controllers and mappers.
 
-- Business logic
-- Authorization decisions that depend on business context
-- Transaction boundaries
-- Coordination between repositories and other services
+Avoid oversized classes, duplicated logic and unnecessary abstractions.
 
-### Repository
+Use transactions for operations that must succeed or fail together.
 
-Responsible for:
+Do not hard-code database IDs, exercise IDs, team IDs, scenario IDs or assessment IDs.
 
-- Database access
-- Query methods
-- Persistence operations
+Do not change existing API contracts unnecessarily.
 
-Do not put business logic in repositories.
+When an API contract changes, update its actual consumers and relevant tests.
 
-### Entity
+## 5. Frontend Rules
 
-Responsible for:
+Use the existing React, TypeScript and Tailwind CSS architecture.
 
-- Database persistence mapping
-- Entity relationships
-- Persistent state
+Preserve existing authentication, routing, layouts and API client configuration.
 
-Do not expose JPA entities directly as public API contracts when DTOs are appropriate.
+- Reuse existing components and services.
+- Organize components by feature and responsibility.
+- Keep TypeScript types consistent with backend DTOs.
+- Separate API communication from presentation where appropriate.
+- Avoid excessively large page components.
+- Prefer readable formatting over compressed one-line implementations.
+- Use consistent naming, spacing, typography and interaction patterns.
+- Preserve existing application navigation.
 
-### DTO
+All functional UI elements must use actual backend data and supported API operations.
 
-Use DTOs for API requests and responses.
+Do not introduce mock APIs, hard-coded results, fake progress, fake alerts or fake scores into the main product.
 
-Do not allow API clients to directly control internal fields such as:
+Provide appropriate loading, empty, error and disabled states.
 
-- Assessment status
-- Awarded score
-- Total score
-- Audit information
-- System-controlled timestamps
+Explain why an action is unavailable when necessary.
 
-### Mapper
+Preserve unsaved student input during polling and refresh operations.
 
-Responsible for converting between:
+Prevent duplicate submissions and conflicting requests.
 
-```text
-Entity ↔ DTO
-```
+Frontend authorization improves usability but does not replace backend authorization.
 
-Do not put business logic in mappers.
+A feature is not integrated if users must manually enter hidden URLs, execute browser console scripts, use Postman or modify database records to complete normal application workflows.
 
----
+## 6. Database Rules
 
-# 5. Database Rules
+Use PostgreSQL and preserve the existing database architecture.
 
-The current V1 database design contains these main entities:
+Inspect the actual schema, entities and relevant migrations before changing persistence logic.
 
-```text
-users
-roles
-teams
-team_members
+- Do not assume that tables, columns or relationships exist.
+- Do not redesign the database to simplify a feature.
+- Do not duplicate shared entities for individual scenarios.
+- Do not hard-code primary keys.
+- Preserve foreign keys, uniqueness constraints and data integrity.
+- Keep Hibernate automatic schema creation and updates disabled.
 
-scenarios
-defensive_tasks
-assessment_criteria
+Database changes must use versioned SQL migrations.
 
-cyber_ranges
-assets
-services
+Scenario configuration belongs in appropriate seed or configuration scripts.
 
-exercises
-exercise_participants
+Before modifying the main `cyber_range_db`:
 
-events
-evidence
+1. Inspect the current schema and migration state.
+2. Create and verify a database backup.
+3. Obtain user approval for the migration.
+4. Apply only the required migration.
+5. Validate schema compatibility and application behavior.
 
-assessments
-assessment_results
-assessment_scores
+Never reset, truncate, recreate or delete existing application data without explicit authorization.
 
-incident_reports
-audit_logs
-```
+Use an isolated database for destructive or integration tests.
 
-Do not create separate tables for:
+Do not treat isolated database testing as a replacement for main product integration.
 
-```text
-red_teams
-blue_teams
-white_teams
-attack_scenarios
-scores
-assessment_reviews
-linux_servers
-windows_servers
-web_servers
-database_servers
-ssh_servers
-active_directory
-```
+## 7. Security Rules
 
-unless the architecture documentation is explicitly changed.
+System roles:
 
-## Important Relationships
-
-- Users belong to teams through `team_members`.
-- Scenarios define reusable exercise templates.
-- Exercises are actual executions of scenarios.
-- Exercise participants connect users to exercises and define exercise roles.
-- Events represent observed/raw events.
-- Evidence represents assessment-relevant evidence.
-- Assessment results represent defensive task assessment outcomes.
-- Assessment scores represent awarded points.
-- Incident reports represent Blue Team reporting.
-- Audit logs record security-sensitive system actions.
-
-The existing database design is the source of truth for entity fields, relationships, constraints, and table mappings.
-
-Do not assume a field or relationship exists without checking `docs/03-database.md` and the existing SQL schema.
-
-Do not change the database schema merely to simplify an implementation.
-
----
-
-# 6. Security Rules
-
-Security rules defined in `docs/04-security.md` must be enforced server-side.
-
-## Authentication
-
-Use JWT-based authentication for the V1 API.
-
-Passwords must:
-
-- Never be stored in plaintext.
-- Never be logged.
-- Never be returned through API responses.
-
-## Authorization
-
-System RBAC:
-
-```text
-ADMIN
-INSTRUCTOR
-STUDENT
-```
+- ADMIN
+- INSTRUCTOR
+- STUDENT
 
 Exercise roles:
 
-```text
-RED
-BLUE
-WHITE
-```
+- RED
+- BLUE
+- WHITE
 
-Do not treat an exercise role as a system role.
+System roles and exercise roles are separate concepts.
 
-For exercise-specific authorization, verify the user's participation in the specific exercise.
+WHITE is not a system-level RBAC role.
 
-Do not rely only on a role value supplied by the client.
+Enforce authorization on the backend.
 
-## Exercise Isolation
+Validate resource ownership, exercise participation, assigned team, exercise role and applicable state before allowing restricted operations.
 
-A user must only access exercises and resources they are authorized to access.
+Prevent unauthorized access to another exercise or team's events, evidence, reports, submissions and assessment results.
 
-Do not expose another exercise's:
+Do not trust client-provided ownership, roles, scores, task completion or performance metrics.
 
-- Events
-- Evidence
-- Assessment results
-- Scores
-- Incident reports
-- Participants
+Keep user authentication separate from trusted Runner and laboratory service authentication.
 
-## Server-Controlled Assessment
+Never expose or commit:
 
-Clients must not be allowed to directly submit:
+- Passwords.
+- JWT signing keys.
+- Access tokens.
+- Service tokens.
+- Database credentials.
+- API keys.
+- Sensitive configuration.
 
-- Final score
-- Awarded score
-- Assessment result
-- Task completion status
-- Detection time
-- Response time
+Do not log secrets or expose internal exception details through API responses.
 
-These values must be calculated or validated by the backend.
+Preserve auditability for sensitive operations.
 
-## Audit
+Do not weaken authorization, validation or isolation to make a test pass.
 
-Sensitive actions should be auditable.
+## 8. Exercise and Laboratory Rules
 
-Examples include:
+A Scenario defines reusable training requirements.
 
-- Login/security events
-- Exercise state changes
-- Participant changes
-- Assessment operations
-- Score-related operations
-- Administrative operations
+An Exercise represents an execution of a Scenario.
 
-Never put passwords, JWTs, secrets, or other sensitive credentials into logs.
+Exercise lifecycle, laboratory lifecycle, practice state and assessment state are separate concepts.
 
----
+Use existing state transitions and validate their prerequisites.
 
-# 7. Assessment and Scoring Rules
+Do not introduce new states without a clear requirement.
 
-The Assessment Engine and Scoring Engine are separate components.
-
-The pipeline is:
+Preserve the integrated workflow:
 
 ```text
-Cyber Range
-    ↓
-Events
-    ↓
-Evidence
-    ↓
-Assessment Engine
-    ↓
-Assessment Result
-    ↓
-Scoring Engine
-    ↓
-Assessment Score
-    ↓
-Report
+Exercise preparation
+    -> Assessment initialization
+    -> Lab startup and readiness
+    -> Practice approval
+    -> Controlled training simulation
+    -> Event collection
+    -> Defensive investigation
+    -> Evidence and incident report
+    -> Assessment and scoring
+    -> Instructor review
+    -> Score publication
 ```
 
-Read the following documents before changing this functionality:
+Use the existing Runner and Docker laboratory architecture.
 
-- `docs/06-assessment-and-scoring.md`
-- `docs/assessment/assessment-engine.md`
-- `docs/assessment/scoring.md`
-- `docs/assessment/metrics.md`
-- `docs/blue-team/assessment.md`
+Keep training environments isolated.
 
-## Important Distinction
+Only support authorized, controlled simulations and benign laboratory validation.
 
-Do not confuse:
+Do not introduce arbitrary offensive execution, external targeting or unrestricted command interfaces.
 
-```text
-Raw Event
-Evidence
-Assessment Result
-Score
-```
+Distinguish synthetic training events from observed service activity.
 
-They are different concepts.
+Do not fabricate laboratory readiness, heartbeat, connection status or event observations.
 
-## Assessment Engine
+Preserve evidence, submissions and assessment history when stopping or restarting laboratories.
 
-The Assessment Engine determines whether a defensive task has been completed based on observable evidence and configured assessment criteria.
+Do not remove Docker volumes or historical data without explicit authorization.
 
-It must not depend on a value submitted by the client.
+Reuse shared laboratory functionality where appropriate.
 
-## Scoring Engine
+## 9. Assessment and Scoring Rules
 
-The Scoring Engine calculates points after assessment results are determined.
+Assessment and Scoring have different responsibilities.
 
-The client must never be trusted to calculate or submit the final score.
+- Assessment evaluates defensive task outcomes.
+- Scoring determines awarded points.
+- Events represent training observations.
+- Evidence supports assessment decisions.
 
-## Assessment Result Statuses
+Use scenario-specific Defensive Tasks, Assessment Criteria and Scoring Rules.
 
-The only valid V1 Assessment Result statuses are:
+Do not apply one fixed task list or scoring configuration to every scenario.
+
+Reuse the existing assessment and scoring engine.
+
+Do not create a separate scoring engine for each scenario.
+
+Preserve existing rule-based scoring and evidence verification requirements.
+
+Assessment Result statuses:
 
 ```text
 PENDING
@@ -464,648 +290,198 @@ FAILED
 NOT_APPLICABLE
 ```
 
-Do not introduce `NOT_COMPLETED` or other status values without an approved documentation change.
+Rules:
 
-`PENDING` and `IN_PROGRESS` must not automatically be treated as `FAILED`.
+- PENDING and IN_PROGRESS must not automatically become FAILED.
+- NOT_APPLICABLE is excluded from earned and applicable maximum points.
+- Awarded points must not exceed configured maximum points.
+- Do not award the same points more than once.
+- Support partial scoring according to configured criteria.
+- Preserve valid manual scores during automated recalculation.
+- Keep scores traceable to their supporting evidence.
+- Do not accept student-provided scores as authoritative.
 
-`NOT_APPLICABLE` means the task does not apply to the current exercise assessment. It must be deliberately determined and justified, not selected freely by a participant.
-
-Where supported by the database design, record the reason and audit relevant changes to applicability.
-
-## Exercise Statuses
-
-Exercise status is separate from Assessment Result status.
-
-The valid V1 Exercise statuses are:
+Score sources:
 
 ```text
-CREATED
-READY
-RUNNING
-PAUSED
-STOPPED
-COMPLETED
-CANCELLED
+UNASSESSED
+AUTOMATED
+MANUAL
 ```
 
-`RESET` is an action, not an Exercise status.
+Normalized score:
 
-After a successful reset, the Exercise returns to `READY`. If environment initialization is unsuccessful, it returns to `CREATED`.
+```text
+(Earned Points / Applicable Maximum Points) * 100
+```
 
-Do not mix Exercise lifecycle states with defensive task assessment states.
+When applicable maximum points equal zero, the normalized score is unavailable.
 
-## V1 Task Scoring
+Preserve the distinction between provisional, reviewed and published results.
 
-The current V1 task weights are:
+Do not finalize unresolved applicable tasks.
 
-| Defensive Task | Maximum Points |
+Preserve submission versions, review history, instructor feedback and published results.
+
+Calculate detection and response metrics from reliable timestamps and scenario evidence.
+
+Do not fabricate unavailable metrics.
+
+Do not change scenario weights or scoring rules without explicit authorization.
+
+## 10. Scenario-Specific Constraints
+
+### SSH Security Incident Response
+
+Preserve the existing SSH defensive workflow, laboratory integration, evidence collection, assessment and review behavior.
+
+Do not introduce regressions when modifying shared components.
+
+### Web Attack Scenario V1
+
+Preserve the existing Web practice workflow:
+
+- Assigned student exercises.
+- Laboratory readiness and practice approval.
+- Controlled training simulation.
+- Alert and log monitoring.
+- Defensive investigation.
+- Evidence selection.
+- Incident report submission.
+- Assessment, instructor review and publication.
+
+Current Web V1 scoring configuration:
+
+| Category | Maximum Points |
 |---|---:|
-| Detect port scan | 10 |
-| Detect brute force | 10 |
-| Detect web attack | 15 |
-| Identify compromised host | 15 |
-| Isolate attacked host | 20 |
-| Recover service | 20 |
-| Incident report | 10 |
-| **Total** | **100** |
+| Detect Web Attack | 15 |
+| Incident Report | 10 |
+| Total Raw Score | 25 |
 
-These weights are configured task maximums. Do not award the same task weight repeatedly through multiple criteria.
+Normalize the raw score to a 100-point scale.
 
-Assessment criteria determine whether the task has been completed. The Scoring Engine awards the configured task points according to the V1 scoring rules.
+Affected application identification supports the configured assessment criteria and must not introduce an additional scoring category without approval.
 
-## NOT_APPLICABLE Scoring Rule
+Do not expose Blue Team private investigation data to Red Team participants.
 
-Tasks with status `NOT_APPLICABLE` must be excluded from both:
+Do not assume Web V1 has completed end-to-end acceptance.
 
-- Total earned points.
-- Applicable maximum points.
+## 11. Testing and Product Integration
 
-The final score is normalized against the maximum points of applicable tasks:
+Run validation appropriate to the changed scope.
 
-```text
-Applicable Maximum Points =
-    Sum of maximum points for tasks not marked NOT_APPLICABLE
+Backend compilation:
 
-Final Score =
-    (Total Earned Points / Applicable Maximum Points) × 100
+```powershell
+.\mvnw.cmd clean compile
 ```
 
-Example:
-
-```text
-All task weights                         = 100
-One task marked NOT_APPLICABLE           = 10
-Applicable maximum points                = 90
-Total earned points                      = 75
-
-Final Score = (75 / 90) × 100 = 83.33
-```
-
-If the applicable maximum points equal zero, the final score must be unavailable/undefined. Do not divide by zero or represent the result as `NaN` or an artificial score of zero.
-
-## Task Scoring and Finalization
-
-For V1 binary task scoring:
-
-- `COMPLETED`: earns the configured task maximum points.
-- `FAILED`: earns zero points.
-- `NOT_APPLICABLE`: excluded from the numerator and denominator.
-- `PENDING`: not finalized.
-- `IN_PROGRESS`: not finalized.
-
-Do not automatically convert unresolved tasks into `FAILED`.
-
-A final score must not be marked as finalized while applicable tasks remain `PENDING` or `IN_PROGRESS`. A provisional score may be displayed during an exercise, but it must be clearly identified as provisional.
-
-Awarded points must never exceed the configured maximum points.
-
-Do not duplicate a task's maximum points across multiple assessment criteria.
-
-## Time Metrics
-
-Detection time:
-
-```text
-Detection Time = T_detect - T_attack
-```
-
-Response time:
-
-```text
-Response Time = T_response - T_detect
-```
-
-Store timestamps and calculated durations according to the database design.
-
-Use `docs/assessment/metrics.md` as the detailed reference for metric definitions and calculations.
-
----
-
-# 8. Blue Team Rules
-
-Blue Team functionality must follow the specifications in:
-
-```text
-docs/blue-team/overview.md
-docs/blue-team/detection.md
-docs/blue-team/incident-response.md
-docs/blue-team/assessment.md
-```
-
-Important principles:
-
-- Blue Team performs defensive activities within an assigned exercise.
-- Detection must be based on observable events and evidence.
-- Incident response must follow the documented defensive workflow.
-- Assessment must evaluate defensive outcomes using configured criteria.
-- Assessment results must remain traceable to their supporting evidence.
-- White Team reviews and monitors exercise results.
-
-Do not introduce unrelated offensive functionality into Blue Team modules.
-
-Do not treat a participant's unverified claim as sufficient evidence of task completion.
-
----
-
-# 9. Scenario Rules
-
-Scenario functionality must follow:
-
-```text
-docs/scenarios/overview.md
-docs/scenarios/port-scanning.md
-docs/scenarios/ssh-brute-force.md
-docs/scenarios/web-attack.md
-```
-
-V1 scenarios include:
-
-- Port Scanning
-- SSH Brute Force
-- Web Attack
-
-Important principles:
-
-- A Scenario is a reusable exercise template.
-- An Exercise is an execution of a Scenario.
-- Scenario tasks and assessment criteria must follow the documented design.
-- Scenario-specific assessment rules must not conflict with the overall assessment specification.
-- Do not hard-code scenario IDs or task IDs as the only way to identify scenario behavior.
-
-When adding or changing a scenario, check its relationship with defensive tasks, assessment criteria, events, and evidence.
-
----
-
-# 10. API Rules
-
-Follow the API contract defined in:
-
-```text
-docs/05-api.md
-```
-
-Use the `/api/v1` API prefix.
-
-Use REST-style resource endpoints.
-
-Examples of resource groups:
-
-```text
-/api/v1/auth
-/api/v1/users
-/api/v1/teams
-/api/v1/scenarios
-/api/v1/cyber-ranges
-/api/v1/exercises
-/api/v1/events
-/api/v1/assessment
-/api/v1/incident-reports
-/api/v1/audit-logs
-```
-
-Use action endpoints only when an operation represents a state transition.
-
-Examples:
-
-```text
-POST /api/v1/exercises/{id}/start
-POST /api/v1/exercises/{id}/pause
-POST /api/v1/exercises/{id}/resume
-POST /api/v1/exercises/{id}/stop
-POST /api/v1/exercises/{id}/reset
-```
-
-Do not create unnecessary endpoints.
-
-Before adding a new endpoint, check whether the existing API contract already covers the requirement.
-
----
-
-# 11. Validation and Error Handling
-
-Use Bean Validation for API input validation.
-
-Examples:
-
-java
-@NotBlank
-@Email
-@Size
-@NotNull
-```
-
-Use centralized exception handling with:
-
-```java
-@RestControllerAdvice
-```
-
-API errors should have a consistent structure.
-
-Use the documented HTTP status conventions, including:
-
-- `400 Bad Request` for validation errors.
-- `409 Conflict` for invalid state transitions or state conflicts.
-
-Do not expose the following to API clients:
-
-- Stack traces
-- Internal exception details
-- Database credentials
-- Sensitive configuration
-- Security-sensitive implementation details
-
----
-
-# 12. Transaction Rules
-
-Use transactions where multiple database operations must succeed or fail together.
-
-Examples:
-
-- Creating an exercise and its participants.
-- Changing exercise state with related records.
-- Creating assessment results and scores.
-- Updating related assessment information.
-
-Avoid unnecessarily large transactions.
-
-Keep transaction boundaries primarily in the service layer.
-
----
-
-# 13. Logging Rules
-
-Use application logs for debugging and operational information.
-
-Use `audit_logs` for security-sensitive actions.
-
-Do not log:
-
-```text
-passwords
-JWT tokens
-secrets
-API keys
-database credentials
-```
-
-Logs should contain enough context to diagnose problems without exposing sensitive information.
-
----
-
-# 14. Testing Rules
-
-Every new business feature should have appropriate tests.
-
-Prioritize tests for:
-
-1. Service business logic.
-2. Security and authorization.
-3. Assessment Engine.
-4. Scoring Engine.
-5. API validation.
-6. Repository behavior when necessary.
-
-Assessment and scoring logic should have strong automated test coverage because incorrect scoring directly affects exercise results.
-
-Important scoring test cases include:
-
-- `COMPLETED` tasks receive their configured points.
-- `FAILED` tasks receive zero points.
-- `NOT_APPLICABLE` tasks are excluded from the applicable maximum.
-- `PENDING` and `IN_PROGRESS` do not automatically become failures.
-- Final scores are normalized against applicable maximum points.
-- Zero applicable maximum points do not cause division by zero.
-- Awarded points cannot exceed task maximum points.
-- A task's points are not awarded more than once.
-
-Before considering a task complete, run the relevant tests.
-
-At minimum:
-
-```bash
-./mvnw test
-```
-
-On Windows:
+Backend tests:
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-If formatting or static analysis tools are configured, use them as appropriate.
-
----
-
-# 15. Code Quality Rules
-
-Follow the conventions in:
-
-```text
-docs/07-project-structure-coding-convention.md
-```
-
-Use:
-
-- Clear names.
-- Small focused methods.
-- Meaningful DTOs.
-- Clear service boundaries.
-- Constructor injection.
-- Consistent exception handling.
-- Consistent API responses.
-
-Avoid:
-
-- Unnecessary abstractions.
-- Duplicated business logic.
-- Giant service classes.
-- Giant controllers.
-- Magic numbers.
-- Hard-coded business rules where configuration is appropriate.
-- Premature microservices.
-- Unnecessary design patterns.
-
-Prefer the simplest implementation that satisfies the documented architecture.
-
----
-
-# 16. Scope Control
-
-Work only on the requested task.
-
-Do not modify unrelated modules unless necessary.
-
-For example, if implementing the Team module, do not redesign:
-
-- Assessment
-- Scoring
-- Authentication
-- Database architecture
-- API architecture
-
-without a clear requirement.
-
-If a task requires a change outside the current module:
-
-1. Identify the dependency.
-2. Check the relevant documentation.
-3. Make the smallest necessary change.
-4. Explain the cross-module change.
-
-Do not perform large refactors while implementing an unrelated feature.
-
----
-
-# 17. Documentation Consistency
-
-When implementation changes a documented contract, check whether the documentation must also be updated.
-
-Relevant documents include:
-
-```text
-docs/01-overview.md
-docs/02-architecture.md
-docs/03-database.md
-docs/04-security.md
-docs/05-api.md
-docs/06-assessment-and-scoring.md
-docs/07-project-structure-coding-convention.md
-
-docs/blue-team/overview.md
-docs/blue-team/detection.md
-docs/blue-team/incident-response.md
-docs/blue-team/assessment.md
-
-docs/assessment/assessment-engine.md
-docs/assessment/scoring.md
-docs/assessment/metrics.md
-
-docs/scenarios/overview.md
-docs/scenarios/port-scanning.md
-docs/scenarios/ssh-brute-force.md
-docs/scenarios/web-attack.md
-```
-
-Do not silently change the documented design.
-
-If the implementation requires a design change:
-
-1. Identify the affected documents.
-2. Check for conflicts with related specifications.
-3. Update the relevant documentation consistently.
-4. Explain the design change in the final report.
-
-Do not update unrelated documents unnecessarily.
-
----
-
-# 18. Git and Team Collaboration
-
-This is a two-person development project.
-
-Each developer may use Claude Code, so changes must remain within the assigned scope.
-
-Before making changes:
-
-```bash
-git status
-git branch
-```
-
-Review the current working tree before modifying files.
-
-Do not overwrite another developer's unfinished work.
-
-Do not modify or delete unrelated changes.
-
-## Commit Principles
-
-Use clear commits describing one logical change.
-
-Examples:
-
-```text
-feat: implement user management
-feat: add exercise participant API
-fix: validate exercise access
-test: add assessment scoring tests
-docs: update API contract
-refactor: simplify team service
-```
-
-Do not commit:
-
-```text
-.env
-passwords
-JWT secrets
-API keys
-database credentials
-private certificates
-temporary files
-IDE-specific generated files
-```
-
-Before committing:
-
-```bash
-git status
-git diff
-```
-
-Review the changes and make sure only intended files are included.
-
-Prefer staging specific files instead of blindly staging the entire working tree.
-
----
-
-# 19. Claude Code Workflow
-
-When starting a task:
-
-## Step 1 — Understand
-
-Read:
-
-```text
-CLAUDE.md
-```
-
-Then read only the relevant documents from `docs/`, following the Documentation Reading Rules in Section 2.
-
-For example:
-
-- Assessment implementation: read the assessment specification, Assessment Engine, Scoring, and Metrics documents.
-- Blue Team detection: read Blue Team Overview and Detection.
-- Incident response: read Blue Team Overview and Incident Response.
-- Scenario implementation: read Scenario Overview and the relevant scenario specification.
-
-## Step 2 — Inspect
-
-Inspect the existing code before creating new files.
-
-Do not assume that a class, endpoint, entity, or service does not already exist.
-
-## Step 3 — Plan
-
-Identify:
-
-- Files that need to change.
-- Existing code that can be reused.
-- Dependencies with other modules.
-- Tests that should be added.
-- Documentation that may be affected.
-
-## Step 4 — Implement
-
-Implement the smallest complete solution consistent with the project documentation.
-
-## Step 5 — Test
-
-Run relevant tests.
-
-For backend changes, normally run:
+Frontend validation:
 
 ```powershell
-.\mvnw.cmd test
+cd frontend
+npx tsc --noEmit
+npm.cmd run build
 ```
 
-## Step 6 — Review
+Run targeted integration and regression tests when changing business logic, authorization, persistence, laboratory behavior or scoring.
 
-Review:
+Use isolated test environments where necessary.
 
-```bash
-git diff
+After isolated testing, integrate the implementation into the main repository and application.
+
+Verify the affected workflow using the actual Backend, Frontend and approved main database configuration.
+
+For UI changes, verify the relevant user-facing behavior through the application.
+
+Do not stop after creating an isolated prototype, temporary implementation or test-only solution.
+
+Do not claim that tests or runtime verification passed unless they were actually executed successfully.
+
+If verification is blocked, report the exact blocker and mark the affected behavior as NOT_VERIFIED.
+
+## 12. Git and Collaboration
+
+Inspect the working tree before modifying files.
+
+```powershell
 git status
 ```
 
-Check for:
+Preserve existing changes made by the user or another developer.
 
-- Unintended changes.
-- Security issues.
-- Missing validation.
-- Broken API contracts.
-- Duplicated logic.
-- Missing tests.
-- Inconsistencies with documentation.
+Do not overwrite, discard or revert unrelated work.
 
-## Step 7 — Report
+Do not commit or push unless explicitly requested.
 
-Clearly report:
+Do not use destructive Git commands without authorization.
 
-- What was changed.
-- Which files were changed.
-- Tests executed.
-- Any remaining issues.
-- Any documentation that may need updating.
+Review the final diff:
 
----
+```powershell
+git diff --check
+git status
+```
 
-# 20. Rules for Ambiguous Requirements
+Only include intended changes.
 
-When a requirement is ambiguous, do not invent important architectural behavior.
+Never commit temporary logs, database backups, generated artifacts or secrets.
 
-Ask for clarification when ambiguity affects:
+## 13. Documentation
 
-- Database schema.
-- API contract.
-- Authentication.
-- Authorization.
-- Assessment logic.
-- Scoring rules.
-- Exercise roles.
-- System roles.
-- Architecture.
-- Data ownership.
+README.md provides the product overview, architecture and startup instructions.
 
-For minor implementation details, choose the simplest solution consistent with the existing documentation.
+CLAUDE.md provides development rules.
 
-If two documents conflict, identify the conflict and ask for clarification rather than silently choosing a new design.
+The docs directory contains detailed specifications.
 
----
+Update documentation only when the implementation changes a relevant contract, configuration, architecture or user workflow.
 
-# 21. Important Project Constraints
+Do not duplicate entire specifications in this file.
 
-Always preserve these principles:
+Do not read or rewrite unrelated documentation as part of routine implementation.
 
-1. System roles and exercise roles are separate.
-2. White Team is an exercise role, not a system RBAC role.
-3. Do not create separate Red/Blue/White team tables.
-4. Scenario and Exercise are different concepts.
-5. Events and Evidence are different concepts.
-6. Assessment determines task completion.
-7. Scoring determines awarded points.
-8. Clients cannot determine their own assessment result or score.
-9. Authorization must be enforced server-side.
-10. Exercise data must be isolated between users/exercises.
-11. Assessment and scoring must remain traceable to evidence.
-12. `NOT_APPLICABLE` tasks are excluded from the applicable maximum score.
-13. `PENDING` and `IN_PROGRESS` must not automatically be treated as `FAILED`.
-14. Exercise statuses and Assessment Result statuses are separate.
-15. V1 should remain simple and extensible.
-16. Do not introduce unnecessary technologies or architectural complexity.
-17. Do not silently change the project's documented architecture.
+## 14. Definition of Done
 
----
+A task is complete when:
 
-# 22. Definition of Done
+- The requested functionality is implemented.
+- Existing architecture and security constraints are preserved.
+- The implementation is integrated into the main product.
+- Relevant API consumers are updated.
+- Required database migrations are approved and applied.
+- Relevant tests and build checks pass.
+- The affected application workflow is verified.
+- Existing functionality is not unnecessarily broken.
+- No unrelated changes or secrets are introduced.
 
-A task is considered complete when:
+Apply only the checks relevant to the requested task.
 
-- The implementation follows the documented architecture.
-- Security rules are respected.
-- API behavior matches the API contract.
-- Database changes match the database design.
-- Relevant validation is implemented.
-- Relevant tests are added or updated.
-- Tests pass.
-- No secrets are introduced.
-- No unrelated files are modified unnecessarily.
-- Documentation is updated when a documented contract changes.
-- The final diff has been reviewed.
+If any required verification remains incomplete, report it explicitly instead of declaring the task complete.
 
-The goal is not simply to make the code work.
+## 15. Agent Response Style
 
-The goal is to make the code **consistent with the Cyber Range architecture, secure, testable, maintainable, and compatible with the work of the other developer.**
+Keep responses concise and focused.
+
+Do not repeat the entire task description.
+
+Do not produce lengthy plans, architecture proposals or documentation summaries unless requested.
+
+When implementation is requested, prioritize implementation over explanation.
+
+After completing a task, report only:
+
+- Changes made.
+- Relevant files.
+- Validation results.
+- Remaining issues or blockers.
+
+When a task is interrupted, resume from the existing implementation state instead of restarting completed work.
+
+The objective is a working, integrated, secure and maintainable Cyber Range product.

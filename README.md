@@ -1,495 +1,300 @@
-11/24/2026
+# Cyber Range and Automated Defensive Skills Assessment System
 
-# Cyber Range Backend
+A full-stack cybersecurity training platform for controlled laboratory exercises, evidence-based defensive skills assessment, and automated scoring.
 
-Backend system for a **Cyber Range and Automated Defensive Skills Assessment Platform**.
-
-The project provides backend services for managing cybersecurity training exercises, collecting events and evidence, evaluating Blue Team defensive activities, and calculating assessment scores.
+**Academic project:** Xây dựng Cyber Range và hệ thống tự động đánh giá kỹ năng phòng thủ.
 
 ---
 
 ## 1. Project Overview
 
-### 1.1 Introduction
+The platform integrates exercise management, containerized training environments, security event collection, student practice workflows, and instructor review into a single application.
 
-A Cyber Range is a controlled environment designed for cybersecurity training, simulation, and skill assessment.
+Its primary objective is to evaluate Blue Team defensive performance using observable evidence and scenario-specific assessment criteria rather than relying exclusively on manual grading.
 
-This project focuses on building a backend system that supports defensive cybersecurity training and automated evaluation.
+Training activities are restricted to authorized, isolated laboratory environments. Controlled simulations and synthetic training events are distinguished from observed service activity.
 
-The system allows instructors to organize exercises, assign participants, manage scenarios, collect security-related events, and evaluate defensive performance.
+### System Roles
 
-The platform supports three exercise roles:
-
-- **Red Team:** Performs attack activities defined by the exercise.
-- **Blue Team:** Performs defensive activities, detects suspicious events, and responds to incidents.
-- **White Team:** Administers, monitors, controls, and reviews exercises.
-
-The backend provides REST APIs for frontend applications and manages the system's business logic, security, data persistence, assessment, and scoring.
-
-### 1.2 Project Objectives
-
-- Manage users, teams, and exercise participants.
-- Manage cybersecurity scenarios and Cyber Range environments.
-- Manage exercises and their lifecycle.
-- Collect events and assessment-related evidence.
-- Evaluate Blue Team defensive tasks.
-- Automatically calculate assessment scores.
-- Measure detection and response performance.
-- Manage incident reports.
-- Record security-sensitive activities through audit logs.
-
-### 1.3 Main Features
-
-| Module | Description |
+| Role | Responsibility |
 |---|---|
-| Authentication | User authentication and JWT-based security |
-| User Management | Manage users and system roles |
-| Team Management | Manage teams and team members |
-| Scenario Management | Manage reusable training scenarios |
-| Cyber Range Management | Manage Cyber Range environments, assets, and services |
-| Exercise Management | Create and control training exercises |
-| Event Management | Store observed security events |
-| Evidence Management | Store evidence used for assessment |
-| Assessment | Evaluate defensive task completion |
-| Scoring | Calculate scores based on assessment results |
-| Incident Reports | Manage Blue Team incident reports |
-| Audit Logging | Record security-sensitive system activities |
+| ADMIN | System administration and management |
+| INSTRUCTOR | Exercise preparation, supervision, assessment and review |
+| STUDENT | Participation in assigned training exercises |
+
+### Exercise Roles
+
+| Role | Responsibility |
+|---|---|
+| RED | Participate in approved, controlled training simulations |
+| BLUE | Monitor events, investigate incidents, collect evidence and submit reports |
+| WHITE | Supervise and evaluate exercise activities within assigned permissions |
+
+System roles and exercise roles are separate concepts.
 
 ---
 
-## 2. Technology Stack
+## 2. Core Features
 
-The backend uses the following technologies:
-
-| Technology | Purpose |
+| Module | Functionality |
 |---|---|
-| Java 21 | Main programming language |
-| Spring Boot | Backend application framework |
-| Spring Web | REST API development |
-| Spring Data JPA | Database persistence |
-| Spring Security | Authentication and authorization |
-| JWT | Token-based authentication |
-| Bean Validation | Request data validation |
-| PostgreSQL | Relational database |
-| Maven | Dependency and build management |
-| JUnit | Automated testing |
+| Authentication | JWT authentication and backend authorization |
+| Users and Teams | User accounts, teams and team membership |
+| Scenarios | Reusable training definitions, defensive tasks and assessment criteria |
+| Cyber Range | Training environments, assets and managed services |
+| Exercises | Exercise creation, participant assignment and lifecycle management |
+| Lab Workflow | Assessment initialization, lab lifecycle, health checks and practice approval |
+| Student Practice | Assigned SSH and Web training activities |
+| Events and Evidence | Security event ingestion, evidence storage, verification and assessment linking |
+| Assessment | Scenario-specific task evaluation and performance metrics |
+| Scoring | Rule-based automated scoring and manual assessment |
+| Submission and Review | Incident reporting, submission history, instructor review and score publication |
+| Managed Runtime | Coordinated Backend, Frontend and Runner lifecycle on Windows |
 
-Use the dependencies and versions configured in `pom.xml` as the source of truth.
+Feature availability depends on the scenario, exercise state, assigned role and backend authorization.
+
+Implementation does not imply that every workflow has completed end-to-end acceptance testing.
 
 ---
 
 ## 3. System Architecture
 
-The backend follows a **layered architecture** and a **package-by-feature** organization.
+### 3.1 Overall Architecture
 
-### 3.1 Application Flow
-
-```text
-Frontend Application
-        |
-        | HTTP / REST API
-        v
-+---------------------------+
-|       Controllers         |
-+---------------------------+
-        |
-        v
-+---------------------------+
-|         Services          |
-|                           |
-| Business Logic            |
-| Authorization             |
-| Assessment                |
-| Scoring                   |
-+---------------------------+
-        |
-        v
-+---------------------------+
-|       Repositories        |
-+---------------------------+
-        |
-        v
-+---------------------------+
-|       PostgreSQL          |
-+---------------------------+
+```mermaid
+flowchart TD
+    U[ADMIN / INSTRUCTOR / STUDENT] --> F[React Frontend]
+    F <-->|REST API / JWT| B[Spring Boot Backend]
+    B <--> D[(PostgreSQL)]
+    B <-->|Authenticated service communication| R[Python Runner]
+    R --> L[Docker Lab Environments]
+    L --> S[SSH Security Lab]
+    L --> W[Web Security Lab]
+    S --> C[Event Collection]
+    W --> C
+    C --> B
 ```
 
-### 3.2 Assessment and Scoring Flow
+The Backend uses a layered architecture organized by feature.
 
-```text
-Cyber Range
-     |
-     v
-  Events
-     |
-     v
-  Evidence
-     |
-     v
-Assessment Engine
-     |
-     v
-Assessment Results
-     |
-     v
- Scoring Engine
-     |
-     v
-Assessment Scores
-     |
-     v
- Reports
+- Controllers expose REST APIs.
+- Services coordinate business logic.
+- Repositories handle data persistence.
+- DTOs define API request and response contracts.
+- Security components enforce authentication and authorization.
+
+The Frontend provides management screens and role-specific practice interfaces.
+
+The Runner coordinates laboratory lifecycle and service health, while laboratory components collect training observations.
+
+The managed Windows runtime coordinates the Backend, Runner and Vite development server.
+
+PostgreSQL and Docker Desktop are external prerequisites.
+
+### 3.2 Training Workflow
+
+```mermaid
+flowchart TD
+    A[Prepare Exercise] --> B[Initialize Assessment]
+    B --> C[Start and Validate Lab]
+    C --> D[Approve Practice]
+    D --> E[Controlled Simulation]
+    E --> F[Collect Events]
+    F --> G[Defensive Investigation]
+    G --> H[Evidence and Report]
+    H --> I[Assessment and Scoring]
+    I --> J[Review and Publication]
 ```
 
-The Assessment Engine evaluates defensive task completion based on observable evidence and configured criteria.
+The precise steps and available actions depend on the scenario.
 
-The Scoring Engine calculates points based on the resulting assessment statuses and configured scoring rules.
-
-These components have separate responsibilities.
+Response and recovery activities are evaluated only where supported by the scenario and its evidence.
 
 ---
 
-## 4. Project Structure
+## 4. Technology Stack
 
-The repository is organized as follows:
+| Layer | Technologies |
+|---|---|
+| Backend | Java 21, Spring Boot 4.1.1, Spring MVC |
+| Persistence | Spring Data JPA, PostgreSQL |
+| Security | Spring Security, OAuth2 Resource Server, JWT |
+| Validation and JSON | Bean Validation, Jackson 3 |
+| Frontend | React 19, TypeScript 5.8, React Router 7 |
+| UI and HTTP | Tailwind CSS 4, Lucide React, Axios |
+| Frontend tooling | Vite 6, npm, ESLint |
+| Laboratory runtime | Docker, Docker Compose, Python 3 |
+| Windows process management | JNA Platform |
+| Build and testing | Maven Wrapper, Spring Boot test modules, JUnit |
+
+Dependency declarations in `pom.xml` and `frontend/package.json`, together with the frontend lockfile, determine the actual dependency versions.
+
+---
+
+## 5. Repository Structure
 
 ```text
 cyber-range-backend/
-│
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   │   └── com/cyberrange/backend/
-│   │   │       ├── auth/
-│   │   │       ├── user/
-│   │   │       ├── team/
-│   │   │       ├── scenario/
-│   │   │       ├── lab/
-│   │   │       ├── event/
-│   │   │       ├── assessment/
-│   │   │       ├── scoring/
-│   │   │       ├── report/
-│   │   │       ├── common/
-│   │   │       └── config/
-│   │   │
+│   │   ├── java/com/cyberrange/backend/
+│   │   │   ├── assessment/
+│   │   │   ├── asset/
+│   │   │   ├── auth/
+│   │   │   ├── common/
+│   │   │   ├── config/
+│   │   │   ├── dashboard/
+│   │   │   ├── event/
+│   │   │   ├── evidence/
+│   │   │   ├── exercise/
+│   │   │   ├── incident/
+│   │   │   ├── lab/
+│   │   │   ├── report/
+│   │   │   ├── runtime/
+│   │   │   ├── scenario/
+│   │   │   ├── scoring/
+│   │   │   ├── team/
+│   │   │   └── user/
 │   │   └── resources/
-│   │       └── application.properties
-│   │
 │   └── test/
-│       └── java/
-│           └── com/cyberrange/backend/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── features/
+│   │   │   ├── assessments/
+│   │   │   ├── auth/
+│   │   │   ├── blue-team/
+│   │   │   ├── cyber-ranges/
+│   │   │   ├── dashboard/
+│   │   │   ├── exercises/
+│   │   │   ├── lab-workflow/
+│   │   │   ├── teams/
+│   │   │   └── users/
+│   │   ├── layouts/
+│   │   └── routes/
+│   └── package.json
+│
+├── cyber-range-lab/
+│   ├── compose.yaml
+│   ├── Dockerfile
+│   ├── collector.py
+│   ├── runner.py
+│   ├── probe.sh
+│   ├── start.sh
+│   ├── rsyslog-lab.conf
+│   ├── web_runner.py
+│   └── web/
+│       ├── Dockerfile
+│       ├── compose.yaml
+│       └── web_lab.py
+│
+├── database/
+│   ├── database.sql
+│   ├── migrations/
+│   │   ├── 001_ssh_defensive_workflow.sql
+│   │   ├── 002_ssh_practice.sql
+│   │   ├── 003_ssh_practice_assessment.sql
+│   │   ├── 004_training_lab.sql
+│   │   └── 005_training_connection.sql
+│   └── seeds/
+│       ├── ssh_defensive_configuration.sql
+│       └── web_defensive_configuration.sql
 │
 ├── docs/
-│   ├── 01-overview.md
-│   ├── 02-architecture.md
-│   ├── 03-database.md
-│   ├── 04-security.md
-│   ├── 05-api.md
-│   ├── 06-assessment-and-scoring.md
-│   ├── 07-project-structure-coding-convention.md
-│   │
-│   ├── blue-team/
-│   │   ├── overview.md
-│   │   ├── detection.md
-│   │   ├── incident-response.md
-│   │   └── assessment.md
-│   │
-│   ├── assessment/
-│   │   ├── assessment-engine.md
-│   │   ├── scoring.md
-│   │   └── metrics.md
-│   │
-│   └── scenarios/
-│       ├── overview.md
-│       ├── port-scanning.md
-│       ├── ssh-brute-force.md
-│       └── web-attack.md
-│
-├── .gitignore
-├── .mvn/
+├── pom.xml
 ├── mvnw
 ├── mvnw.cmd
-├── pom.xml
 ├── CLAUDE.md
 └── README.md
 ```
 
-The structure above describes the intended organization. Check the actual repository when locating a specific class or resource.
+This is a selected source tree, excluding generated files and local IDE configuration.
 
-### Main Package Responsibilities
+### Backend Package Responsibilities
 
 | Package | Responsibility |
 |---|---|
-| `auth` | Authentication and JWT handling |
-| `user` | User management |
-| `team` | Team management |
-| `scenario` | Scenario management |
-| `lab` | Cyber Range, asset, and exercise-related functionality |
-| `event` | Event and evidence management |
-| `assessment` | Assessment evaluation |
-| `scoring` | Score calculation |
-| `report` | Incident reports and assessment reports |
-| `common` | Shared components and utilities |
+| `assessment` | Assessment lifecycle, results, criteria, scores and submission review |
+| `asset` | Cyber Range assets and managed services |
+| `auth` | Authentication and token handling |
+| `common` | Shared responses, exceptions and utilities |
 | `config` | Application and security configuration |
+| `dashboard` | Dashboard information |
+| `event` | Security events and training observations |
+| `evidence` | Evidence storage, verification and assessment linking |
+| `exercise` | Exercise lifecycle and participants |
+| `incident` | Incident-related functionality |
+| `lab` | Cyber Range environments and laboratory practice |
+| `report` | Reporting functionality |
+| `runtime` | Managed application process lifecycle |
+| `scenario` | Scenarios, defensive tasks and configuration |
+| `scoring` | Shared scoring functionality |
+| `team` | Teams and team membership |
+| `user` | User management |
 
 ---
 
-## 5. Requirements
+## 6. Training Scenarios
 
-Before running the backend, install the following:
+### 6.1 Scenario Status
 
-| Requirement | Version |
-|---|---|
-| Java JDK | 21 |
-| PostgreSQL | Compatible with the configured database driver |
-| Maven | Maven Wrapper is included |
-| Git | Recent version |
-| IDE | IntelliJ IDEA recommended |
+| Scenario | Defensive Focus | Implementation Status |
+|---|---|---|
+| SSH Security Incident Response | Authentication log analysis, suspicious activity detection, incident investigation, containment and recovery assessment, reporting | Implemented workflow; regression and acceptance testing remain necessary |
+| Web Attack Scenario | Web activity monitoring, suspicious event detection, affected application identification, evidence and incident reporting | V1 integrated; student experience and end-to-end acceptance are in progress |
+| Port Scanning | Network activity detection and analysis | Documented scenario; runtime implementation not confirmed |
 
-Verify the Java installation:
+### 6.2 Laboratory Design
 
-```powershell
-java -version
-```
+SSH and Web laboratories have separate runtime components while sharing the platform's management, evidence, assessment and scoring capabilities.
 
-The output should indicate Java 21.
+Laboratory activities are restricted to controlled training environments.
 
-Verify Git:
+The platform distinguishes between:
 
-```powershell
-git --version
-```
+- Observed service activity.
+- Synthetic training events.
+- Student-submitted evidence.
+- Instructor-verified evidence.
 
-The project includes Maven Wrapper, so a separate Maven installation is not required.
+Synthetic training events must not be represented as observed real-world incidents.
 
----
-
-## 6. Getting Started
-
-### 6.1 Clone the Repository
-
-```bash
-git clone https://github.com/trandh16022005/cyber-range-backend.git
-```
-
-Navigate into the project directory:
-
-```bash
-cd cyber-range-backend
-```
-
-### 6.2 Configure PostgreSQL
-
-Create the PostgreSQL database according to the database specification:
-
-```sql
-CREATE DATABASE cyber_range_db;
-```
-
-The database structure must follow:
-
-```text
-docs/03-database.md
-```
-
-Use the existing project SQL schema and database documentation when initializing the tables.
-
-Do not independently redesign the database schema.
-
-### 6.3 Configure Application Properties
-
-Open:
-
-```text
-src/main/resources/application.properties
-```
-
-Configure the database connection using your local PostgreSQL settings.
-
-Example:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/cyber_range_db
-spring.datasource.username=${DATABASE_USERNAME}
-spring.datasource.password=${DATABASE_PASSWORD}
-
-spring.jpa.hibernate.ddl-auto=none
-```
-
-Set `DATABASE_USERNAME` and `DATABASE_PASSWORD` in your local environment or use the Windows configuration below.
-
-Important:
-
-- Use your own local database credentials.
-- Never commit database passwords or JWT secrets.
-- Do not use production credentials in development.
-- The managed Windows runtime validates the existing schema at startup.
-- Do not use `create` or `update` to automatically modify the existing schema.
-
-Check the project's existing `application.properties` before replacing configuration. Preserve other required settings, such as JWT configuration and application-specific properties.
-
-### 6.4 Build the Project
-
-On Windows PowerShell:
-
-```powershell
-.\mvnw.cmd clean install
-```
-
-On Linux or macOS:
-
-```bash
-./mvnw clean install
-```
-
-### 6.5 Run the Backend
-
-On Windows PowerShell:
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-On Linux or macOS:
-
-```bash
-./mvnw spring-boot:run
-```
-
-Alternatively, open the project in IntelliJ IDEA and run the main Spring Boot application class:
-
-```text
-com.cyberrange.backend.CyberRangeBackendApplication
-```
-
-If the application starts successfully, Spring Boot will display its startup logs in the terminal or IDE console.
-
-By default, Spring Boot uses port `8080` unless the project configuration specifies another port.
-
-The local API base URL is therefore normally:
-
-```text
-http://localhost:8080/api/v1
-```
-
-### 6.6 Khởi động cả sản phẩm trên Windows
-
-Chuẩn bị Java 21, Python 3, Node.js, Docker Desktop với Linux containers và PostgreSQL. `python.exe`, `node.exe` và `docker.exe` cần có trong `PATH` của PowerShell và IntelliJ. Cài dependencies Frontend một lần với `npm.cmd --prefix frontend ci` từ thư mục gốc. Dùng database hiện có `cyber_range_db`, schema `public`, tại `127.0.0.1:5432`.
-
-Cấp `DATABASE_PASSWORD` và `JWT_SECRET` một lần qua biến môi trường Windows hoặc trong tệp `%LOCALAPPDATA%\CyberRange\application.properties` của tài khoản đang chạy. Với tệp properties, điền giá trị riêng của bạn:
-
-```properties
-DATABASE_USERNAME=postgres
-DATABASE_PASSWORD=<mat-khau-PostgreSQL>
-JWT_SECRET=<khoa-ky-JWT-hien-co>
-```
-
-Tạo thư mục `%LOCALAPPDATA%\CyberRange` nếu chưa có. Tệp dùng định dạng Java properties và lưu giá trị dưới dạng văn bản. Trong **Properties → Security**, giới hạn quyền đọc cho tài khoản Windows chạy sản phẩm. Giữ tệp ngoài repository. Nếu mật khẩu có dấu gạch chéo ngược, dùng `\\` trong tệp hoặc truyền giá trị gốc qua biến môi trường. Biến môi trường cùng tên ghi đè giá trị trong tệp. Nếu Windows đã có `JWT_SECRET`, chỉ cần bổ sung mật khẩu PostgreSQL vào tệp. Giữ nguyên khóa hiện có, với tối thiểu 32 byte sau giải mã Base64. Nếu mới thay `PATH` hoặc biến môi trường Windows, mở lại IntelliJ để nhận giá trị mới. Backend tự tạo hai Service Token và cấp chúng cho Runner mỗi lần khởi động.
-
-Nếu khởi động báo `Managed Cyber Range configuration is invalid`, xử lý tất cả mục được liệt kê rồi chạy lại. Thông báo chỉ nêu tên cấu hình và điều kiện hợp lệ. Khi PostgreSQL từ chối đăng nhập, kiểm tra username và mật khẩu của `cyber_range_db` trong nguồn cấu hình đã chọn.
-
-Bật PostgreSQL và Docker Desktop. Trong PowerShell 5.1 tại thư mục gốc, chạy:
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-Trong IntelliJ, có thể chạy `CyberRangeBackendApplication` với **Working directory** là thư mục gốc và JDK 21. Khi log hiện `Runner authenticated with Backend` và `Frontend ready`, mở [Cyber Range](http://127.0.0.1:5173). Backend lắng nghe trên `127.0.0.1:8080`. Log Runner và Vite nằm trong `target/runtime-logs/`, đường dẫn cụ thể xuất hiện khi khởi động. Tiến trình cũ khởi động bằng hai tab hoặc launcher PowerShell cần được dừng trước khi chuyển sang quy trình này. Đặt `CYBER_RANGE_MANAGED=false` trong môi trường của tiến trình Java để chạy Backend riêng theo mục trước.
-
-Để dừng bình thường, nhấn `Ctrl+C` hoặc dùng thao tác dừng mềm trong IntelliJ rồi đợi `Managed Runner and Frontend process tree closed`. Nếu Lab đang chạy, Backend yêu cầu Runner dừng đúng phiên và đợi `STOPPED`. Nên dừng Lab trong giao diện trước nếu IntelliJ chỉ có thao tác buộc dừng. Khi JVM bị buộc dừng, Windows thu dọn Runner và Vite, còn lần chạy kế tiếp tiếp tục xử lý trạng thái Lab đã lưu. Docker volume và lịch sử vẫn được giữ.
-
-| Triệu chứng | Cách xử lý |
-|---|---|
-| Cổng `8080` hoặc `5173` bị chiếm | Chạy `Get-NetTCPConnection -State Listen -LocalPort 8080,5173`. Đối chiếu `OwningProcess` và dừng đúng tiến trình đã khởi động. |
-| Thiếu `python.exe`, `node.exe`, `docker.exe` hoặc Vite | Kiểm tra `PATH` và chạy `npm.cmd --prefix frontend ci` nếu thiếu dependencies. |
-| Docker preflight thất bại | Bật Docker Desktop, chọn context local và kiểm tra Docker đang dùng Linux containers. |
-| Hibernate báo thiếu bảng/cột | Kiểm tra đúng database và schema. Đối chiếu [migration SSH Lab](docs/ssh-defensive-workflow.md) và thực hiện theo quy trình sao lưu, phê duyệt. |
-| Runner thoát hoặc báo `403` | Mở `runner.log`, kiểm tra còn Runner thủ công hay không, sau đó khởi động lại cả sản phẩm. |
-| `ERROR · Đang dừng` | Kiểm tra Runner đang chạy và xem log. Làm mới **Lab Workflow** và đợi `STOPPED`. Khi chạy phiên mới, `READY` xác nhận heartbeat và các probe dịch vụ đã đạt. |
+Laboratory lifecycle operations must preserve assessment history and relevant evidence.
 
 ---
 
-## 7. Running Tests
+## 7. Assessment and Scoring
 
-Run all automated tests:
+### 7.1 Assessment Model
 
-On Windows:
+Assessment is scenario-based.
 
-```powershell
-.\mvnw.cmd test
+Each scenario defines:
+
+- Defensive Tasks.
+- Assessment Criteria.
+- Maximum Points.
+- Applicable Scoring Rules.
+
+An exercise assessment evaluates the assigned Blue Team against those definitions.
+
+```mermaid
+flowchart TD
+    S[Scenario] --> T[Defensive Tasks]
+    T --> C[Assessment Criteria]
+    X[Exercise] --> A[Assessment]
+    A --> R[Assessment Results]
+    T --> R
+    R --> P[Assessment Scores]
+    C --> P
+    E[Security Events] --> V[Evidence]
+    V --> P
+    P --> N[Normalized Score]
+    N --> I[Instructor Review]
+    I --> F[Published Result]
 ```
 
-On Linux or macOS:
-
-```bash
-./mvnw test
-```
-
-Run a specific test class:
-
-```powershell
-.\mvnw.cmd test -Dtest=CyberRangeBackendApplicationTests
-```
-
-Assessment and scoring logic should have dedicated tests covering:
-
-- Assessment Result status transitions.
-- Evidence-based task evaluation.
-- `COMPLETED` and `FAILED` scoring.
-- `NOT_APPLICABLE` exclusion from applicable maximum points.
-- Provisional and finalized assessment results.
-- Score normalization.
-- Invalid scoring conditions.
-
----
-
-## 8. API Documentation
-
-The backend exposes REST APIs under:
-
-```text
-/api/v1
-```
-
-Main API resource groups include:
-
-```text
-/api/v1/auth
-/api/v1/users
-/api/v1/teams
-/api/v1/scenarios
-/api/v1/cyber-ranges
-/api/v1/exercises
-/api/v1/events
-/api/v1/assessment
-/api/v1/incident-reports
-/api/v1/audit-logs
-```
-
-The API contract is documented in:
-
-[docs/05-api.md](docs/05-api.md)
-
-Use that document as the source of truth for endpoint paths, request formats, response formats, authorization, and HTTP status codes.
-
----
-
-## 9. Assessment and Scoring
-
-The V1 assessment model evaluates seven main defensive tasks:
-
-| Defensive Task | Maximum Points |
-|---|---:|
-| Detect port scan | 10 |
-| Detect brute force | 10 |
-| Detect web attack | 15 |
-| Identify compromised host | 15 |
-| Isolate attacked host | 20 |
-| Recover service | 20 |
-| Incident report | 10 |
-| **Total** | **100** |
-
-Assessment Result statuses:
+### 7.2 Assessment Result Statuses
 
 ```text
 PENDING
@@ -499,152 +304,417 @@ FAILED
 NOT_APPLICABLE
 ```
 
-Tasks marked `NOT_APPLICABLE` are excluded from both earned points and applicable maximum points.
+Tasks marked `NOT_APPLICABLE` are excluded from applicable points.
 
-The final score is normalized:
+Unresolved applicable tasks must not be treated as finalized results.
 
-```text
-Final Score =
-    (Total Earned Points / Applicable Maximum Points) × 100
-```
+### 7.3 Scoring Engine
 
-The final score must not be finalized while applicable tasks remain unresolved.
+Automated scoring evaluates configured rules against eligible evidence.
 
-For detailed rules, see:
+Manual scoring supports instructor judgment and must not be silently overwritten by automated evaluation.
 
-- [Assessment and Scoring Specification](docs/06-assessment-and-scoring.md)
-- [Assessment Engine](docs/assessment/assessment-engine.md)
-- [Scoring](docs/assessment/scoring.md)
-- [Metrics](docs/assessment/metrics.md)
+Scores and assessment outcomes are determined by the Backend, not trusted from client input.
 
----
-
-## 10. Blue Team and Scenario Documentation
-
-### Blue Team
-
-The Blue Team documentation describes defensive responsibilities, detection, incident response, and assessment.
-
-- [Blue Team Overview](docs/blue-team/overview.md)
-- [Detection](docs/blue-team/detection.md)
-- [Incident Response](docs/blue-team/incident-response.md)
-- [Blue Team Assessment](docs/blue-team/assessment.md)
-
-### Scenarios
-
-The initial V1 scenario specifications include:
-
-- [Scenario Overview](docs/scenarios/overview.md)
-- [Port Scanning](docs/scenarios/port-scanning.md)
-- [SSH Brute Force](docs/scenarios/ssh-brute-force.md)
-- [Web Attack](docs/scenarios/web-attack.md)
-
----
-
-## 11. Development Guidelines
-
-Before implementing a feature:
-
-1. Read `CLAUDE.md`.
-2. Read the relevant documentation in `docs/`.
-3. Inspect the existing source code.
-4. Identify the affected modules.
-5. Implement the smallest complete solution.
-6. Add or update relevant tests.
-7. Review the final changes.
-
-Follow these principles:
-
-- Keep business logic in the service layer.
-- Use DTOs for API requests and responses.
-- Enforce authorization on the backend.
-- Do not trust client-submitted assessment results or scores.
-- Keep Assessment Engine and Scoring Engine responsibilities separate.
-- Preserve the existing database design.
-- Avoid unnecessary dependencies and architectural complexity.
-- Keep changes within the assigned development scope.
-
-For more detailed instructions, see:
-
-[CLAUDE.md](CLAUDE.md)
-
----
-
-## 12. Git Workflow
-
-Check the current working tree before making changes:
-
-```bash
-git status
-git branch
-```
-
-Use meaningful commit messages:
+Score sources include:
 
 ```text
-feat: implement user management
-fix: validate exercise access
-test: add assessment scoring tests
-docs: update backend documentation
-refactor: improve assessment service
+UNASSESSED
+AUTOMATED
+MANUAL
 ```
 
-Before committing:
+The normalized score is calculated as:
 
-```bash
-git diff
-git status
+```text
+Normalized Score =
+    (Earned Points / Applicable Maximum Points) × 100
 ```
 
-Only stage intended files.
+A zero applicable maximum must be handled without division by zero.
 
-Never commit:
+Scenario-specific configuration determines the applicable maximum rather than a universal fixed task list.
 
-- Database passwords.
-- JWT secrets.
-- API keys.
-- `.env` files containing secrets.
-- Private certificates.
-- Other sensitive credentials.
+### 7.4 Web V1 Scoring Configuration
+
+| Assessment Category | Maximum Points |
+|---|---:|
+| Detect Web Attack | 15 |
+| Incident Report | 10 |
+| **Total Raw Score** | **25** |
+
+The raw score is normalized to a 100-point scale.
+
+### 7.5 Submission and Review
+
+The platform distinguishes provisional scores from reviewed and published results.
+
+Submission and review functionality includes:
+
+- Incident report submission.
+- Submission history and versioning.
+- Evidence associated with assessment criteria.
+- Automated score calculation.
+- Instructor review and manual evaluation.
+- Return for revision where supported.
+- Score publication.
+
+Detection and response metrics are recorded when supported by reliable scenario evidence.
+
+Unavailable metrics must not be fabricated.
 
 ---
 
-## 13. Project Documentation
+## 8. Getting Started
 
-For the complete project specifications, refer to the `docs/` directory.
+### 8.1 Prerequisites
 
-| Document | Description |
+| Requirement | Purpose |
 |---|---|
-| [Project Overview](docs/01-overview.md) | Project scope and objectives |
-| [Architecture](docs/02-architecture.md) | System architecture |
-| [Database](docs/03-database.md) | Database schema and relationships |
-| [Security](docs/04-security.md) | Authentication and authorization |
-| [API](docs/05-api.md) | REST API contract |
-| [Assessment and Scoring](docs/06-assessment-and-scoring.md) | Assessment and scoring specification |
-| [Coding Convention](docs/07-project-structure-coding-convention.md) | Code organization and conventions |
+| Java JDK 21 | Backend runtime |
+| PostgreSQL | Application database |
+| Node.js and npm | Frontend runtime and dependencies |
+| Python 3 | Laboratory Runner |
+| Docker Desktop | Containerized laboratory environments |
+| Docker Compose | Laboratory orchestration |
+| Git | Version control |
+| Windows PowerShell 5.1 | Documented managed runtime |
+| IntelliJ IDEA | Optional development environment |
+
+Ensure `python.exe`, `node.exe` and `docker.exe` are available on PATH.
+
+Docker Desktop must use Linux containers.
+
+Maven Wrapper is included, so a separate Maven installation is not required.
+
+### 8.2 Clone the Repository
+
+```powershell
+git clone https://github.com/trandh16022005/cyber-range-backend.git
+
+cd cyber-range-backend
+```
+
+### 8.3 Install Frontend Dependencies
+
+From the repository root:
+
+```powershell
+npm.cmd --prefix frontend ci
+```
+
+### 8.4 Database Preparation
+
+The local application uses the following database configuration:
+
+| Property | Value |
+|---|---|
+| Database Engine | PostgreSQL |
+| Host | 127.0.0.1 |
+| Port | 5432 |
+| Database | cyber_range_db |
+| Schema | public |
+
+The repository contains the base SQL schema:
+
+```text
+database/database.sql
+```
+
+Database migrations:
+
+| Migration | File |
+|---|---|
+| 001 | `001_ssh_defensive_workflow.sql` |
+| 002 | `002_ssh_practice.sql` |
+| 003 | `003_ssh_practice_assessment.sql` |
+| 004 | `004_training_lab.sql` |
+| 005 | `005_training_connection.sql` |
+
+Scenario configuration:
+
+```text
+database/seeds/ssh_defensive_configuration.sql
+database/seeds/web_defensive_configuration.sql
+```
+
+For a new installation, inspect the base schema, migration prerequisites and seed requirements before initializing the database.
+
+For an existing installation:
+
+1. Back up the database.
+2. Determine which migrations are already applied.
+3. Review outstanding schema changes.
+4. Apply only approved migrations.
+5. Validate the resulting schema and application behavior.
+
+Do not blindly replay schema or seed scripts against an existing database.
+
+The exact clean-install SQL execution sequence requires verification against the current scripts.
+
+Hibernate must not be used to recreate or automatically update the existing schema.
+
+### 8.5 Local Configuration
+
+Set the following configuration values using environment variables:
+
+```text
+DATABASE_USERNAME
+DATABASE_PASSWORD
+JWT_SECRET
+```
+
+Alternatively, use the external Windows properties file:
+
+```text
+%LOCALAPPDATA%\CyberRange\application.properties
+```
+
+Example:
+
+```properties
+DATABASE_USERNAME=postgres
+DATABASE_PASSWORD=<local-database-password>
+JWT_SECRET=<local-base64-signing-key>
+```
+
+Replace placeholders with your own values.
+
+Important:
+
+- Keep the configuration file outside the repository.
+- Restrict file read permissions.
+- Environment variables override values in the file.
+- Preserve the existing JWT signing key where applicable.
+- The decoded JWT signing key must contain at least 32 bytes.
+- Never commit credentials, signing keys or service tokens.
+
+### 8.6 Start the Integrated Application
+
+Start PostgreSQL and Docker Desktop.
+
+From the repository root, run:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Alternatively, open the project in IntelliJ IDEA and run:
+
+```text
+com.cyberrange.backend.CyberRangeBackendApplication
+```
+
+Use:
+
+```text
+JDK: Java 21
+Working directory: Repository root
+```
+
+Wait for the Runner authentication and Frontend readiness messages.
+
+The managed runtime coordinates the Backend, Runner and Frontend processes.
+
+### 8.7 Local Service Addresses
+
+| Service | Address |
+|---|---|
+| Frontend | http://127.0.0.1:5173 |
+| Backend API | http://127.0.0.1:8080/api/v1 |
+| PostgreSQL | 127.0.0.1:5432 |
+
+Open the application:
+
+[http://127.0.0.1:5173](http://127.0.0.1:5173)
+
+The managed runtime supplies service authentication to the Runner.
+
+Runtime logs are stored under:
+
+```text
+target/runtime-logs/
+```
+
+### 8.8 Application Navigation
+
+| Route | Purpose |
+|---|---|
+| `/login` | Authentication |
+| `/dashboard` | Dashboard |
+| `/users` | User management |
+| `/teams` | Team management |
+| `/exercises` | Exercise management |
+| `/exercises/:id` | Exercise details |
+| `/lab-workflow` | ADMIN / INSTRUCTOR laboratory management |
+| `/my-labs` | STUDENT SSH and Web assignments |
+| `/assessments/:id/ssh-lab` | STUDENT SSH laboratory page |
+| `/web-practice/:id` | Authorized Web practice workspace |
+| `/assessments` | Assessment list |
+| `/assessments/:id` | Assessment details |
+
+Routes do not grant access by themselves.
+
+Backend authorization and assignment checks determine which resources and actions are available.
+
+### 8.9 Stop the Application
+
+Stop active laboratories through the application where possible.
+
+Use `Ctrl+C` or a graceful IDE stop and allow the managed runtime to close its child processes.
+
+Preserve laboratory volumes and assessment history.
+
+Do not remove laboratory volumes as a routine shutdown operation.
+
+### 8.10 Backend-only Development
+
+For Backend-only development, set the following environment variable in the Java process environment:
+
+```text
+CYBER_RANGE_MANAGED=false
+```
+
+Avoid starting duplicate managed and manual Runner or Frontend processes.
+
+### 8.11 Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Port 8080 or 5173 already in use | `Get-NetTCPConnection -State Listen -LocalPort 8080,5173` |
+| Missing Frontend dependencies | `npm.cmd --prefix frontend ci` |
+| Docker preflight failure | Docker Desktop, local context and Linux container mode |
+| Database authentication failure | Local configuration and PostgreSQL service |
+| Missing database tables or columns | Schema and approved migration history |
+| Runner authentication or readiness failure | Runtime logs and duplicate processes |
+| Lab not ready | Runner heartbeat, service health and Lab Workflow status |
 
 ---
 
-## 14. Project Status
+## 9. Testing and Development
 
-This repository contains the backend implementation of the Cyber Range and Automated Defensive Skills Assessment System.
+### 9.1 Backend Compilation
 
-The V1 design focuses on:
+From the repository root:
 
-- Core user, team, scenario, and exercise management.
-- Cyber Range and asset management.
-- Event and evidence collection.
-- Rule-based Blue Team assessment.
-- Automated scoring.
-- Incident reporting.
-- Security and audit logging.
+```powershell
+.\mvnw.cmd clean compile
+```
 
-Implementation details and completion status should be verified against the current source code and project documentation.
+### 9.2 Backend Tests
+
+```powershell
+.\mvnw.cmd test
+```
+
+Scenario integration test classes include:
+
+```text
+SshPracticeIntegrationTest
+SshWorkflowIntegrationTest
+WebPracticeIntegrationTest
+```
+
+Configure database-backed tests according to their test configuration.
+
+Use an isolated test database, not the main application database.
+
+### 9.3 Frontend Validation
+
+```powershell
+cd frontend
+
+npx tsc --noEmit
+
+npm.cmd run build
+
+npm.cmd run lint
+```
+
+### 9.4 Product Acceptance
+
+A successful build or isolated integration test is not sufficient to establish product readiness.
+
+Changes must also be integrated into the main application and verified through the relevant authorized user workflow.
+
+Validation should cover applicable areas such as:
+
+- Authentication and authorization.
+- Exercise and participant management.
+- Laboratory lifecycle and readiness.
+- Student assignment visibility.
+- Role-specific practice workflows.
+- Event and evidence persistence.
+- Assessment and scoring.
+- Submission, review and publication.
+- Data persistence after application reload.
+- Regression of existing functionality.
+
+Record skipped tests and unverified behavior explicitly.
+
+See [CLAUDE.md](CLAUDE.md) for development and coding-agent guidelines.
 
 ---
 
-## 15. License
+## 10. Documentation and Project Status
+
+### 10.1 Project Documentation
+
+| Document | Purpose |
+|---|---|
+| [Overview](docs/01-overview.md) | Project scope |
+| [Architecture](docs/02-architecture.md) | Architecture specification |
+| [Database](docs/03-database.md) | Database design |
+| [Security](docs/04-security.md) | Security specification |
+| [API](docs/05-api.md) | REST API documentation |
+| [Assessment and Scoring](docs/06-assessment-and-scoring.md) | Assessment rules |
+| [Coding Convention](docs/07-project-structure-coding-convention.md) | Development conventions |
+| [SSH Scenario](docs/scenarios/ssh-brute-force.md) | SSH scenario specification |
+| [Web Scenario](docs/scenarios/web-attack.md) | Web scenario specification |
+| [Implementation Progress](docs/IMPLEMENTATION_PROGRESS.md) | Development progress |
+
+### 10.2 API Documentation
+
+The Backend exposes REST APIs under:
+
+```text
+/api/v1
+```
+
+See [API Documentation](docs/05-api.md) for endpoint specifications.
+
+Current controllers, DTOs and security configuration determine the implemented API contract.
+
+### 10.3 Current Project Status
+
+The current development baseline includes:
+
+- Integrated Backend and Frontend.
+- User and team management.
+- Scenario and Cyber Range management.
+- Exercise lifecycle management.
+- Docker-based laboratory environments.
+- Managed laboratory runtime.
+- SSH defensive practice workflow.
+- Web V1 practice workflow.
+- Security event and evidence collection.
+- Scenario-based assessment.
+- Automated and manual scoring.
+- Submission and instructor review.
+- Score publication.
+
+Student workspace usability and complete end-to-end acceptance remain active development priorities.
+
+Specifications describe intended behavior.
+
+Current source code, configuration, migrations and verified runtime behavior determine implementation status.
+
+**Documentation baseline:** commit `f32c697` (Web V1 integration).
+
+---
+
+## License
 
 This project is developed for academic and educational purposes.
 
-Add a formal license here if the project adopts one.
+A formal software license has not been specified in this README.

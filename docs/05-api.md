@@ -2621,3 +2621,22 @@ API V1 tuân thủ các nguyên tắc:
 ```
 
 **API Contract V1 được xem là lớp giao tiếp chính giữa Frontend, Backend và Event Collector. Mọi implementation sau này phải tuân thủ contract này; nếu cần thay đổi API phải cập nhật tài liệu trước khi triển khai.**
+
+### Web Practice V1
+
+Các đường dẫn sau dùng tiền tố `/api/v1` và trả `ApiResponse`.
+
+| Thao tác | Đường dẫn |
+|---|---|
+| Xem, khởi động, dừng Web Lab | GET `/assessments/{id}/web-lab`, POST cùng đường dẫn thêm `/start` hoặc `/stop` |
+| Liệt kê hoặc duyệt lượt theo Assessment | GET hoặc POST `/assessments/{id}/web-practice` |
+| Lượt của học viên, workspace và log phân trang | GET `/web-practice`, `/web-practice/{id}`, `/web-practice/{id}/logs` |
+| Probe và kích hoạt của RED, xác nhận Alert của BLUE | POST `/web-practice/{id}/probe`, `/activate`, `/acknowledge` (hai hậu tố cuối cùng cũng gắn vào đường dẫn lượt) |
+| Lưu nháp hoặc nộp chính thức | PUT `/web-practice/{id}/draft`, POST `/web-practice/{id}/submit` |
+| Trả bài, xác nhận, công bố | POST `/web-practice/{id}/review/{return hoặc confirm hoặc publish}` |
+| Chi tiết kết quả | GET `/web-practice/{id}/result` |
+| Tiến độ bài Web được giao cho STUDENT | GET `/web-practice/assignments` |
+
+API tiến độ trả thông tin Exercise, Scenario, vai trò, đội, trạng thái Lab và lý do đang chờ. `runId` chỉ xuất hiện cho lượt người dùng được phép mở. `canEnter` phân biệt lượt đang thực hành với lượt có thể xem lại.
+
+`result.evidence` liệt kê Evidence của phiên bản bài nộp hiện tại. Mỗi phần tử có `id`, `type`, `verification`, `version`, `reportId`, `recordedAt` và `selectedEvents` lấy từ snapshot của học viên. RED không có quyền đọc kết quả. Điểm và nhận xét chấm chỉ hiển thị cho BLUE sau công bố; khi giảng viên trả bài, BLUE thấy nhận xét yêu cầu bổ sung.

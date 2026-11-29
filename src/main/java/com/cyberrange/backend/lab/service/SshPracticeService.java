@@ -304,9 +304,8 @@ public class SshPracticeService {
                 if ("REVIEWED".equals(run.state())) return view(run, role);
                 requireState(run, "SUBMITTED");
                 var confirmation = input.path("confirmedReview");
-                if (!confirmation.isObject() || confirmation.path("version").asInt() != input.path("reportVersion").asInt()) {
-                    throw new BusinessException("Xác nhận kết quả của phiên bản hiện tại trước khi công bố.");
-                }
+                com.cyberrange.backend.assessment.service.SubmissionReviewPolicy.requireVersion(
+                        confirmation.isObject() ? confirmation.path("version").asInt() : null, input.path("reportVersion").asInt());
                 note = confirmation.path("note").asString();
                 input.put("review", note);
                 score = publisher.publish(run, input, actor,

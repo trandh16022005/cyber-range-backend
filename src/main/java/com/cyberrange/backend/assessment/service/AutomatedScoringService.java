@@ -228,6 +228,11 @@ public class AutomatedScoringService {
             return false;
         }
 
+        if ("WEB_ATTACK".equals(assessment.getExercise().getScenario().getType())
+                && !scoreEvidenceRepository.belongsToCurrentSubmission(evidence.getId(),assessment.getId())) {
+            return false;
+        }
+
         // Evidence must belong to the same exercise.
         if (evidence.getExercise() == null
                 || !assessment.getExercise().getId()

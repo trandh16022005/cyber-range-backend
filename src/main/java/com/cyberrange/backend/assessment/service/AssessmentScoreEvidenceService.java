@@ -63,6 +63,10 @@ public class AssessmentScoreEvidenceService {
                         "Evidence not found with ID: " + evidenceId
                 ));
 
+        if ("WEB_INVESTIGATION".equals(evidence.getEvidenceType()) || "WEB_REPORT_RECEIPT".equals(evidence.getEvidenceType())
+                || "WEB_ATTACK".equals(score.getAssessmentResult().getAssessment().getExercise().getScenario().getType())) {
+            throw new BusinessException("Web submission evidence links are assigned by the Assessment Engine.");
+        }
         if (!VERIFIED.equals(evidence.getVerificationStatus())) {
             throw new BusinessException(
                     "Only VERIFIED Evidence can be linked to an Assessment Score"

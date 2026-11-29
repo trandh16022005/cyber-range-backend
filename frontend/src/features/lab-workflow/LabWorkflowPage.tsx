@@ -53,8 +53,8 @@ function LabWorkflowPage() {
                 }}
             />
             {selectedExercise && selectedExercise.scenarioId === confirmed
-                && selectedExercise.scenarioName === 'SSH Security Incident Response' && (
-                <AssessmentSetup key={selectedExercise.id} exerciseId={selectedExercise.id}
+                && ['SSH Security Incident Response', 'Web Attack Scenario'].includes(selectedExercise.scenarioName) && (
+                <AssessmentSetup key={selectedExercise.id} exerciseId={selectedExercise.id} web={selectedExercise.scenarioName === 'Web Attack Scenario'}
                     readOnly={['STOPPED', 'COMPLETED', 'CANCELLED'].includes(selectedExercise.status)} />
             )}
         </div>

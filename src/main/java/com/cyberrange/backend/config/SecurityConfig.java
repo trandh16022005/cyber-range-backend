@@ -47,6 +47,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers(
                                 "/api/v1/lab-agent/desired",
+                                "/api/v1/lab-agent/web/desired",
+                                "/api/v1/lab-agent/web/*/heartbeat",
+                                "/api/v1/lab-agent/web/*/events",
+                                "/api/v1/lab-agent/web/*/probe/*",
                                 "/api/v1/lab-agent/*/heartbeat",
                                 "/api/v1/lab-agent/*/ssh-events",
                                 "/api/v1/lab-agent/*/collector-health",

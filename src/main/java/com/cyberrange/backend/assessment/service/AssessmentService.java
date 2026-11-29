@@ -562,6 +562,9 @@ public class AssessmentService {
     }
 
     private void requireManualTaskWorkflow(AssessmentResult result) {
+        if ("WEB_ATTACK".equals(result.getAssessment().getExercise().getScenario().getType())) {
+            throw new BusinessException("Web tasks are evaluated through submission and review.");
+        }
         if (usesSshWorkflow(result.getAssessment())) {
             throw new BusinessException("SSH task status and timestamps are recorded from verified workflow evidence");
         }
@@ -580,7 +583,8 @@ public class AssessmentService {
 
         boolean sshWorkflow = usesSshWorkflow(assessment);
         BigDecimal finalScore = null;
-        if (sshWorkflow && "REVIEWED".equals(assessment.getReviewStatus())) {
+        if ((sshWorkflow || "WEB_ATTACK".equals(assessment.getExercise().getScenario().getType()))
+                && "REVIEWED".equals(assessment.getReviewStatus())) {
             BigDecimal maximum = SshAssessmentEvaluator.applicableMaximum(
                     resultRepository.findByAssessment_IdOrderByDefensiveTask_SequenceOrderAsc(assessment.getId()));
             finalScore = SshAssessmentEvaluator.normalizedScore(assessment.getTotalScore(), maximum);

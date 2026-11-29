@@ -1,5 +1,26 @@
 # Tiến độ triển khai Cyber Range
 
+## Web Attack V1 — 29/11
+- COMPLETED: sửa binding UUID nullable trong WebObservationService. Maven compile đạt trên Java 21.
+- PostgreSQL kiểm thử cổng 55840 đã áp dụng 004, seed Web hai lượt và 005 (ghi nhận yêu cầu/kết quả probe RED).
+- IN_PROGRESS: nối Runner, API và giao diện. READY không kích hoạt generator. RED cần phê duyệt và probe HTTP thành công.
+- 004, 005 và seed V1 đã áp dụng trên cyber_range_db sau khi người dùng xác nhận. Đã phục hồi dump pre-web-v1-20261129-063139.dump vào web_restore_20261129063139 trên cổng 55840, chạy migration trên bản phục hồi và chạy seed hai lần. DB chính trả tổng điểm 0 + 15 + 0 + 10.
+- DTO/API WebPracticeController, WebPracticeService, WebSubmissionService và WebPracticePage đã nối các bước từ duyệt đến công bố. Docker test bốn container healthy. Build frontend đạt và 14 test cũ đạt với PostgreSQL. Đang kiểm thử nghiệp vụ Web và phân quyền.
+- COMPLETED (kiểm tra ngày 29/11 lúc 12:56): Maven compile/test với cyber_range_test tại cổng 55840 đạt 18/18, gồm SSH và bốn ca Web. TypeScript và production build đạt. Compose Web kiểm thử có bốn container healthy, mạng internal và probe từ generator đến Web Server thành công.
+- WebPractice DTO, WebSubmissionService và WebPracticePage hiển thị Evidence của đúng phiên bản nộp, ID báo cáo, trạng thái xác minh và các Event học viên đã chọn. WebPracticeIntegrationTest kiểm tra projection này và gọi qua Spring Security với RED, BLUE, người ngoài lượt và request chưa xác thực. Chấm thử đúng/một phần/sai cho 25/25, 20/25, 10/25 khi điểm báo cáo thủ công là 10.
+- COMPLETED (12:58): sau lỗi quyền Start-Service lúc đầu, Windows báo PostgreSQL Running và 5432 accepting connections. Truy vấn chỉ đọc xác nhận database chính có training_lab_sessions, practice_submissions và connection_checked_at; Scenario PUBLISHED, 4 task/25 điểm, Web Training Range ACTIVE. Chưa có Exercise Web ở thời điểm đối chiếu. Không chạy lại migration.
+- Đã chạy ứng dụng chính bằng Maven Spring Boot. 8080 lắng nghe, /login trên 5173 trả HTTP 200, API Web chưa đăng nhập trả 401 cả trực tiếp lẫn qua proxy. Log Runner ghi nhận xác thực thành công. Docker Desktop đang chạy. Phiên Docker và PostgreSQL kiểm thử riêng đã dừng sau kiểm tra, giữ lại volume/dữ liệu.
+- Đã xác minh Exercise #4 RUNNING, Scenario #6, Assessment #4 của Blue Team Alpha và Web Lab READY trên database chính. RED và BLUE đều có học viên được phân công đúng đội.
+- BLOCKED tại bước INSTRUCTOR/ADMIN duyệt lượt trên giao diện. Tại lần đối chiếu, phiên Lab có heartbeat mới và chưa có bản ghi Web Practice. Đã mở Lab Workflow của Exercise #4 trong trình duyệt.
+- Hồi quy My Labs trên PostgreSQL cô lập xác nhận RED và BLUE nhận danh sách rỗng trước phê duyệt và nhận cùng ID lượt với vai trò tương ứng sau phê duyệt. Tài khoản ngoài Exercise vẫn nhận danh sách rỗng. Maven đạt 18/18 test, gồm hồi quy SSH.
+- My Labs đã có mã nguồn hiển thị Exercise Web được giao trước phê duyệt. API mới GET /api/v1/web-practice/assignments trả thông tin Exercise, Scenario, vai trò, đội, Lab và điều kiện còn thiếu. Lab Workflow hiển thị tiến độ duyệt cho Assessment đang chọn.
+- Maven đạt 18/18 trên PostgreSQL cô lập, gồm kiểm tra bài Web trước/sau duyệt, đội RED khác, heartbeat hết hạn và phiên đã dừng. Backend chính cần restart để nạp API mới. Tại thời điểm kiểm tra, Lab Web và Lab SSH đều đang chạy.
+- NOT_VERIFIED trên sản phẩm chính: hiển thị thẻ mới bằng tài khoản thật, lượt của hai đội sau phê duyệt, thực hành và công bố điểm sau refresh.
+- Đã chuyển quyết định hiển thị My Labs từ WebPracticeRepository sang WebPracticeService. Repository trả dữ liệu theo phạm vi phân công. My Labs và Web Lab dùng chung điều kiện READY dựa trên heartbeat và health check.
+- DTO được nhóm theo WebPractice, WebLabRuntime và WebSubmission. Tên trường JSON giữ nguyên. Điểm tự động tiếp tục do AutomatedScoringService và ScoringEngine tính.
+- Hồi quy 13:32 đạt 18/18 test trên PostgreSQL cô lập, gồm phê duyệt qua HTTP với INSTRUCTOR, từ chối STUDENT, sai phiên hoặc sai đội, chặn công bố sớm và giữ điểm MANUAL khi chấm lại. Frontend production build đạt.
+- Kiểm tra chỉ đọc trên database chính vẫn thấy Exercise #4 và một Lab SSH đang chạy. Exercise #4 có 0 lượt Web Practice. Chờ thời điểm có thể khởi động lại Backend và nghiệm thu trình duyệt với tài khoản thật.
+
 ## Nộp bài có phiên bản và xác nhận trước công bố
 
 - TIME_THRESHOLD dùng durationField (giây), maximumSeconds và score. Engine phân biệt chưa đo, giá trị không hợp lệ, vượt ngưỡng và đạt. Đã thêm kiểm thử biên 0 và 60 giây.

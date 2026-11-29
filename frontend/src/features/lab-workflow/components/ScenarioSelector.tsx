@@ -78,7 +78,7 @@ function ScenarioSelector({
         return (
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 className="text-lg font-semibold text-slate-800">
-                    2. Chọn Scenario SSH Security
+                    2. Xác nhận Scenario
                 </h2>
 
                 <p className="mt-2 text-sm text-slate-500">
@@ -92,7 +92,7 @@ function ScenarioSelector({
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="mb-5">
                 <h2 className="text-lg font-semibold text-slate-800">
-                    2. Chọn Scenario SSH Security
+                    2. Xác nhận Scenario
                 </h2>
 
                 <p className="mt-1 text-sm text-slate-500">
@@ -271,7 +271,7 @@ function ScenarioSelector({
                             type="button"
                             onClick={onConfirm}
                             disabled={confirmed || tasks.length === 0 || scenario.status !== 'PUBLISHED'
-                                || scenario.name !== 'SSH Security Incident Response'}
+                                || (scenario.type !== 'WEB_ATTACK' && scenario.name !== 'SSH Security Incident Response')}
                             className="rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                         >
                             {confirmed ? 'Đã xác nhận Scenario' : 'Xác nhận Scenario'}

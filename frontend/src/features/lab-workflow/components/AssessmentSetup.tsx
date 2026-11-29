@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 
 import api from '../../../services/api'
 import SshLabOperations from './SshLabOperations'
+import { WebLabControls } from '../WebPracticePage'
 import { getAssessments, initializeAssessments } from '../../assessments/assessmentService'
 import type { Assessment } from '../../assessments/assessment.types'
 import { getExerciseParticipants } from '../../exercises/exerciseService'
@@ -21,7 +22,7 @@ function message(error: unknown) {
     return 'Không thể tải hoặc khởi tạo Assessment.'
 }
 
-export default function AssessmentSetup({ exerciseId, readOnly }: { exerciseId: number; readOnly: boolean }) {
+export default function AssessmentSetup({ exerciseId, readOnly, web }: { exerciseId: number; readOnly: boolean; web: boolean }) {
     const [teams, setTeams] = useState<Map<number, string>>(new Map())
     const [assessments, setAssessments] = useState<Assessment[]>([])
     const [teamId, setTeamId] = useState<number | null>(null)
@@ -110,7 +111,8 @@ export default function AssessmentSetup({ exerciseId, readOnly }: { exerciseId: 
             )}
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         </section>
-        {assessment && <SshLabOperations key={assessment.id} exerciseId={exerciseId} assessment={assessment} readOnly={readOnly} />}
+        {assessment && (web ? <WebLabControls key={assessment.id} exerciseId={exerciseId} assessment={assessment.id} readOnly={readOnly} />
+            : <SshLabOperations key={assessment.id} exerciseId={exerciseId} assessment={assessment} readOnly={readOnly} />)}
         </>
     )
 }

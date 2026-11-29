@@ -35,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-@EnabledIfEnvironmentVariable(named = "DATABASE_URL", matches = "jdbc:postgresql://127\\.0\\.0\\.1:554(?:39|40)/cyber_range_test")
+@EnabledIfEnvironmentVariable(named = "DATABASE_URL", matches = "jdbc:postgresql://127\\.0\\.0\\.1:(?:55439|55440|55840)/cyber_range_test")
 class SshWorkflowIntegrationTest {
 
     @Autowired JdbcClient db;

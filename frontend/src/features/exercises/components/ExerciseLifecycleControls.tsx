@@ -104,7 +104,7 @@ export default function ExerciseLifecycleControls({ exercise, onUpdate }: {
             <p className="text-sm">Exercise: <strong>{exercise.status}</strong>
                 {view?.lab && <> · Lab: <strong>{view.lab.status}</strong></>}
             </p>
-            {exercise.scenarioName === 'SSH Security Incident Response' && (
+            {['SSH Security Incident Response','Web Attack Scenario'].includes(exercise.scenarioName) && (
                 <Link className="text-sm text-blue-700 underline"
                     to={`/lab-workflow?exercise=${exercise.id}&scenario=${exercise.scenarioId}`}>Mở Lab Workflow và Assessment</Link>
             )}

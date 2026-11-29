@@ -9,6 +9,8 @@ import time
 from urllib.error import HTTPError
 from urllib.request import build_opener, ProxyHandler, Request
 from uuid import UUID
+import threading
+import web_runner
 
 COMPOSE = Path(__file__).resolve().with_name("compose.yaml")
 BACKEND_PORT = int(os.environ.get("SSH_LAB_BACKEND_PORT", "8080"))
@@ -199,6 +201,20 @@ def poll():
         time.sleep(interval)
 
 
+def poll_web():
+    interval = 3
+    while True:
+        try:
+            jobs = backend("/web/desired", RUNNER_TOKEN)
+            for job in jobs:
+                web_runner.tick(job, backend, RUNNER_TOKEN, COLLECTOR_TOKEN, DOCKER_ENV)
+            interval = 3
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            print(f"Web Lab poll failed ({type(error).__name__})", flush=True)
+            interval = min(30, interval * 2)
+        time.sleep(interval)
+
+
 def main():
     if len(RUNNER_TOKEN) < 32 or len(COLLECTOR_TOKEN) < 32 or RUNNER_TOKEN == COLLECTOR_TOKEN:
         raise SystemExit("Configure two distinct SSH Lab service tokens of at least 32 characters")
@@ -215,6 +231,7 @@ def main():
                 fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             raise SystemExit(f"Cannot acquire the Runner lock for Backend port {BACKEND_PORT}. Check for another Runner.") from None
+        threading.Thread(target=poll_web, name="web-lab", daemon=True).start()
         poll()
 
 

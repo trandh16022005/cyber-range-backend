@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = "ssh.practice.enabled=true")
 @AutoConfigureMockMvc
 @Transactional
-@EnabledIfEnvironmentVariable(named = "DATABASE_URL", matches = "jdbc:postgresql://127\\.0\\.0\\.1:554(?:39|40)/cyber_range_test")
+@EnabledIfEnvironmentVariable(named = "DATABASE_URL", matches = "jdbc:postgresql://127\\.0\\.0\\.1:(?:55439|55440|55840)/cyber_range_test")
 class SshPracticeIntegrationTest {
 
     @Autowired JdbcClient db;

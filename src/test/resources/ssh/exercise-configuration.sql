@@ -3,7 +3,7 @@ BEGIN;
 DO $guard$
 BEGIN
     IF current_database() <> 'cyber_range_test' OR inet_server_addr() IS DISTINCT FROM '127.0.0.1'::inet
-        OR COALESCE(inet_server_port(), 0) NOT IN (55439, 55440) THEN
+        OR COALESCE(inet_server_port(), 0) NOT IN (55439, 55440, 55840) THEN
         RAISE EXCEPTION 'This fixture is restricted to the isolated test database';
     END IF;
 END

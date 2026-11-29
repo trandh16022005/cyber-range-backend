@@ -1,0 +1,49 @@
+x-component: &component
+  image: cyber-range-web:v1
+  build: .
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [lab]
+  pids_limit: 32
+
+services:
+  web-server:
+    <<: *component
+    command: [server]
+    volumes: [logs:/var/log/training]
+    healthcheck:
+      test: ["CMD","python3","/opt/web/web_lab.py","probe","server"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  web-application:
+    <<: *component
+    command: [application]
+    volumes: [logs:/var/log/training]
+    healthcheck:
+      test: ["CMD","python3","/opt/web/web_lab.py","probe","application"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  event-generator:
+    <<: *component
+    command: [idle]
+    volumes: [logs:/var/log/training]
+    healthcheck:
+      test: ["CMD","python3","/opt/web/web_lab.py","probe","generator"]
+      interval: 10s
+  event-collector:
+    <<: *component
+    command: [idle]
+    volumes: [logs:/var/log/training:ro,state:/var/lib/training]
+    healthcheck:
+      test: ["CMD","python3","/opt/web/web_lab.py","probe","collector"]
+      interval: 10s
+networks:
+  lab:
+    internal: true
+volumes:
+  logs:
+  state:

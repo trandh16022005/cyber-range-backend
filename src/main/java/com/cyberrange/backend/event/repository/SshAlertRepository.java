@@ -26,7 +26,7 @@ public class SshAlertRepository {
 
     public List<Alert> list(long exerciseId, String status) {
         var query = db.sql("""
-                SELECT * FROM security_alerts WHERE exercise_id = :exercise
+                SELECT * FROM security_alerts WHERE lab_session_id IS NOT NULL AND exercise_id = :exercise
                     AND (:status = '' OR status = :status)
                 ORDER BY detected_at DESC, id DESC LIMIT 100
                 """);
@@ -46,7 +46,7 @@ public class SshAlertRepository {
     }
 
     public Optional<Alert> find(long exerciseId, long id, boolean lock) {
-        return db.sql("SELECT * FROM security_alerts WHERE exercise_id = :exercise AND id = :id"
+        return db.sql("SELECT * FROM security_alerts WHERE lab_session_id IS NOT NULL AND exercise_id = :exercise AND id = :id"
                         + (lock ? " FOR UPDATE" : ""))
                 .param("exercise", exerciseId).param("id", id).query(Alert.class).optional();
     }

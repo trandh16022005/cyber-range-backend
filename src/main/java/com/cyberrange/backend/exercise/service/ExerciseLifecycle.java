@@ -42,9 +42,12 @@ public class ExerciseLifecycle {
     private final ExerciseParticipantRepository participants;
     private final SshLabRepository labRepository;
     private final SshLabService labs;
+    private final com.cyberrange.backend.lab.repository.WebSessionRepository webLabs;
 
     public ExerciseLifecycle(ExerciseRepository exercises, AssessmentRepository assessments,
-                             ExerciseParticipantRepository participants, SshLabRepository labRepository, SshLabService labs) {
+                             ExerciseParticipantRepository participants, SshLabRepository labRepository, SshLabService labs,
+                             com.cyberrange.backend.lab.repository.WebSessionRepository webLabs) {
+        this.webLabs=webLabs;
         this.exercises = exercises;
         this.assessments = assessments;
         this.participants = participants;
@@ -98,6 +101,17 @@ public class ExerciseLifecycle {
         if (action.endsOperation() && lab != null && !"STOPPED".equals(lab.status())) {
             return view(exercise, labs.stop(id), true);
         }
+        if (action.endsOperation() && isWeb(exercise)) {
+            boolean waiting=false;
+            for(var assessment:assessments.findByExercise_IdOrderByTeam_IdAsc(id)) {
+                var session=webLabs.latest(assessment.getId());
+                if(session!=null && !"STOPPED".equals(session.status())) {
+                    webLabs.stop(assessment.getId());
+                    waiting=true;
+                }
+            }
+            if(waiting) return view(exercise,null,true);
+        }
         exercise.transitionTo(action.target, Instant.now());
         return view(exercise, lab, false);
     }
@@ -113,6 +127,12 @@ public class ExerciseLifecycle {
         if (needsEnvironment) {
             if (!"PUBLISHED".equals(exercise.getScenario().getStatus()) || !"ACTIVE".equals(exercise.getCyberRange().getStatus())) {
                 reason = "Cần Scenario đã xuất bản và Cyber Range đang hoạt động.";
+            } else if (isWeb(exercise) && assessments.findByExercise_IdOrderByTeam_IdAsc(exercise.getId()).stream()
+                    .noneMatch(a -> {
+                        var session=webLabs.latest(a.getId());
+                        return session!=null && session.ready() && participants.existsByExercise_IdAndTeam_IdAndRole(exercise.getId(),a.getTeam().getId(),"BLUE");
+                    })) {
+                reason="Cần Web Lab READY của Assessment đội BLUE.";
             } else if (isSsh(exercise) && !readyForBlue(exercise, lab)) {
                 reason = "Khởi động Lab của Assessment đội BLUE trong Lab Workflow và đợi Lab READY.";
             }
@@ -123,7 +143,11 @@ public class ExerciseLifecycle {
                 reason = "Hoàn tất và duyệt các Assessment của Exercise trước khi kết thúc.";
             }
         }
-        return new Option(action, reason, needsEnvironment && !isSsh(exercise));
+        return new Option(action, reason, needsEnvironment && !isSsh(exercise) && !isWeb(exercise));
+    }
+
+    private static boolean isWeb(Exercise exercise) {
+        return "WEB_ATTACK".equals(exercise.getScenario().getType());
     }
 
     private boolean readyForBlue(Exercise exercise, SshLabService.Status lab) {

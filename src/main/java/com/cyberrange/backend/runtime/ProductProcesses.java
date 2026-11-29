@@ -34,6 +34,7 @@ final class ProductProcesses implements ApplicationRunner, ApplicationListener<C
     private final RuntimeTools tools;
     private final Environment environment;
     private final SshLabService labs;
+    private final com.cyberrange.backend.lab.repository.WebSessionRepository webLabs;
     private final ConfigurableApplicationContext context;
     private WindowsProcessJob job;
     private WindowsProcessJob.Child runner;
@@ -45,7 +46,9 @@ final class ProductProcesses implements ApplicationRunner, ApplicationListener<C
     private boolean frontendReady;
     private boolean started;
 
-    ProductProcesses(RuntimeTools tools, Environment environment, SshLabService labs, ConfigurableApplicationContext context) {
+    ProductProcesses(RuntimeTools tools, Environment environment, SshLabService labs, ConfigurableApplicationContext context,
+                     com.cyberrange.backend.lab.repository.WebSessionRepository webLabs) {
+        this.webLabs=webLabs;
         this.tools = tools;
         this.environment = environment;
         this.labs = labs;
@@ -179,6 +182,13 @@ final class ProductProcesses implements ApplicationRunner, ApplicationListener<C
     private void stopLab() throws InterruptedException {
         // ContextClosedEvent is published before Spring stops the HTTP server and the database pool.
         var session = labs.requestManagedStop();
+        var webSessions=webLabs.jobs();
+        for(var job:webSessions) webLabs.requestStop(job.id());
+        if(!webSessions.isEmpty()) {
+            long until=System.nanoTime()+Duration.ofSeconds(50).toNanos();
+            while(runner.alive() && System.nanoTime()<until && !webLabs.jobs().isEmpty()) Thread.sleep(500);
+            if(!webLabs.jobs().isEmpty()) LOG.warn("Web Lab stop pending. Runner will resume on next start.");
+        }
         if (session == null) {
             return;
         }

@@ -21,6 +21,7 @@ import AssessmentDetailPage from '../features/assessments/AssessmentDetailPage'
 import LabWorkflowPage from '../features/lab-workflow/LabWorkflowPage'
 import StudentSshLabPage from '../features/lab-workflow/StudentSshLabPage'
 import SshPracticePage from '../features/lab-workflow/SshPracticePage'
+import { WebAssignments, WebWorkspace } from '../features/lab-workflow/WebPracticePage'
 
 import ProtectedRoute from './ProtectedRoute'
 
@@ -81,9 +82,10 @@ function AppRoutes() {
 
                             <Route element={<ProtectedRoute allowedRoles={['STUDENT']} />}>
                                 <Route path="/assessments/:id/ssh-lab" element={<StudentSshLabPage />} />
-                                <Route path="/my-labs" element={<SshPracticePage />} />
+                                <Route path="/my-labs" element={<><WebAssignments /><SshPracticePage /></>} />
                             </Route>
 
+                            <Route path="/web-practice/:id" element={<WebWorkspace />} />
                             {/* Assessment routes */}
                             <Route
                                 path="/assessments"

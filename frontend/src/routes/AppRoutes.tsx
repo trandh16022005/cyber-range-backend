@@ -21,7 +21,12 @@ import AssessmentDetailPage from '../features/assessments/AssessmentDetailPage'
 import LabWorkflowPage from '../features/lab-workflow/LabWorkflowPage'
 import StudentSshLabPage from '../features/lab-workflow/StudentSshLabPage'
 import SshPracticePage from '../features/lab-workflow/SshPracticePage'
-import { WebAssignments, WebWorkspace } from '../features/lab-workflow/WebPracticePage'
+import {
+    WebAssignments,
+    WebWorkspace,
+} from '../features/lab-workflow/WebPracticePage'
+
+import PracticeLabsPage from '../features/practice-labs/PracticeLabsPage'
 
 import ProtectedRoute from './ProtectedRoute'
 
@@ -41,21 +46,25 @@ function AppRoutes() {
                     {/* Routes requiring authentication */}
                     <Route element={<ProtectedRoute />}>
                         <Route element={<DashboardLayout />}>
+                            {/* Dashboard */}
                             <Route
                                 path="/dashboard"
                                 element={<DashboardPage />}
                             />
 
+                            {/* User management */}
                             <Route
                                 path="/users"
                                 element={<UserManagementPage />}
                             />
 
+                            {/* Team management */}
                             <Route
                                 path="/teams"
                                 element={<TeamManagementPage />}
                             />
 
+                            {/* Exercise management */}
                             <Route
                                 path="/exercises"
                                 element={<ExerciseManagementPage />}
@@ -66,11 +75,14 @@ function AppRoutes() {
                                 element={<ExerciseDetailPage />}
                             />
 
-                            {/* Lab Workflow - ADMIN / INSTRUCTOR only */}
+                            {/* ADMIN / INSTRUCTOR routes */}
                             <Route
                                 element={
                                     <ProtectedRoute
-                                        allowedRoles={['ADMIN', 'INSTRUCTOR']}
+                                        allowedRoles={[
+                                            'ADMIN',
+                                            'INSTRUCTOR',
+                                        ]}
                                     />
                                 }
                             >
@@ -80,12 +92,44 @@ function AppRoutes() {
                                 />
                             </Route>
 
-                            <Route element={<ProtectedRoute allowedRoles={['STUDENT']} />}>
-                                <Route path="/assessments/:id/ssh-lab" element={<StudentSshLabPage />} />
-                                <Route path="/my-labs" element={<><WebAssignments /><SshPracticePage /></>} />
+                            {/* STUDENT routes */}
+                            <Route
+                                element={
+                                    <ProtectedRoute
+                                        allowedRoles={['STUDENT']}
+                                    />
+                                }
+                            >
+                                {/* Assigned exercise labs */}
+                                <Route
+                                    path="/my-labs"
+                                    element={
+                                        <>
+                                            <WebAssignments />
+                                            <SshPracticePage />
+                                        </>
+                                    }
+                                />
+
+                                {/* SSH exercise workspace */}
+                                <Route
+                                    path="/assessments/:id/ssh-lab"
+                                    element={<StudentSshLabPage />}
+                                />
+
+                                {/* Independent Practice Labs */}
+                                <Route
+                                    path="/practice-labs"
+                                    element={<PracticeLabsPage />}
+                                />
                             </Route>
 
-                            <Route path="/web-practice/:id" element={<WebWorkspace />} />
+                            {/* Web exercise workspace */}
+                            <Route
+                                path="/web-practice/:id"
+                                element={<WebWorkspace />}
+                            />
+
                             {/* Assessment routes */}
                             <Route
                                 path="/assessments"

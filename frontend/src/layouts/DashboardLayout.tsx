@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import {
     Activity,
+    BookOpen,
     ClipboardList,
     LayoutDashboard,
     Users,
@@ -51,6 +52,12 @@ function DashboardLayout() {
             roles: ['STUDENT'],
         },
         {
+            name: 'Practice Labs',
+            path: '/practice-labs',
+            icon: BookOpen,
+            roles: ['STUDENT'],
+        },
+        {
             name: 'Assessments',
             path: '/assessments',
             icon: ClipboardList,
@@ -68,6 +75,7 @@ function DashboardLayout() {
             <aside className="flex w-64 flex-col bg-slate-900 text-white">
                 <div className="flex items-center gap-3 border-b border-slate-700 px-6 py-5">
                     <Activity className="h-7 w-7 text-cyan-400" />
+
                     <span className="text-lg font-bold">
                         Cyber Range
                     </span>

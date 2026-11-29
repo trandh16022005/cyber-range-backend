@@ -2,6 +2,7 @@ import api from './api'
 
 import type {
     PracticeCategory,
+    PracticeLab,
 } from '../features/practice-labs/practice.types'
 
 interface ApiResponse<T> {
@@ -21,4 +22,16 @@ export const practiceService = {
         return response.data.data
     },
 
+    async getLabsByCategory(
+        categorySlug: string
+    ): Promise<PracticeLab[]> {
+
+        const response = await api.get<
+            ApiResponse<PracticeLab[]>
+        >(
+            `/practice/categories/${encodeURIComponent(categorySlug)}/labs`
+        )
+
+        return response.data.data
+    },
 }

@@ -21,12 +21,14 @@ import AssessmentDetailPage from '../features/assessments/AssessmentDetailPage'
 import LabWorkflowPage from '../features/lab-workflow/LabWorkflowPage'
 import StudentSshLabPage from '../features/lab-workflow/StudentSshLabPage'
 import SshPracticePage from '../features/lab-workflow/SshPracticePage'
+
 import {
     WebAssignments,
     WebWorkspace,
 } from '../features/lab-workflow/WebPracticePage'
 
 import PracticeLabsPage from '../features/practice-labs/PracticeLabsPage'
+import PracticeLabCatalogPage from '../features/practice-labs/PracticeLabCatalogPage'
 
 import ProtectedRoute from './ProtectedRoute'
 
@@ -46,6 +48,7 @@ function AppRoutes() {
                     {/* Routes requiring authentication */}
                     <Route element={<ProtectedRoute />}>
                         <Route element={<DashboardLayout />}>
+
                             {/* Dashboard */}
                             <Route
                                 path="/dashboard"
@@ -121,6 +124,12 @@ function AppRoutes() {
                                 <Route
                                     path="/practice-labs"
                                     element={<PracticeLabsPage />}
+                                />
+
+                                {/* Practice Lab Catalog */}
+                                <Route
+                                    path="/practice-labs/categories/:slug"
+                                    element={<PracticeLabCatalogPage />}
                                 />
                             </Route>
 

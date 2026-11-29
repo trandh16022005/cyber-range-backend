@@ -5,6 +5,7 @@ import com.cyberrange.backend.lab.dto.WebPractice.*;
 import com.cyberrange.backend.lab.dto.WebLabRuntime.Session;
 import com.cyberrange.backend.lab.repository.WebPracticeRepository;
 import com.cyberrange.backend.lab.repository.WebSessionRepository;
+import com.cyberrange.backend.lab.repository.WebStudentWorkRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,9 +16,11 @@ import java.util.*;
 public class WebPracticeService {
     private final WebPracticeRepository runs;
     private final WebSessionRepository labs;
-    public WebPracticeService(WebPracticeRepository runs, WebSessionRepository labs) {
+    private final WebStudentWorkRepository work;
+    public WebPracticeService(WebPracticeRepository runs, WebSessionRepository labs, WebStudentWorkRepository work) {
         this.runs=runs;
         this.labs=labs;
+        this.work=work;
     }
     public Session start(long assessment) {
         labs.lockAssessment(assessment);
@@ -75,8 +78,9 @@ public class WebPracticeService {
     public Workspace workspace(UUID id,long actor,boolean staff) {
         Item run=runs.get(id,actor,staff,false);
         Session session=labs.latest(run.assessmentId());
-        boolean blueData=!run.role().equals("RED");
-        return new Workspace(run,session!=null && session.id().equals(run.sessionId())?session:null,runs.connection(id),
+        boolean blueData=staff || "BLUE".equals(run.role());
+        return new Workspace(run,session!=null && session.id().equals(run.sessionId())?session:null,
+                "WHITE".equals(run.role())?null:runs.connection(id),
                 blueData?runs.tasks(run.assessmentId()):List.of(),blueData?runs.alerts(id):List.of(),blueData?runs.draft(id):null);
     }
     public void action(UUID id,long actor,String action) {
@@ -92,7 +96,15 @@ public class WebPracticeService {
             if(action.equals("activate") && run.state().equals("ACTIVE")) return;
             if(!run.state().equals("APPROVED")) throw new BusinessException("Lượt phải đang chờ RED kích hoạt.");
             if(action.equals("probe")) runs.requestProbe(id,actor);
-            else if(action.equals("activate")) runs.activate(id,actor);
+            else if(action.equals("activate")) {
+                if (work.available()) {
+                    var read=work.read(id,actor);
+                    if (read==null || read.httpStatus()==null || read.httpStatus()!=200 || read.eventId()==null) {
+                        throw new BusinessException("Đọc danh mục và đợi Collector xác nhận nhật ký trước khi kích hoạt.");
+                    }
+                }
+                runs.activate(id,actor);
+            }
             else throw new IllegalArgumentException("Unknown action");
         }
     }
@@ -105,7 +117,7 @@ public class WebPracticeService {
     }
     public List<Log> logs(UUID id,long actor,boolean staff,int page,LogFilter filter) {
         Item run=runs.get(id,actor,staff,false);
-        if(run.role().equals("RED")) throw new AccessDeniedException("Log dành cho đội điều tra.");
+        if(!staff && !"BLUE".equals(run.role())) throw new AccessDeniedException("Log dành cho đội điều tra.");
         if(page<0) throw new IllegalArgumentException("Invalid page");
         return runs.logs(run,page,filter);
     }

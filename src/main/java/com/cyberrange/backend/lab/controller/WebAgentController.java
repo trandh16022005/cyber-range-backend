@@ -8,6 +8,8 @@ import com.cyberrange.backend.lab.dto.WebLabRuntime.Job;
 import com.cyberrange.backend.lab.dto.WebLabRuntime.ProbeResult;
 import com.cyberrange.backend.lab.repository.WebSessionRepository;
 import com.cyberrange.backend.lab.service.SshRunnerCredential;
+import com.cyberrange.backend.lab.repository.WebStudentWorkRepository;
+import com.cyberrange.backend.lab.dto.WebStudentWork.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.web.bind.annotation.*;
@@ -19,10 +21,12 @@ public class WebAgentController {
     private final SshRunnerCredential credentials;
     private final WebSessionRepository sessions;
     private final WebObservationService observations;
+    private final WebStudentWorkRepository studentWork;
     private final com.cyberrange.backend.lab.repository.WebPracticeRepository runs;
     public WebAgentController(SshRunnerCredential credentials, WebSessionRepository sessions, WebObservationService observations,
-                              com.cyberrange.backend.lab.repository.WebPracticeRepository runs) {
+                              com.cyberrange.backend.lab.repository.WebPracticeRepository runs, WebStudentWorkRepository studentWork) {
         this.runs=runs;
+        this.studentWork=studentWork;
         this.credentials=credentials; this.sessions=sessions; this.observations=observations;
     }
     @GetMapping("/desired")
@@ -49,5 +53,19 @@ public class WebAgentController {
             @RequestBody @Size(max=100) List<@Valid @NotNull WebLogRecord> records) {
         credentials.requireCollector(token);
         return ApiResponse.success("Records accepted",observations.ingest(id,records));
+    }
+
+    @GetMapping("/{id}/catalog")
+    public ApiResponse<List<ReadJob>> catalog(@PathVariable UUID id,@RequestHeader("X-Lab-Credential") String token) {
+        credentials.requireRunner(token);
+        return ApiResponse.success("Catalog requests",studentWork.available()?studentWork.pending(id):List.of());
+    }
+
+    @PostMapping("/{id}/catalog/{request}")
+    public ApiResponse<Void> catalogResult(@PathVariable UUID id,@PathVariable UUID request,
+            @RequestHeader("X-Lab-Credential") String token,@Valid @RequestBody ReadResult result) {
+        credentials.requireRunner(token);
+        studentWork.complete(id,request,result.status());
+        return ApiResponse.success("Catalog response recorded");
     }
 }

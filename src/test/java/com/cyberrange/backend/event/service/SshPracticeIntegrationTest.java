@@ -87,6 +87,8 @@ class SshPracticeIntegrationTest {
         submit(id, redUser, "{\"action\":\"START_SCENARIO\"}", 200);
         submit(id, redUser, "{\"action\":\"START_SCENARIO\"}", 200);
         mvc.perform(get("/api/v1/ssh-practice").with(blueUser)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].exerciseName").value("Practice Integration Transaction"))
+                .andExpect(jsonPath("$.data[0].teamName").value("SSH Fixture Blue"))
                 .andExpect(jsonPath("$.data[0].observedEvents.length()").value(6))
                 .andExpect(jsonPath("$.data[0].criteria.length()").value(7))
                 .andExpect(jsonPath("$.data[0].criteria[0].taskId").isNumber())

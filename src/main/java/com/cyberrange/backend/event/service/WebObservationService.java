@@ -27,7 +27,9 @@ public class WebObservationService {
             boolean synthetic="SYNTHETIC".equals(record.origin());
             if(synthetic != (record.runId()!=null) || record.occurredAt().isAfter(OffsetDateTime.now())
                     || !validSource(record.sourceAddress())
-                    || !synthetic && !"/health".equals(record.resource())) throw new IllegalArgumentException("Invalid Web log scope");
+                    || !synthetic && !"/health".equals(record.resource()) && !catalogObservation(session,record)) {
+                throw new IllegalArgumentException("Invalid Web log scope");
+            }
             if(synthetic && !db.sql("""
                     SELECT EXISTS(SELECT FROM training_practice_runs WHERE id=? AND session_id=? AND activated_at IS NOT NULL)
                     """).param(record.runId()).param(session).query(Boolean.class).single()) throw new BusinessException("Sai lượt Web.");
@@ -44,6 +46,16 @@ public class WebObservationService {
         }
         for(UUID run:affected) correlate(run,lab);
         return records.stream().map(WebLogRecord::recordKey).toList();
+    }
+
+    private boolean catalogObservation(UUID session, WebLogRecord record) {
+        if (!"/catalog".equals(record.resource()) || !"ACCESS".equals(record.channel())
+                || !record.recordKey().matches("catalog-[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}")) return false;
+        UUID request=UUID.fromString(record.recordKey().substring("catalog-".length()));
+        return db.sql("""
+                SELECT EXISTS(SELECT FROM web_red_reads q JOIN training_practice_runs r ON r.id=q.run_id
+                              WHERE q.id=? AND r.session_id=?)
+                """).param(request).param(session).query(Boolean.class).single();
     }
 
     private boolean validSource(String value) {

@@ -9,6 +9,8 @@ import com.cyberrange.backend.lab.dto.WebLabRuntime.Heartbeat;
 import com.cyberrange.backend.lab.dto.WebSubmission.Review;
 import com.cyberrange.backend.lab.repository.*;
 import com.cyberrange.backend.lab.service.WebPracticeService;
+import com.cyberrange.backend.lab.service.WebStudentWorkService;
+import com.cyberrange.backend.lab.dto.WebStudentWork.NoteInput;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -40,6 +42,8 @@ class WebPracticeIntegrationTest {
     @Autowired AssessmentService assessments;
     @Autowired AutomatedScoringService scoring;
     @Autowired WebPracticeService practice;
+    @Autowired WebStudentWorkService studentWork;
+    @Autowired WebStudentWorkRepository studentWorkRepository;
     @Autowired WebPracticeRepository runs;
     @Autowired WebSessionRepository sessions;
     @Autowired WebObservationService collector;
@@ -69,7 +73,26 @@ class WebPracticeIntegrationTest {
         var connection=runs.connection(run);
         sessions.jobs().stream().filter(j->j.id().equals(session.id()) && connection.request().equals(j.connectionRequest())).findFirst().orElseThrow();
         runs.recordProbe(session.id(),connection.request(),true);
+        assertThrows(BusinessException.class,()->practice.action(run,red,"activate"));
+        var read=studentWork.read(run,red,true);
+        assertEquals(read.id(),studentWork.read(run,red,true).id());
+        studentWorkRepository.complete(session.id(),read.id(),200);
+        assertThrows(BusinessException.class,()->practice.action(run,red,"activate"));
+        collector.ingest(session.id(),List.of(new WebLogRecord("catalog-"+read.id(),"ACCESS",OffsetDateTime.now().minusSeconds(1),
+                "/catalog","GET",200,"OBSERVED","127.0.0.1","Training Portal",null)));
+        assertNotNull(studentWork.read(run,red,false).eventId());
         practice.action(run,red,"activate");
+        long white=learner("WHITE",exercise,blueTeam);
+        var note=new NoteInput("ACTIVATED","Observed the controlled scenario start.");
+        assertThrows(AccessDeniedException.class,()->studentWork.save(run,red,note,false));
+        assertThrows(AccessDeniedException.class,()->submissions.result(run,white,false));
+        assertNull(practice.workspace(run,white,false).draft());
+        assertNull(studentWork.save(run,white,note,false).notes().getFirst().submittedAt());
+        assertTrue(studentWork.observation(run,staff,true).notes().isEmpty());
+        assertNotNull(studentWork.save(run,white,note,true).notes().getFirst().submittedAt());
+        assertThrows(BusinessException.class,()->studentWork.save(run,white,note,false));
+        assertEquals(note.note(),studentWork.save(run,white,new NoteInput("ACTIVATED","Changed"),true).notes().getFirst().note());
+        assertEquals(1,studentWork.observation(run,staff,true).notes().size());
         var start=OffsetDateTime.now().minusSeconds(4);
         var records=new ArrayList<WebLogRecord>();
         records.add(new WebLogRecord("service","ACCESS",start,"/health","GET",200,"OBSERVED","127.0.0.1","Training Portal",null));
@@ -79,7 +102,7 @@ class WebPracticeIntegrationTest {
         collector.ingest(session.id(),records);
         assertEquals(1,runs.alerts(run).size());
         var logs=practice.logs(run,blue,false,0,new LogFilter(null,null,null,null,null));
-        assertEquals(4,logs.size());
+        assertEquals(5,logs.size());
         var reference=logs.stream().filter(l->l.alertId()!=null).map(Log::id).toList();
         long noise=logs.stream().filter(l->l.alertId()==null).findFirst().orElseThrow().id();
         List<Long> selected=switch(choice) {

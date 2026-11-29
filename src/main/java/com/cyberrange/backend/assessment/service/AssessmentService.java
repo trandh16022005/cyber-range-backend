@@ -316,6 +316,7 @@ public class AssessmentService {
         return assessmentRepository
                 .findByExercise_IdOrderByTeam_IdAsc(exerciseId)
                 .stream()
+                .filter(a -> !BlueSshAccess.isStudent(systemRole) || webGradeVisible(a))
                 .map(this::toAssessmentResponse)
                 .toList();
     }
@@ -360,6 +361,7 @@ public class AssessmentService {
         Map<Long, Assessment> visible = new LinkedHashMap<>();
         if (!exerciseIds.isEmpty()) {
             assessmentRepository.findByExercise_IdInOrderByCreatedAtDesc(exerciseIds)
+                    .stream().filter(this::webGradeVisible)
                     .forEach(assessment -> visible.put(assessment.getId(), assessment));
         }
         participantRepository.findByUser_IdAndRoleOrderByJoinedAtDesc(userId, "BLUE").stream()
@@ -400,7 +402,15 @@ public class AssessmentService {
         authorizeAssessmentAccess(assessment, userId, systemRole);
     }
 
+    private boolean webGradeVisible(Assessment assessment) {
+        return !"WEB_ATTACK".equals(assessment.getExercise().getScenario().getType())
+                || "REVIEWED".equals(assessment.getReviewStatus());
+    }
+
     private void authorizeAssessmentAccess(Assessment assessment, String userId, String systemRole) {
+        if (BlueSshAccess.isStudent(systemRole) && !webGradeVisible(assessment)) {
+            throw new AccessDeniedException("Kết quả Web chưa được công bố.");
+        }
         if (BlueSshAccess.isStudent(systemRole) && BlueSshAccess.isSsh(assessment) && userId != null) {
             Long studentId;
             try {

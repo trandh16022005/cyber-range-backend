@@ -366,6 +366,7 @@ public class SshPracticeService {
     }
 
     private SshPracticeResponse view(Run run, String role) {
+        var names = runs.assignmentNames(run, role);
         var lab = labs.status(run.exerciseId());
         boolean ready = lab != null && lab.id().equals(run.labSessionId()) && lab.ready();
         boolean reviewAccess = !"RED".equals(role);
@@ -384,7 +385,7 @@ public class SshPracticeService {
                         .filter(entry -> Set.of("CHECK_CONNECTION", "CONNECTION_CONFIRMED", "CONNECTION_FAILED",
                                 "CONNECTION_TIMEOUT", "START_SCENARIO").contains(entry.action())).toList(),
                 reviewAccess ? runs.observedEvents(run.labSessionId(), run.exerciseId()) : List.of(),
-                reviewAccess ? metrics(run.submission()) : null);
+                reviewAccess ? metrics(run.submission()) : null, names.exerciseName(), names.teamName());
     }
 
     private static boolean canStartScenario(Run run) {

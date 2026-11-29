@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isAxiosError } from 'axios'
+import { Link, useLocation, useParams } from 'react-router'
+import { LabCard, LabHeader, LabSectionLinks } from './StudentLabUi'
 import api from '../../services/api'
 import type { Assessment } from '../assessments/assessment.types'
 import type { ApiResponse } from '../exercises/exercise.types'
@@ -41,6 +43,8 @@ const reportKeys = Object.keys(reportFields) as ReportSection[]
 interface Practice {
     id: string
     exerciseId: number
+    exerciseName?: string
+    teamName?: string | null
     assessmentId: number
     redTeamId: number
     blueTeamId: number
@@ -131,17 +135,47 @@ function usePractice(path: string, instructor = false) {
     return { runs, error, update }
 }
 
-export default function SshPracticePage() {
-    const { runs, error, update } = usePractice('/ssh-practice')
-    return (
-        <div className="space-y-4">
-            <h1 className="text-2xl font-bold text-slate-900">Bài thực hành SSH được giao</h1>
-            {error && <p role="alert" className="text-red-700">{error}</p>}
-            {!runs && !error && <p>Đang tải bài thực hành…</p>}
-            {runs?.length === 0 && <p>Chưa có lượt được giao. Giảng viên sẽ phân công đội và duyệt lượt trước khi bạn bắt đầu.</p>}
-            {runs?.map((run) => <PracticeCard key={run.id} run={run} update={update} />)}
+const sshScenario = 'SSH Security Incident Response'
+
+function sshTeam(run: Practice) {
+    return run.teamName ?? (run.role==='RED' ? 'Đội #'+run.redTeamId : run.role==='BLUE' ? 'Đội #'+run.blueTeamId : 'Quan sát')
+}
+
+export function SshAssignments() {
+    const { runs, error } = usePractice('/ssh-practice')
+    const { search } = useLocation()
+    return <section aria-labelledby="ssh-assignment-title" className="space-y-3">
+        <h2 id="ssh-assignment-title" className="text-lg font-semibold">SSH</h2>
+        {error && <p role="alert" className="text-red-700">{error}</p>}
+        {!runs && !error && <p role="status">Đang tải bài SSH…</p>}
+        {runs?.length===0 && !error && <p className="text-sm text-slate-600">Chưa có lượt SSH. Bài sẽ xuất hiện sau khi giảng viên duyệt lượt cho đội bạn.</p>}
+        <div className="grid gap-4 lg:grid-cols-2">
+            {runs?.map(run=>{
+                const review=run.state==='REVIEWED' || !run.ready || run.role==='WHITE'
+                return <LabCard key={run.id} title={run.exerciseName ?? 'Exercise #'+run.exerciseId}
+                    scenario={sshScenario} role={run.role} team={sshTeam(run)} ready={run.ready}
+                    status={run.ready?'Lab sẵn sàng':'Lab chưa sẵn sàng'} next={stages[run.state]}
+                    href={'/my-labs/ssh/'+run.id+search}
+                    action={review?'Xem lại':run.state==='APPROVED'?'Vào thực hành':'Tiếp tục'}/>
+            })}
         </div>
-    )
+    </section>
+}
+
+export function SshWorkspace() {
+    const { id } = useParams()
+    const { search } = useLocation()
+    const { runs,error,update }=usePractice('/ssh-practice')
+    const run=runs?.find(item=>item.id===id)
+
+    if (!run) return <div className={box}>
+        <Link className="text-sm font-semibold text-cyan-800 underline" to={'/my-labs'+search}>← Bài thực hành</Link>
+        <p role={error || runs?'alert':'status'}>{error ?? (runs?'Lượt SSH này không thuộc bài được giao cho bạn.':'Đang tải bài thực hành SSH…')}</p>
+    </div>
+    return <div className="min-w-0 space-y-4">
+        {error && <p role="alert" className="text-red-700">{error}</p>}
+        <PracticeCard key={run.id} run={error ? {...run,ready:false} : run} update={update} />
+    </div>
 }
 
 export function SshPracticeInstructor({ assessment, lab, reachable }: {
@@ -260,6 +294,12 @@ function PracticeCard({ run, update }: { run: Practice; update: (value: Practice
         analysis.trim().length < 10 && 'Phân tích log phải có ít nhất 10 ký tự.',
     ].filter(Boolean)
     const instructor = run.role === 'INSTRUCTOR'
+    const sections: Array<[string,string]> = [['ssh-tasks','Nhiệm vụ'],['ssh-events','Cảnh báo và nhật ký']]
+    if (canInvestigate) sections.push(['ssh-investigation','Điều tra'])
+    if (run.state==='RECOVERY' || run.submission?.reportVersion) sections.push(['ssh-report','Báo cáo'])
+    if (run.state==='REVIEWED') sections.push(['ssh-result','Kết quả'])
+    const missingReport=reportKeys.filter(key=>(report[key]?.trim().length ?? 0)<3)
+    const [savedReport,setSavedReport]=useState<Record<string,unknown> | null>(null)
 
     const act = async (action: string, fields: Record<string, unknown> = {}) => {
         if (action === 'PUBLISH_REVIEW' && !window.confirm('Công bố điểm bài thực hành vào Assessment của đội?')) return
@@ -269,7 +309,10 @@ function PracticeCard({ run, update }: { run: Practice; update: (value: Practice
             const response = await api.post<ApiResponse<Practice>>(`/ssh-practice/${run.id}/actions`, { action, ...fields })
             update(response.data.data)
             if (action === 'SAVE_INVESTIGATION') setFeedback('Đã lưu điều tra. Tiếp theo, gửi đề xuất phản ứng.')
-            if (action === 'SAVE_REPORT_DRAFT') setFeedback('Đã lưu bản nháp.')
+            if (action === 'SAVE_REPORT_DRAFT') {
+                setSavedReport(fields)
+                setFeedback('Đã lưu bản nháp.')
+            }
         } catch (cause) {
             setFeedback(message(cause))
         } finally {
@@ -282,11 +325,14 @@ function PracticeCard({ run, update }: { run: Practice; update: (value: Practice
 
     return (
         <section className={box}>
-            <div>
+            {!instructor ? <LabHeader title={run.exerciseName ?? 'Exercise #'+run.exerciseId} scenario={sshScenario}
+                role={run.role} team={sshTeam(run)} ready={run.ready} status={stages[run.state]}/> : <div>
                 <h2 className="text-lg font-semibold">Exercise #{run.exerciseId} · {run.role}</h2>
                 <p className="text-sm text-slate-600">SSH Security Incident Response · Target {run.target} · {run.ready ? 'Lab READY' : 'Lab chưa READY'}</p>
                 <p role="status" className="text-sm font-medium">{stages[run.state]}</p>
-            </div>
+            </div>}
+            {!instructor && <p className="text-sm text-slate-600">Máy chủ được giao: {run.target}</p>}
+            {studentBlue && <LabSectionLinks sections={sections}/>}
             {run.role === 'RED' && (
                 <div className="space-y-3">
                     <p>Mục tiêu: xác nhận dịch vụ SSH của bài và mở tình huống điều tra cho đội BLUE.</p>
@@ -312,20 +358,20 @@ function PracticeCard({ run, update }: { run: Practice; update: (value: Practice
             )}
             {run.role !== 'RED' && (
                 <>
-                    <PracticeEventExplorer events={run.observedEvents} />
+                    <details id="ssh-tasks" open className="scroll-mt-4">
+                        <summary className="cursor-pointer font-medium">Nhiệm vụ phòng thủ · {run.criteria.reduce((total, item) => total + item.maximum, 0)} điểm</summary>
+                        {run.criteria.length === 0 && <p className="mt-2 text-sm">Assessment chưa có nhiệm vụ được cấu hình.</p>}
+                        <ol className="ml-5 mt-2 list-decimal text-sm">
+                            {run.criteria.map((criterion) => <li key={criterion.taskId}>{criterion.name} · {criterion.maximum} điểm</li>)}
+                        </ol>
+                    </details>
+                    <div id="ssh-events" className="scroll-mt-4"><PracticeEventExplorer events={run.observedEvents} /></div>
                     {run.metrics && <dl className="grid gap-2 text-sm sm:grid-cols-2">
                         <div><dt>Độ trễ xử lý cảnh báo mô phỏng</dt><dd>{metric(run.metrics.systemDetectionMillis, 'ms')}</dd></div>
                         <div><dt>Thời gian học viên nhận diện</dt><dd>{metric(run.metrics.studentDetectionSeconds, 'giây')}</dd></div>
                         <div><dt>Thời gian học viên đề xuất phản ứng</dt><dd>{metric(run.metrics.studentResponseSeconds, 'giây')}</dd></div>
                         <div><dt>Thời gian phản ứng mô phỏng sau duyệt</dt><dd>{metric(run.metrics.simulatedResponseSeconds, 'giây')}</dd></div>
                     </dl>}
-                    <details>
-                        <summary className="cursor-pointer font-medium">Defensive Tasks · {run.criteria.reduce((total, item) => total + item.maximum, 0)} điểm</summary>
-                        {run.criteria.length === 0 && <p className="mt-2 text-sm">Assessment chưa có nhiệm vụ được cấu hình.</p>}
-                        <ol className="ml-5 mt-2 list-decimal text-sm">
-                            {run.criteria.map((criterion) => <li key={criterion.taskId}>{criterion.name} · {criterion.maximum} điểm</li>)}
-                        </ol>
-                    </details>
                     {run.alert && <p className="rounded-md bg-amber-50 p-3 text-sm">Alert mô phỏng · Phát hiện cụm xác thực SSH thất bại. Đối chiếu các bản ghi để tìm những lần có liên quan.</p>}
                     {run.observations.length > 0 && <ObservationTable rows={run.observations} selected={selected}
                         toggle={canInvestigate ? toggle : undefined} />}
@@ -369,7 +415,7 @@ function PracticeCard({ run, update }: { run: Practice; update: (value: Practice
                     )}
                     {run.recovery.length > 0 && <ObservationTable rows={run.recovery} selected={[]} recovery />}
                     {studentBlue && run.state === 'RECOVERY' && (
-                        <div className="space-y-2">
+                        <div id="ssh-report" className="scroll-mt-4 space-y-2">
                             <label className="block">Kết luận từ log phục hồi
                                 <select className={input} value={recovered} onChange={(e) => setRecovered(e.target.value)}>
                                     <option value="">Chọn kết luận</option>
@@ -386,6 +432,12 @@ function PracticeCard({ run, update }: { run: Practice; update: (value: Practice
                                     </label>
                                 ))}
                             </fieldset>
+                            {(!recovered || missingReport.length>0) && <p className="text-sm">
+                                {!recovered && 'Chọn kết luận phục hồi. '}
+                                {missingReport.length>0 && 'Mục còn thiếu: '+missingReport.map(key=>reportFields[key]).join(', ')}
+                            </p>}
+                            {savedReport && <p className="text-sm">{savedReport.reportSections===report && savedReport.recovered===(recovered ? recovered==='yes' : null)
+                                ? 'Đã lưu bản nháp.' : 'Bản nháp có thay đổi chưa lưu.'}</p>}
                             <div className="flex flex-wrap gap-2">
                                 <button className={button} disabled={pending}
                                     onClick={() => void act('SAVE_REPORT_DRAFT', { reportSections: report, recovered: recovered ? recovered === 'yes' : null })}>Lưu nháp</button>
@@ -396,7 +448,7 @@ function PracticeCard({ run, update }: { run: Practice; update: (value: Practice
                     )}
                     {run.submission?.returnReason && <p role="status">Yêu cầu bổ sung · {run.submission.returnReason}</p>}
                     {run.submission?.reportVersion && (
-                        <details>
+                        <details id={run.state==='RECOVERY'?undefined:'ssh-report'} className="scroll-mt-4">
                             <summary className="cursor-pointer font-medium">Incident Report · Phiên bản {run.submission.reportVersion}</summary>
                             <dl className="space-y-2 text-sm">
                                 {reportKeys.map((key) => (
@@ -422,7 +474,7 @@ function PracticeCard({ run, update }: { run: Practice; update: (value: Practice
                         </div>
                     )}
                     {run.state === 'REVIEWED' && (
-                        <div className="space-y-2">
+                        <div id="ssh-result" className="scroll-mt-4 space-y-2">
                             <h3 className="font-semibold">Điểm thực hành mô phỏng · {run.score}/100</h3>
                             <p>{run.submission?.review}</p>
                             <ul className="text-sm">

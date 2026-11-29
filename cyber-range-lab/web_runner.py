@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import subprocess
+from urllib.error import HTTPError
 from uuid import UUID
 
 COMPOSE = Path(__file__).resolve().parent / "web" / "compose.yaml"
@@ -38,7 +39,7 @@ def tick(job, backend, runner_token, collector_token, env):
             return
         if any(state.get(name, {}).get("State") != "running" for name in COMPONENTS):
             report("STARTING")
-            inspect = subprocess.run(["docker", "image", "inspect", "cyber-range-web:v1"],
+            inspect = subprocess.run(["docker", "image", "inspect", "cyber-range-web:v2"],
                                      env=env, timeout=15, capture_output=True)
             if inspect.returncode:
                 base = subprocess.run(["docker", "image", "inspect", "cyber-range-lab-tooling:local"],
@@ -63,6 +64,20 @@ def tick(job, backend, runner_token, collector_token, env):
             backend(f"{path}/probe/{request}", runner_token, {"success": connected})
         if health["generator"] and job.get("runId"):
             component("event-generator", "generate", str(UUID(job["runId"])), job["activatedAt"])
+        if health["http"] and health["generator"]:
+            try:
+                reads = backend(path + "/catalog", runner_token)
+            except HTTPError as exc:
+                if exc.code != 404:
+                    raise
+                reads = []
+            for request in reads:
+                read_id = UUID(request["id"])
+                try:
+                    status = int(component("event-generator", "catalog", str(read_id)).strip())
+                except (ValueError, subprocess.SubprocessError):
+                    status = 0
+                backend(f"{path}/catalog/{read_id}", runner_token, {"status": status})
         if health["collector"]:
             records = json.loads(component("event-collector", "read"))
             receipts = backend(path + "/events", collector_token, records)

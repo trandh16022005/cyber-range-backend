@@ -1,5 +1,5 @@
 x-component: &component
-  image: cyber-range-web:v1
+  image: cyber-range-web:v2
   build: .
   user: "10001:10001"
   read_only: true

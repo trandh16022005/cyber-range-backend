@@ -11,4 +11,5 @@ public record SshPracticeResponse(UUID id, long exerciseId, long assessmentId, l
                        String state, boolean ready, boolean canStartScenario, String connectionStatus, Integer version, String target,
                        List<SshPracticeTaskResponse> criteria, List<Observation> observations, List<Observation> recovery,
                        boolean alert, JsonNode submission, Integer score, List<History> history,
-                       List<SshPracticeRepository.ObservedEvent> observedEvents, SshPracticeMetricsResponse metrics) {}
+                       List<SshPracticeRepository.ObservedEvent> observedEvents, SshPracticeMetricsResponse metrics,
+                       String exerciseName, String teamName) {}

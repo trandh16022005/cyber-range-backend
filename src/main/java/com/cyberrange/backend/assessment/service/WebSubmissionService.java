@@ -171,7 +171,7 @@ public class WebSubmissionService {
     }
     public Detail result(UUID id,long actor,boolean staff) {
         Item run=runs.get(id,actor,staff,false);
-        if("RED".equals(run.role())) throw new org.springframework.security.access.AccessDeniedException("BLUE assessment");
+        if(!staff && !"BLUE".equals(run.role())) throw new org.springframework.security.access.AccessDeniedException("BLUE assessment");
         var visible=staff || "PUBLISHED".equals(run.state());
         var version=latest(id);
         List<Grade> grades=visible?db.sql("""

@@ -1,5 +1,27 @@
 # Tiến độ triển khai Cyber Range
 
+## Đối chiếu seed với database chính
+
+- Phục hồi snapshot mới của schema public từ cyber_range_db vào config_audit_20261129191622 trên PostgreSQL kiểm thử. Hai seed SSH và Web chạy thành công. Số Scenario, nhiệm vụ, tiêu chí, Range, Asset và Service lần lượt là 5, 18, 33, 3, 2 và 2 trước và sau seed. Không cần ghi thêm cấu hình lên database chính.
+- Exercise Web #4 đã có Assessment #4, hai học viên RED và hai học viên BLUE. Lần kiểm tra cho thấy chưa có WHITE, Lab STOPPED và chưa có lượt được duyệt. Giảng viên chọn học viên WHITE trong Participants rồi khởi động Lab và duyệt lượt qua Lab Workflow.
+- Danh mục Practice Labs có bảy nhóm và chưa có bài. Hai seed trong database/seeds thuộc luồng Exercise và không cung cấp bài cho danh mục độc lập.
+
+## Web Lab — đọc danh mục, điều tra và phiếu quan sát
+
+- Đã bổ sung yêu cầu GET danh mục qua Runner và đối chiếu phản hồi HTTP cùng Event OBSERVED của Collector. Khi có migration 006, RED cần hoàn thành bước này trước khi kích hoạt tình huống mô phỏng. Image Web hiện dùng tag v2.
+- BLUE mở chi tiết Event từ bảng nhật ký, chọn chứng cứ và rà soát các điều kiện trước khi nộp. WHITE có workspace riêng, xem mốc đã xảy ra và lưu hoặc nộp phiếu cá nhân. Giảng viên xem phiếu đã nộp. Phiếu đã nộp được khóa và thao tác nộp lặp trả lại phiếu hiện hành.
+- Migration 006 đã chạy trên PostgreSQL kiểm thử và bản phục hồi web_student_restore_20261129190921. Sau khi người dùng xác nhận, đã áp dụng vào cyber_range_db và kiểm tra có hai bảng web_red_reads, web_observation_notes. Nếu cần rollback ứng dụng, giữ nguyên hai bảng để bảo toàn dữ liệu.
+- Đã kiểm tra Docker cô lập. GET danh mục trả HTTP 200 và Collector đọc được bản ghi OBSERVED ACCESS tương ứng. Nghiệm thu ba vai trò bằng tài khoản thật trên giao diện chính còn chờ.
+- Maven test đạt 18/18 trên PostgreSQL cô lập và production build đạt. Đã nạp bản mới trên sản phẩm chính, My Labs trả HTTP 200 và Runner nhận danh sách Web job thành công. Exercise Web #4 hiện có 0 lượt được duyệt và 0 học viên WHITE. Phân công WHITE và duyệt lượt trong Lab Workflow là các điều kiện còn thiếu để nghiệm thu bằng tài khoản thật.
+
+## My Labs cho học viên RED và BLUE
+
+- `/my-labs` dùng chung thẻ bài Web và SSH, có bộ lọc Tất cả, Web, SSH. Liên kết workspace giữ bộ lọc khi quay về. Workspace SSH mở qua `/my-labs/ssh/:id` và chỉ tìm trong danh sách lượt được API trả cho học viên.
+- SSH trả thêm tên Exercise và tên đội trong phản hồi bài thực hành để thẻ và workspace dùng dữ liệu thật. Giao diện dùng ID làm phương án hiển thị khi kết nối tới Backend bản cũ.
+- RED có trạng thái kiểm tra kết nối và bước tiếp theo. Web hiển thị hạn hai phút và thời điểm kích hoạt. BLUE có điều hướng theo phần việc, danh sách điều kiện còn thiếu và trạng thái lưu nháp. Giảng viên tiếp tục dùng màn hình điều phối hiện tại.
+- Kiểm chứng: Maven test 18/18 trên PostgreSQL cô lập, gồm kiểm tra tên Exercise và đội trên phản hồi SSH. TypeScript và Vite build đạt. Kiểm tra HTTP tại `/my-labs` và route SSH mới trả 200, API SSH chưa đăng nhập trả 401 qua proxy.
+- Chưa nghiệm thu qua trình duyệt bằng tài khoản thật cho bốn luồng Web RED, Web BLUE, SSH RED và SSH BLUE. Chưa xác minh thao tác bàn phím và màn hình hẹp trong phiên xác thực.
+
 ## Web Attack V1 — 29/11
 - COMPLETED: sửa binding UUID nullable trong WebObservationService. Maven compile đạt trên Java 21.
 - PostgreSQL kiểm thử cổng 55840 đã áp dụng 004, seed Web hai lượt và 005 (ghi nhận yêu cầu/kết quả probe RED).

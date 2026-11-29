@@ -51,6 +51,8 @@ public class SecurityConfig {
                                 "/api/v1/lab-agent/web/*/heartbeat",
                                 "/api/v1/lab-agent/web/*/events",
                                 "/api/v1/lab-agent/web/*/probe/*",
+                                "/api/v1/lab-agent/web/*/catalog",
+                                "/api/v1/lab-agent/web/*/catalog/*",
                                 "/api/v1/lab-agent/*/heartbeat",
                                 "/api/v1/lab-agent/*/ssh-events",
                                 "/api/v1/lab-agent/*/collector-health",

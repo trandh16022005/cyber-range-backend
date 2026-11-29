@@ -20,10 +20,10 @@ import AssessmentManagementPage from '../features/assessments/AssessmentManageme
 import AssessmentDetailPage from '../features/assessments/AssessmentDetailPage'
 import LabWorkflowPage from '../features/lab-workflow/LabWorkflowPage'
 import StudentSshLabPage from '../features/lab-workflow/StudentSshLabPage'
-import SshPracticePage from '../features/lab-workflow/SshPracticePage'
+import { SshWorkspace } from '../features/lab-workflow/SshPracticePage'
+import StudentLabsPage from '../features/lab-workflow/StudentLabsPage'
 
 import {
-    WebAssignments,
     WebWorkspace,
 } from '../features/lab-workflow/WebPracticePage'
 
@@ -106,12 +106,11 @@ function AppRoutes() {
                                 {/* Assigned exercise labs */}
                                 <Route
                                     path="/my-labs"
-                                    element={
-                                        <>
-                                            <WebAssignments />
-                                            <SshPracticePage />
-                                        </>
-                                    }
+                                    element={<StudentLabsPage />}
+                                />
+                                <Route
+                                    path="/my-labs/ssh/:id"
+                                    element={<SshWorkspace />}
                                 />
 
                                 {/* SSH exercise workspace */}

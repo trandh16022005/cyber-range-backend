@@ -45,6 +45,9 @@ def serve(channel):
             pass  # Only structured allowlisted fields are logged.
 
         def do_GET(self):
+            if self.path == "/catalog":
+                self.send_catalog()
+                return
             if self.path != "/health":
                 self.send_error(404)
                 return
@@ -55,7 +58,36 @@ def serve(channel):
                    200 if ok else 503, "OBSERVED", "127.0.0.1" if self.client_address[0] == "127.0.0.1" else self.client_address[0])
             self.send_response(200 if ok else 503)
             self.end_headers()
+
+        def send_catalog(self):
+            try:
+                receipt = UUID(self.headers.get("X-Lab-Receipt", ""))
+            except ValueError:
+                self.send_error(400)
+                return
+            if channel == "ACCESS":
+                status = catalog_request("web-application", receipt) or 503
+                append("ACCESS", "catalog-" + str(receipt), datetime.now(timezone.utc),
+                       "/catalog", status, "OBSERVED", self.client_address[0])
+            else:
+                status = 200
+            self.send_response(status or 503)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            if status == 200:
+                self.wfile.write(b'{"items":["Training guide","Practice checklist"]}')
     HTTPServer(("", 8080), Handler).serve_forever()
+
+def catalog_request(host, receipt):
+    conn = HTTPConnection(host, 8080, timeout=3)
+    try:
+        conn.request("GET", "/catalog", headers={"X-Lab-Receipt": str(receipt)})
+        with conn.getresponse() as response:
+            return response.status
+    except OSError:
+        return 0
+    finally:
+        conn.close()
 
 
 def generate(run, start):
@@ -101,6 +133,8 @@ def main(args):
             time.sleep(60)
     elif action == "generate":
         generate(UUID(args[1]), datetime.fromisoformat(args[2].replace("Z", "+00:00")))
+    elif action == "catalog":
+        print(catalog_request("web-server", UUID(args[1])))
     elif action == "probe":
         if args[1] == "target":
             return probe_http("web-server")

@@ -14,6 +14,20 @@ import java.util.UUID;
 
 @Repository
 public class SshPracticeRepository {
+    public record AssignmentNames(String exerciseName, String teamName) {}
+
+    public AssignmentNames assignmentNames(Run run, String role) {
+        Long teamId = switch (role) {
+            case "RED" -> run.redTeamId();
+            case "BLUE" -> run.blueTeamId();
+            default -> null;
+        };
+        return jdbc.sql("""
+                SELECT e.name AS exercise_name,t.name AS team_name
+                FROM exercises e LEFT JOIN teams t ON t.id=CAST(:team AS bigint)
+                WHERE e.id=:exercise
+                """).param("team",teamId).param("exercise",run.exerciseId()).query(AssignmentNames.class).single();
+    }
 
     public record Run(UUID id, UUID labSessionId, long exerciseId, long assessmentId, long redTeamId, long blueTeamId,
                       int version, String state, String connectionStatus, OffsetDateTime connectionAt,

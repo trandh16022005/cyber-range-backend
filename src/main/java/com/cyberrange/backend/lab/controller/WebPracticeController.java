@@ -7,6 +7,8 @@ import com.cyberrange.backend.lab.dto.WebSubmission.Review;
 import com.cyberrange.backend.lab.dto.WebSubmission.Detail;
 import com.cyberrange.backend.lab.repository.*;
 import com.cyberrange.backend.lab.service.WebPracticeService;
+import com.cyberrange.backend.lab.service.WebStudentWorkService;
+import com.cyberrange.backend.lab.dto.WebStudentWork.*;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,9 +24,11 @@ public class WebPracticeController {
     private final WebPracticeService service;
     private final WebPracticeRepository runs;
     private final WebSessionRepository labs;
+    private final WebStudentWorkService studentWork;
     public WebPracticeController(WebPracticeService service, WebPracticeRepository runs, WebSessionRepository labs,
-                                 com.cyberrange.backend.assessment.service.WebSubmissionService submissions) {
+                                 com.cyberrange.backend.assessment.service.WebSubmissionService submissions,WebStudentWorkService studentWork) {
         this.submissions=submissions;
+        this.studentWork=studentWork;
         this.service=service; this.runs=runs; this.labs=labs;
     }
     @GetMapping("/assessments/{id}/web-lab")
@@ -84,5 +88,32 @@ public class WebPracticeController {
         submissions.review(id,actor(jwt),action,input); return ApiResponse.success("Đã cập nhật đánh giá");
     }
     private static long actor(Jwt jwt) { return Long.parseLong(jwt.getSubject()); }
+    @GetMapping("/web-practice/{id}/catalog")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ApiResponse<RedRead> catalog(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("Catalog",studentWork.read(id,actor(jwt),false));
+    }
+    @PostMapping("/web-practice/{id}/catalog")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ApiResponse<RedRead> requestCatalog(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("Đã tiếp nhận yêu cầu",studentWork.read(id,actor(jwt),true));
+    }
+    @GetMapping("/web-practice/{id}/observation")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR','STUDENT')")
+    public ApiResponse<Observation> observation(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("Phiếu quan sát",studentWork.observation(id,actor(jwt),staff(jwt)));
+    }
+    @PutMapping("/web-practice/{id}/observation")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ApiResponse<Observation> saveObservation(@PathVariable UUID id,@Valid @RequestBody NoteInput input,
+                                                    @AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("Đã lưu nháp",studentWork.save(id,actor(jwt),input,false));
+    }
+    @PostMapping("/web-practice/{id}/observation/submit")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ApiResponse<Observation> submitObservation(@PathVariable UUID id,@Valid @RequestBody NoteInput input,
+                                                      @AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("Đã nộp phiếu",studentWork.save(id,actor(jwt),input,true));
+    }
     private static boolean staff(Jwt jwt) { return Set.of("INSTRUCTOR","ADMIN").contains(jwt.getClaimAsString("role")); }
 }

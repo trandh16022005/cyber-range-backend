@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { isAxiosError } from 'axios'
+import { LabCard, LabHeader, LabSectionLinks, labAction } from './StudentLabUi'
 import api from '../../services/api'
 import type { ApiResponse } from '../exercises/exercise.types'
 import { getExerciseById, getExerciseParticipants } from '../exercises/exerciseService'
 
 interface Session { id: string; ready: boolean; status: string; desiredRunning: boolean; health: Record<string, boolean | string | null> | null }
-interface Run { id: string; sessionId: string; exercise: string; role: string; state: string; redTeam: string; blueTeam: string; acknowledgedAt: string | null }
+interface Run { id: string; sessionId: string; exercise: string; role: string; state: string; redTeam: string; blueTeam: string; activatedAt: string | null; acknowledgedAt: string | null }
 interface Assignment {
     exerciseId: number
     exercise: string
@@ -24,11 +25,27 @@ interface Task { name: string; description: string; maximum: number; status: str
 interface Alert { id: number; reason: string; severity: string; detectedAt: string; latencyMs: number }
 interface Log { id: number; timestamp: string; type: string; severity: string; channel: string; method: string; resource: string; status: number; source: string; application: string; origin: string; alertId: number | null }
 interface Draft { eventIds: number[]; classification: string; application: string; findings: string; title: string; summary: string; conclusion: string; recommendations: string }
-interface Workspace { run: Run; session: Session | null; connection: { request: string | null; success: boolean | null; checkedAt: string | null }; tasks: Task[]; alerts: Alert[]; draft: Draft | null }
+interface Workspace { run: Run; session: Session | null; connection: { request: string | null; success: boolean | null; checkedAt: string | null } | null; tasks: Task[]; alerts: Alert[]; draft: Draft | null }
 interface Result { version: number; submittedAt: string | null; raw: number | null; maximum: number | null; normalized: number | null; feedback: string | null; studentDetectionSeconds: number | null; grades: {scoreId: number; task: string; criterion: string; maximum: number; awarded: number; source: string; reason: string; evidenceIds: number[]}[] }
 
 interface Result {
     evidence: {id:number;type:string;verification:string;version:number;reportId:number;recordedAt:string;selectedEvents:number[]}[]
+}
+interface RedRead {
+    requestedAt: string
+    httpStatus: number | null
+    finishedAt: string | null
+    eventId: number | null
+    simulationEvents: number
+}
+interface ObservationNote {actorId:number;author:string;milestone:string;note:string;submittedAt:string|null}
+interface Observation {
+    timeline: {kind:string;at:string}[]
+    notes: ObservationNote[]
+}
+const milestones: Record<string,string> = {
+    ACTIVATED:'RED kích hoạt tình huống', DETECTED:'Hệ thống phát hiện',
+    ACKNOWLEDGED:'BLUE xác nhận Alert', SUBMITTED:'BLUE nộp báo cáo', PUBLISHED:'Điểm được công bố',
 }
 const panel='space-y-3 rounded-xl border border-slate-200 bg-white p-5'
 const button='rounded border border-slate-300 px-3 py-2 text-sm font-medium disabled:opacity-50'
@@ -56,20 +73,43 @@ function usePoll<T>(key:string, load:()=>Promise<T>) {
 function useAction(refresh:()=>void) {
     const [busy,setBusy]=useState(false)
     const [notice,setNotice]=useState('')
+    const [failed,setFailed]=useState(false)
     async function send(path:string, body?:unknown, method:'post'|'put'='post') {
         if(busy)return
-        setBusy(true);setNotice('')
-        try { const r=await api[method](path,body);setNotice(r.data.message);refresh() }
-        catch(e){setNotice(message(e))}
+        setBusy(true);setNotice('');setFailed(false)
+        try { const r=await api[method](path,body);setNotice(r.data.message);refresh();return true }
+        catch(e){setNotice(message(e));setFailed(true);return false}
         finally{setBusy(false)}
     }
-    return {busy,notice,send}
+    return {busy,notice,failed,send}
 }
 function RunLinks({runs}:{runs:Run[]}) {
     return <ul>{runs.map(r=><li key={r.id}><Link className="text-blue-700 underline" to={'/web-practice/'+r.id}>
         {r.exercise} · {r.role} · {r.blueTeam} / {r.redTeam} · {r.state}</Link></li>)}</ul>
 }
+function webStage(state: string | null) {
+    const labels: Record<string,string> = {
+        APPROVED:'Chờ RED kiểm tra kết nối và bắt đầu', ACTIVE:'Đang thực hành',
+        SUBMITTED:'Chờ giảng viên xem bài', RETURNED:'Giảng viên yêu cầu bổ sung',
+        CONFIRMED:'Chờ công bố điểm', PUBLISHED:'Đã công bố điểm',
+    }
+    return state ? labels[state] ?? state : null
+}
+
+function webLabLabel(status: string) {
+    const labels: Record<string,string> = {
+        READY:'Lab sẵn sàng', NOT_STARTED:'Lab chưa khởi động', NOT_READY:'Lab chưa sẵn sàng',
+        STARTING:'Lab đang khởi động', STOPPING:'Lab đang dừng', STOPPED:'Lab đã dừng', ERROR:'Lab gặp lỗi',
+    }
+    return labels[status] ?? status
+}
+
+function webTeam(run: Run) {
+    return run.role==='RED' ? run.redTeam : run.role==='BLUE' ? run.blueTeam : 'Quan sát'
+}
+
 export function WebAssignments() {
+    const { search }=useLocation()
     const list=usePoll('web-assignments',async()=>{
         try {
             const assignments=await get<Assignment[]>('/web-practice/assignments')
@@ -80,25 +120,24 @@ export function WebAssignments() {
             return {assignments:[],approved,overviewError:message(error)}
         }
     })
-    return <section className={panel}>
-        <h2 className="text-lg font-semibold">Bài thực hành Web được giao</h2>
-        {list.error && <p role="alert">{list.error}</p>}
-        {!list.error && !list.data && <p role="status">Đang tải…</p>}
-        {!list.error && list.data?.overviewError && <>
-            <p role="status">Chưa tải được tiến độ chuẩn bị Lab: {list.data.overviewError}</p>
-            {list.data.approved.length ? <RunLinks runs={list.data.approved}/> : <p>Chưa có lượt Web được duyệt.</p>}
-        </>}
-        {!list.error && list.data && !list.data.overviewError && list.data.assignments.length===0 && <p>Chưa có Exercise Web được phân công.</p>}
-        {!list.error && list.data?.assignments.map(item=><article key={item.runId ?? item.exerciseId} className="space-y-2 rounded-lg border border-slate-200 p-4">
-            <h3 className="font-semibold">{item.exercise}</h3>
-            <p className="text-sm">{item.scenario} · {item.role} · {item.team ?? 'Chưa có đội'}</p>
-            <p className="text-sm">Exercise {item.exerciseStatus} · Lab {item.labStatus === 'NOT_STARTED' ? 'chưa khởi động' : item.labStatus}
-                {item.runState && <> · Lượt {item.runState}</>}</p>
-            {item.waitingReason && <p className="text-sm text-slate-600">{item.waitingReason}</p>}
-            {item.runId && <Link className={button+' inline-block'} to={'/web-practice/'+item.runId}>
-                {item.canEnter ? 'Vào thực hành' : 'Xem lại lượt'}
-            </Link>}
-        </article>)}
+    return <section aria-labelledby="web-assignment-title" className="space-y-3">
+        <h2 id="web-assignment-title" className="text-lg font-semibold">Web</h2>
+        {list.error && <p role="alert" className="text-red-700">{list.error}</p>}
+        {!list.error && !list.data && <p role="status">Đang tải bài Web…</p>}
+        {list.data?.overviewError && <p role="status">Chưa tải được tiến độ chuẩn bị Lab: {list.data.overviewError}</p>}
+        {!list.error && list.data && !list.data.assignments.length && !list.data.approved.length &&
+            <p className="text-sm text-slate-600">{list.data.overviewError?'Chưa có lượt Web được duyệt.':'Chưa có Exercise Web được phân công.'}</p>}
+        <div className="grid gap-4 lg:grid-cols-2">
+            {list.data?.assignments.map(item=><LabCard key={item.runId ?? item.exerciseId}
+                title={item.exercise} scenario={item.scenario} role={item.role} team={item.team ?? 'Chưa có đội'}
+                ready={item.labStatus==='READY'} status={webLabLabel(item.labStatus)}
+                next={item.waitingReason ?? webStage(item.runState)}
+                href={item.runId?'/web-practice/'+item.runId+search:undefined}
+                action={item.role==='WHITE'?'Mở phiếu quan sát':!item.canEnter?'Xem lại':item.runState==='APPROVED'?'Vào thực hành':'Tiếp tục'}/>)}
+            {list.data?.approved.map(run=><LabCard key={run.id} title={run.exercise} scenario="Web Attack Scenario"
+                role={run.role} team={webTeam(run)} ready={false} status="Chưa nhận trạng thái Lab" next={webStage(run.state)}
+                href={'/web-practice/'+run.id+search} action="Mở lượt"/>)}
+        </div>
     </section>
 }
 export function WebLabControls({assessment,exerciseId,readOnly}:{assessment:number;exerciseId:number;readOnly:boolean}) {
@@ -141,6 +180,7 @@ export function WebWorkspace() {
     return <Practice key={id} path={'/web-practice/'+id}/>
 }
 function Practice({path}:{path:string}) {
+    const { search }=useLocation()
     const [page,setPage]=useState(0)
     const [query,setQuery]=useState('')
     const [origin,setOrigin]=useState('')
@@ -152,53 +192,106 @@ function Practice({path}:{path:string}) {
     if(until) filters.set('until',new Date(until).toISOString())
     const state=usePoll(path+filters.toString(),async()=>{
         const work=await get<Workspace>(path)
-        const red=work.run.role==='RED'
-        return {work,logs:red?[]:await get<Log[]>(path+'/logs?'+filters),result:red?null:await get<Result>(path+'/result')}
+        const review=work.run.role==='BLUE' || work.run.role==='INSTRUCTOR'
+        return {work,logs:review?await get<Log[]>(path+'/logs?'+filters):[],
+            result:review?await get<Result>(path+'/result'):null}
     })
     const action=useAction(state.refresh)
     const [local,setLocal]=useState<Draft|null>(null)
     const [comment,setComment]=useState('')
     const [points,setPoints]=useState('')
     const [preview,setPreview]=useState(false)
+    const [now,setNow]=useState(Date.now)
+    const [savedDraft,setSavedDraft]=useState<Draft|null>(null)
+    const [selectedLog,setSelectedLog]=useState<Log|null>(null)
+    useEffect(()=>{
+        if(state.data?.work.run.role!=='RED' || state.data.work.run.state!=='APPROVED') return
+        const timer=setInterval(()=>setNow(Date.now()),1000)
+        return ()=>clearInterval(timer)
+    },[state.data?.work.run.role,state.data?.work.run.state])
     const data=state.data
-    if(!data)return <p>{state.error || 'Đang tải bài thực hành Web…'}</p>
+    if(!data)return <section className={panel}>
+        <Link className="text-sm font-semibold text-cyan-800 underline" to={'/my-labs'+search}>← Bài thực hành</Link>
+        <p role={state.error?'alert':'status'}>{state.error || 'Đang tải bài thực hành Web…'}</p>
+    </section>
     const {work,logs,result}=data
     const r=work.run
+    if(r.role==='WHITE') return <main className="space-y-4">
+        <LabHeader title={r.exercise} scenario="Web Attack Scenario" role="WHITE" team="Quan sát"
+            ready={!!work.session?.ready} status={webStage(r.state) ?? ''}/>
+        <ObservationWorkspace path={path}/>
+    </main>
     const draft={...blank,...(local ?? work.draft)}
+    const editDraft=(next: Draft)=>{
+        setLocal(next)
+    }
     const selected=draft.eventIds ?? []
     const editable=r.role==='BLUE' && ['ACTIVE','RETURNED'].includes(r.state)
     const ready=!!work.session?.ready && !state.error
     const sections=[['application','Ứng dụng hoặc asset'],['findings','Nhận định điều tra'],['title','Tiêu đề báo cáo'],['summary','Tóm tắt và timeline'],['conclusion','Kết luận phát hiện'],['recommendations','Khuyến nghị phòng thủ']] as const
-    const complete=selected.length>0 && !!draft.classification && sections.every(([k])=>draft[k]?.trim())
-    return <main className="space-y-4"><section className={panel}><h1>{r.exercise} · {r.role}</h1><p>{r.blueTeam} / {r.redTeam} · {r.state} · {ready?'Lab READY':'Lab chưa sẵn sàng'}</p>
-        <p role="status">{state.error || action.notice}</p></section>
+    const missing=[
+        !r.acknowledgedAt && 'Xác nhận Alert.',
+        !selected.length && 'Chọn ít nhất một Event.',
+        !draft.classification && 'Chọn phân loại.',
+        ...sections.filter(([key])=>!draft[key]?.trim()).map(([,label])=>'Điền '+label.toLowerCase()+'.'),
+    ].filter(Boolean)
+    const connection=work.connection ?? {request:null,success:null,checkedAt:null}
+    const checkedAt=connection.checkedAt ? Date.parse(connection.checkedAt) : NaN
+    const remaining=connection.success && Number.isFinite(checkedAt)
+        ? Math.min(120,Math.max(0,Math.ceil((checkedAt+120000-now)/1000))) : 0
+    const queued=!!connection.request && connection.success===null
+    const redNext=!ready ? 'Chờ Lab sẵn sàng.' : r.state!=='APPROVED' ? 'Tình huống đã được kích hoạt.'
+        : queued ? 'Đang chờ kết quả kiểm tra kết nối.'
+        : connection.success && !remaining ? 'Kết nối đã hết hạn. Kiểm tra lại để tiếp tục.'
+        : remaining ? 'Có thể kích hoạt trong '+remaining+' giây.' : 'Kiểm tra kết nối để tiếp tục.'
+    return <main className="min-w-0 space-y-4">
+        <LabHeader title={r.exercise} scenario="Web Attack Scenario" role={r.role} team={webTeam(r)}
+            ready={ready} status={webStage(r.state) ?? ''}/>
+        {r.role==='BLUE' && <LabSectionLinks sections={[['web-tasks','Nhiệm vụ'],['web-alerts','Cảnh báo'],['web-logs','Nhật ký'],['web-investigation','Điều tra và báo cáo'],...(result?[['web-result','Kết quả'] as const]:[])]}/>}
+        {(state.error || action.notice) && <p role={state.error || action.failed?'alert':'status'} className="rounded-lg bg-slate-100 p-3 text-sm">{state.error || action.notice}</p>}
         {r.role==='RED'?<section className={panel}><h2>Kích hoạt tình huống HTTP mô phỏng</h2><p>Kiểm tra kết nối từ Linux Client tới Web Server đã phân công, sau đó kích hoạt bộ nhật ký đào tạo.</p>
-        <button className={button} disabled={!ready || action.busy || r.state!=='APPROVED'} onClick={()=>action.send(path+'/probe')}>Kiểm tra kết nối</button>
-        <p>{work.connection.success===true?'Kết nối thành công':work.connection.success===false?'Kiểm tra thất bại':work.connection.request?'Đang kiểm tra':'Chưa kiểm tra'}</p>
-        <button className={button} disabled={!ready || action.busy || r.state!=='APPROVED' || !work.connection.success} onClick={()=>action.send(path+'/activate')}>Kích hoạt tình huống đã duyệt</button></section>:
-        <><section className={panel}><h2>Nhiệm vụ phòng thủ</h2>{work.tasks.map(t=><p key={t.name}>{t.name} · {t.maximum} điểm · {t.status}<br/>{t.description}</p>)}</section>
-        <section className={panel}><h2>Security Alerts</h2>{!work.alerts.length && <p>Chưa có cảnh báo từ Detection Engine.</p>}
+        <button className={button} disabled={!ready || action.busy || queued || r.state!=='APPROVED'} onClick={()=>action.send(path+'/probe')}>Kiểm tra kết nối</button>
+        <p className="text-sm">{redNext}</p>
+        <p className="text-sm">{connection.success===true?'Kết nối thành công':connection.success===false?'Kiểm tra thất bại':connection.request?'Đang kiểm tra':'Chưa kiểm tra'}</p>
+        <RedCatalog path={path} ready={ready && r.state==='APPROVED'} remaining={remaining}
+            active={!!r.activatedAt} onActivated={state.refresh}/>
+        <dl className="space-y-1 border-t border-slate-200 pt-3 text-sm">
+            <div><dt className="font-medium">Lần kiểm tra gần nhất</dt><dd>{connection.checkedAt ? new Date(connection.checkedAt).toLocaleString('vi-VN') : 'Chưa có'}</dd></div>
+            {r.activatedAt && <div><dt className="font-medium">Đã kích hoạt tình huống</dt><dd>{new Date(r.activatedAt).toLocaleString('vi-VN')}</dd></div>}
+        </dl></section>:
+        <><section id="web-tasks" className={panel+' scroll-mt-4'}><h2 className="font-semibold">Nhiệm vụ phòng thủ</h2>{work.tasks.map(t=><p key={t.name}>{t.name} · {t.maximum} điểm · {t.status}<br/>{t.description}</p>)}</section>
+        <section id="web-alerts" className={panel+' scroll-mt-4'}><h2 className="font-semibold">Security Alerts</h2>{!work.alerts.length && <p>{r.state==='APPROVED'?'Chờ RED kích hoạt tình huống.':'Chưa có cảnh báo từ Detection Engine.'}</p>}
         {work.alerts.map(a=><p key={a.id}>#{a.id} · {a.severity} · {a.reason} · {a.detectedAt} · độ trễ {a.latencyMs} ms</p>)}
         {editable && <button className={button} disabled={action.busy || !ready || !work.alerts.length || !!r.acknowledgedAt} onClick={()=>action.send(path+'/acknowledge')}>Xác nhận đã nhận diện Alert</button>}</section>
-        <section className={panel}><h2>Web Access Log và Application Log</h2>
+        <section id="web-logs" className={panel+' scroll-mt-4'}><h2 className="font-semibold">Web Access Log và Application Log</h2>
         <label>Tìm Event, loại, mức độ, HTTP, tài nguyên, IP hoặc ứng dụng<input className={field} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label>
         <label>Nguồn<select value={origin} onChange={e=>{setOrigin(e.target.value);setPage(0)}}><option value="">Tất cả</option><option>SYNTHETIC</option><option>OBSERVED</option></select></label>
         <label>Log<select value={channel} onChange={e=>{setChannel(e.target.value);setPage(0)}}><option value="">Tất cả</option><option>ACCESS</option><option>APPLICATION</option></select></label>
         <label>Từ <input type="datetime-local" value={from} onChange={e=>{setFrom(e.target.value);setPage(0)}}/></label>
         <label>Đến <input type="datetime-local" value={until} onChange={e=>{setUntil(e.target.value);setPage(0)}}/></label>
         <div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr>{['Chọn','Event','Thời gian','Loại','HTTP','Nguồn','Ứng dụng','Origin','Alert'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>
-        {logs.map(l=><tr key={l.id}><td><input type="checkbox" aria-label={'Chọn Event '+l.id} disabled={!editable} checked={selected.includes(l.id)} onChange={e=>setLocal({...draft,eventIds:e.target.checked?[...selected,l.id]:selected.filter(i=>i!==l.id)})}/></td>
-        <td>{l.id}</td><td>{l.timestamp}</td><td>{l.type} · {l.severity}</td><td>{l.method} {l.resource} · {l.status}</td><td>{l.source}</td><td>{l.application}</td><td>{l.origin}</td><td>{l.alertId}</td></tr>)}</tbody></table></div>
+        {logs.map(l=><tr key={l.id}><td><input type="checkbox" aria-label={'Chọn Event '+l.id} disabled={!editable} checked={selected.includes(l.id)} onChange={e=>editDraft({...draft,eventIds:e.target.checked?[...selected,l.id]:selected.filter(i=>i!==l.id)})}/></td>
+        <td><button type="button" className="text-cyan-800 underline" onClick={()=>setSelectedLog(l)}>#{l.id}</button></td>
+        <td>{l.timestamp}</td><td>{l.type} · {l.severity}</td><td>{l.method} {l.resource} · {l.status}</td><td>{l.source}</td><td>{l.application}</td><td>{l.origin}</td><td>{l.alertId}</td></tr>)}</tbody></table></div>
+        {selectedLog && <article className="space-y-1 rounded-lg bg-slate-100 p-3" aria-label="Chi tiết Event">
+            <h3 className="font-semibold">Event #{selectedLog.id}</h3>
+            <p>{selectedLog.method} {selectedLog.resource} · HTTP {selectedLog.status} · {selectedLog.channel} · {selectedLog.origin}</p>
+            <p>{selectedLog.timestamp} · {selectedLog.source} · {selectedLog.application}</p>
+            {selectedLog.alertId && <p>Alert liên quan #{selectedLog.alertId}</p>}
+            <button className={button} onClick={()=>setSelectedLog(null)}>Đóng chi tiết</button>
+        </article>}
+        {logs.length===0 && <p className="text-sm text-slate-600">Chưa có nhật ký phù hợp với bộ lọc.</p>}
         <button className={button} disabled={page===0} onClick={()=>setPage(p=>p-1)}>Trang trước</button> {page+1} <button className={button} disabled={logs.length<100} onClick={()=>setPage(p=>p+1)}>Trang sau</button></section>
-        <section className={panel}><h2>Điều tra và báo cáo</h2><p>{selected.length} Event đã chọn</p>
-        <label>Phân loại<select className={field} disabled={!editable} value={draft.classification ?? ''} onChange={e=>setLocal({...draft,classification:e.target.value})}><option value="">Chọn phân loại</option><option value="NORMAL">Hoạt động bình thường</option><option value="ACCESS_ANOMALY">Truy cập bất thường</option><option value="OUTAGE">Gián đoạn dịch vụ</option></select></label>
-        {sections.map(([k,label])=><label key={k} className="block">{label}<textarea className={field} readOnly={!editable} value={draft[k] ?? ''} onChange={e=>setLocal({...draft,[k]:e.target.value})}/></label>)}
-        {editable && <><button className={button} disabled={action.busy} onClick={()=>action.send(path+'/draft',draft,'put')}>Lưu bản nháp</button>
+        <section id="web-investigation" className={panel+' scroll-mt-4'}><h2 className="font-semibold">Điều tra và báo cáo</h2><p>{selected.length} Event đã chọn</p>
+        <label>Phân loại<select className={field} disabled={!editable} value={draft.classification ?? ''} onChange={e=>editDraft({...draft,classification:e.target.value})}><option value="">Chọn phân loại</option><option value="NORMAL">Hoạt động bình thường</option><option value="ACCESS_ANOMALY">Truy cập bất thường</option><option value="OUTAGE">Gián đoạn dịch vụ</option></select></label>
+        {sections.map(([k,label])=><label key={k} className="block">{label}<textarea className={field} readOnly={!editable} value={draft[k] ?? ''} onChange={e=>editDraft({...draft,[k]:e.target.value})}/></label>)}
+        {editable && <><button className={button} disabled={action.busy || !!state.error} onClick={async()=>{if(await action.send(path+'/draft',draft,'put')) setSavedDraft(draft)}}>Lưu bản nháp</button>
+        <p role="status" className="text-sm">{savedDraft && JSON.stringify(savedDraft)===JSON.stringify(draft)?'Đã lưu bản nháp.':local?'Có thay đổi chưa lưu.':'Bạn có thể lưu bản nháp trước khi nộp.'}</p>
         <button className={button} onClick={()=>setPreview(!preview)}>Xem trước bài nộp</button>
         {preview && <article><h3>{draft.title}</h3><p>{draft.summary}</p><p>{draft.findings}</p><p>{draft.conclusion}</p><p>{draft.recommendations}</p><p>Event: {selected.join(', ')}</p></article>}
-        <button className={button} disabled={!complete || !r.acknowledgedAt || action.busy} onClick={()=>window.confirm('Nộp phiên bản này để chấm điểm?') && action.send(path+'/submit',draft)}>Nộp bài</button>
-        {(!complete || !r.acknowledgedAt) && <p>Cần xác nhận Alert, chọn Event, phân loại và điền đầy đủ điều tra, báo cáo.</p>}</>}</section>
-        {result && <section className={panel}><h2>Kết quả và nhận xét</h2><p>Phiên bản {result.version} · {result.submittedAt ?? 'Chưa nộp'} · {result.feedback}</p>
+        <button className={button} disabled={!!missing.length || !!state.error || action.busy} onClick={()=>window.confirm('Nộp phiên bản này để chấm điểm?') && action.send(path+'/submit',draft)}>Nộp bài</button>
+        {missing.length>0 && <ul className="list-disc space-y-1 pl-5 text-sm" aria-label="Điều kiện còn thiếu">{missing.map(issue=><li key={String(issue)}>{issue}</li>)}</ul>}</>}</section>
+        {result && <section id="web-result" className={panel+' scroll-mt-4'}><h2 className="font-semibold">Kết quả và nhận xét</h2><p>Phiên bản {result.version} · {result.submittedAt ?? 'Chưa nộp'} · {result.feedback}</p>
         <p>Thời gian nhận diện: {result.studentDetectionSeconds===null?'Chưa đo':result.studentDetectionSeconds+' giây'} · Phản ứng: Không áp dụng</p>
         {result.evidence?.map(e=><details key={e.id}><summary>Evidence #{e.id} · {e.type==='WEB_REPORT_RECEIPT'?'Biên nhận báo cáo':'Đối chiếu điều tra'} · {e.verification}</summary>
             <p>Bài nộp v{e.version} · Báo cáo #{e.reportId} · {new Date(e.recordedAt).toLocaleString()}</p>
@@ -208,5 +301,72 @@ function Practice({path}:{path:string}) {
         {r.role==='INSTRUCTOR' && ['SUBMITTED','CONFIRMED'].includes(r.state) && <><label>Điểm báo cáo<input type="number" min="0" step=".01" className={field} value={points} onChange={e=>setPoints(e.target.value)}/></label>
         <label>Nhận xét<textarea className={field} value={comment} onChange={e=>setComment(e.target.value)}/></label>
         {(['return','confirm','publish'] as const).map((a,i)=><button key={a} className={button} disabled={action.busy || (a==='publish'?r.state!=='CONFIRMED':r.state!=='SUBMITTED' || !comment.trim() || (a==='confirm' && points===''))} onClick={()=>action.send(path+'/review/'+a,{version:result.version,comment,points:points===''?null:Number(points)})}>{['Yêu cầu bổ sung','Xác nhận kết quả','Công bố điểm'][i]}</button>)}</>}</section>}</>}
+        {r.role==='INSTRUCTOR' && <ObservationWorkspace path={path} staff/>}
     </main>
+}
+
+function RedCatalog({path,ready,remaining,active,onActivated}: {
+    path:string;ready:boolean;remaining:number;active:boolean;onActivated:()=>void
+}) {
+    const state=usePoll(path+'/catalog',()=>get<RedRead|null>(path+'/catalog'))
+    const action=useAction(()=>{state.refresh();onActivated()})
+    const read=state.data
+    const recorded=read?.httpStatus===200 && read.eventId!=null
+    return <section className="space-y-3 rounded-lg border border-slate-200 p-4">
+        <h3 className="font-semibold">Đọc danh mục ứng dụng</h3>
+        <p className="text-sm">Gửi yêu cầu đọc danh mục của ứng dụng Lab và đợi nhật ký được thu thập.</p>
+        {state.error && <p role="alert">{state.error}</p>}
+        {read && <p role="status">{read.httpStatus===null?'Đang chờ Runner.':read.httpStatus===0?'Không nhận được phản hồi.':'HTTP '+read.httpStatus}
+            {read.eventId!=null ? ' · Nhật ký OBSERVED #'+read.eventId : read.httpStatus===200 ? ' · Chờ Collector.' : ''}</p>}
+        <div className="flex flex-wrap gap-2">
+            <button className={button} disabled={!ready || !remaining || action.busy || recorded || !!state.error}
+                onClick={()=>action.send(path+'/catalog')}>Đọc danh mục</button>
+            <button className={labAction} disabled={!ready || !remaining || action.busy || !recorded || !!state.error}
+                onClick={()=>action.send(path+'/activate')}>Kích hoạt tình huống đã duyệt</button>
+        </div>
+        {active && <p role="status">{read?.simulationEvents ? 'Backend đã nhận '+read.simulationEvents+' nhật ký SYNTHETIC cho BLUE.' : 'Đã kích hoạt. Đang chờ nhật ký mô phỏng.'}</p>}
+        {action.notice && <p role={action.failed?'alert':'status'}>{action.notice}</p>}
+    </section>
+}
+
+function ObservationWorkspace({path,staff=false}:{path:string;staff?:boolean}) {
+    const state=usePoll(path+'/observation',()=>get<Observation>(path+'/observation'))
+    const action=useAction(state.refresh)
+    const [draft,setDraft]=useState<{milestone:string;note:string}|null>(null)
+    const own=!staff?state.data?.notes[0]:undefined
+    const value=draft ?? {milestone:own?.milestone ?? '',note:own?.note ?? ''}
+    const submitted=!!own?.submittedAt
+    return <section className={panel}>
+        <h2 className="font-semibold">Phiếu quan sát WHITE</h2>
+        {state.error && <p role="alert">{state.error}</p>}
+        {!state.data && !state.error && <p role="status">Đang tải phiếu quan sát…</p>}
+        {state.data && <><h3 className="font-medium">Diễn biến của lượt</h3>
+            {!state.data.timeline.length && <p>Chờ RED kích hoạt tình huống.</p>}
+            <ol className="space-y-1 text-sm">{state.data.timeline.map(m=><li key={m.kind}>
+                {milestones[m.kind]} · {new Date(m.at).toLocaleString('vi-VN')}
+            </li>)}</ol>
+            {staff ? <div className="space-y-3">{state.data.notes.length===0 && <p>Chưa có phiếu được nộp.</p>}
+                {state.data.notes.map(note=><article key={note.actorId} className="rounded-lg border p-3">
+                    <h3>{note.author} · {milestones[note.milestone]}</h3><p className="whitespace-pre-wrap">{note.note}</p>
+                </article>)}</div> : submitted ? <article className="rounded-lg bg-emerald-50 p-3">
+                    <h3>Đã nộp phiếu · {new Date(own.submittedAt!).toLocaleString('vi-VN')}</h3>
+                    <p>{milestones[own.milestone]}</p><p className="whitespace-pre-wrap">{own.note}</p>
+                </article> : <div className="space-y-2">
+                    <label>Mốc quan sát<select className={field} value={value.milestone} onChange={e=>setDraft({...value,milestone:e.target.value})}>
+                        <option value="">Chọn mốc</option>
+                        {state.data.timeline.map(m=><option key={m.kind} value={m.kind}>{milestones[m.kind]}</option>)}
+                    </select></label>
+                    <label>Nhận xét<textarea className={field} maxLength={4000} value={value.note}
+                        onChange={e=>setDraft({...value,note:e.target.value})}/></label>
+                    {(!value.milestone || !value.note.trim()) && <p className="text-sm">Chọn mốc và nhập nhận xét để nộp.</p>}
+                    <div className="flex flex-wrap gap-2">
+                        <button className={button} disabled={!value.milestone || action.busy || !!state.error}
+                            onClick={()=>action.send(path+'/observation',value,'put')}>Lưu nháp</button>
+                        <button className={labAction} disabled={!value.milestone || !value.note.trim() || action.busy || !!state.error}
+                            onClick={()=>window.confirm('Nộp và khóa phiếu quan sát?') && action.send(path+'/observation/submit',value)}>Nộp phiếu</button>
+                    </div>
+                </div>}
+        </>}
+        {action.notice && <p role={action.failed?'alert':'status'}>{action.notice}</p>}
+    </section>
 }

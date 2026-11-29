@@ -1,0 +1,502 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { isAxiosError } from 'axios'
+
+import {
+    ArrowLeft,
+    BookOpen,
+    Clock,
+    Trophy,
+    Layers,
+    Target,
+    ListChecks,
+    Loader2,
+    AlertCircle,
+    RefreshCw,
+    Play,
+} from 'lucide-react'
+
+import { practiceService } from '../../services/practiceService'
+
+import type {
+    PracticeLabDetail,
+    PracticeLabDifficulty,
+    PracticeLabType,
+} from './practice.types'
+
+// ==================================================
+// TECHSTORE CONFIGURATION
+// ==================================================
+
+const TECHSTORE_LAB_SLUG = 'xss-techstore'
+
+const TECHSTORE_CHALLENGE_PATH =
+    '/practice-labs/web-security/xss'
+
+// ==================================================
+// DISPLAY CONFIGURATION
+// ==================================================
+
+const difficultyLabels: Record<PracticeLabDifficulty, string> = {
+    BEGINNER: 'Cơ bản',
+    INTERMEDIATE: 'Trung cấp',
+    ADVANCED: 'Nâng cao',
+}
+
+const difficultyStyles: Record<PracticeLabDifficulty, string> = {
+    BEGINNER: 'bg-green-100 text-green-700',
+    INTERMEDIATE: 'bg-amber-100 text-amber-700',
+    ADVANCED: 'bg-red-100 text-red-700',
+}
+
+const labTypeLabels: Record<PracticeLabType, string> = {
+    QUIZ: 'Trắc nghiệm',
+    SIMULATION: 'Mô phỏng',
+    ANALYSIS: 'Phân tích',
+}
+
+// ==================================================
+// PRACTICE LAB DETAIL PAGE
+// ==================================================
+
+function PracticeLabDetailPage() {
+
+    const { slug } = useParams<{ slug: string }>()
+
+    const [lab, setLab] =
+        useState<PracticeLabDetail | null>(null)
+
+    const [loading, setLoading] =
+        useState(true)
+
+    const [error, setError] =
+        useState<string | null>(null)
+
+    const [retryCount, setRetryCount] =
+        useState(0)
+
+    // ==================================================
+    // LOAD PRACTICE LAB DETAILS
+    // ==================================================
+
+    useEffect(() => {
+
+        let active = true
+
+        async function loadLab() {
+
+            setLoading(true)
+            setError(null)
+            setLab(null)
+
+            try {
+
+                if (!slug) {
+                    throw new Error('Invalid lab slug')
+                }
+
+                const data =
+                    await practiceService.getLabBySlug(slug)
+
+                if (active) {
+                    setLab(data)
+                }
+
+            } catch (err) {
+
+                if (active) {
+
+                    if (
+                        isAxiosError(err) &&
+                        err.response?.status === 404
+                    ) {
+                        setError(
+                            'Bài thực hành không tồn tại hoặc chưa được xuất bản.'
+                        )
+                    } else {
+                        setError(
+                            'Không thể tải bài thực hành. Vui lòng thử lại.'
+                        )
+                    }
+                }
+
+            } finally {
+
+                if (active) {
+                    setLoading(false)
+                }
+            }
+        }
+
+        void loadLab()
+
+        return () => {
+            active = false
+        }
+
+    }, [slug, retryCount])
+
+    // ==================================================
+    // RESOLVE SUPPORTED WORKSPACE
+    // ==================================================
+
+    const isTechStore =
+        lab?.slug === TECHSTORE_LAB_SLUG &&
+        lab.workspaceType === 'XSS' &&
+        lab.categorySlug === 'web-security' &&
+        lab.status === 'PUBLISHED'
+
+    // ==================================================
+    // BACK NAVIGATION
+    // ==================================================
+
+    const backPath = lab
+        ? `/practice-labs/categories/${encodeURIComponent(lab.categorySlug)}`
+        : '/practice-labs'
+
+    const backLabel = lab
+        ? `Quay lại ${lab.categoryName}`
+        : 'Quay lại Practice Labs'
+
+    return (
+        <div className="space-y-6">
+
+            {/* Back navigation */}
+            <Link
+                to={backPath}
+                className="inline-flex items-center gap-2
+                           text-sm font-medium text-slate-600
+                           hover:text-cyan-700"
+            >
+                <ArrowLeft size={18} />
+
+                {backLabel}
+            </Link>
+
+            {/* Loading */}
+            {loading && (
+                <div
+                    role="status"
+                    className="flex items-center justify-center
+                               gap-3 rounded-xl border
+                               border-slate-200 bg-white
+                               p-12 text-slate-500"
+                >
+                    <Loader2
+                        size={24}
+                        className="animate-spin text-cyan-600"
+                    />
+
+                    Đang tải bài thực hành...
+                </div>
+            )}
+
+            {/* Error */}
+            {!loading && error && (
+                <div
+                    role="alert"
+                    className="rounded-xl border border-red-200
+                               bg-red-50 p-6"
+                >
+
+                    <div className="flex items-center gap-3 text-red-700">
+                        <AlertCircle size={22} />
+
+                        <span>{error}</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setRetryCount(previous => previous + 1)
+                        }
+                        className="mt-4 inline-flex items-center
+                                   gap-2 rounded-lg border
+                                   border-red-200 bg-white
+                                   px-4 py-2 text-sm font-medium
+                                   text-red-700 hover:bg-red-100"
+                    >
+                        <RefreshCw size={16} />
+
+                        Thử lại
+                    </button>
+
+                </div>
+            )}
+
+            {/* Lab details */}
+            {!loading && !error && lab && (
+                <>
+
+                    {/* ================================== */}
+                    {/* LAB HEADER                         */}
+                    {/* ================================== */}
+
+                    <section
+                        className="rounded-xl bg-slate-900
+                                   p-6 text-white"
+                    >
+
+                        <div className="flex items-center gap-2 text-sm text-cyan-400">
+                            <BookOpen size={18} />
+
+                            {lab.categoryName}
+                        </div>
+
+                        <h1 className="mt-3 text-2xl font-bold">
+                            {lab.title}
+                        </h1>
+
+                        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">
+                            {lab.description}
+                        </p>
+
+                        <div className="mt-5 flex flex-wrap items-center gap-3">
+
+                            {/* Difficulty */}
+                            <span
+                                className={`rounded-full px-3 py-1
+                                    text-xs font-medium
+                                    ${difficultyStyles[lab.difficulty]}`}
+                            >
+                                {difficultyLabels[lab.difficulty]}
+                            </span>
+
+                            {/* Estimated duration */}
+                            <span className="inline-flex items-center gap-2 text-sm text-slate-300">
+                                <Clock size={16} />
+
+                                {lab.estimatedMinutes} phút
+                            </span>
+
+                            {/* Maximum score */}
+                            <span className="inline-flex items-center gap-2 text-sm text-slate-300">
+                                <Trophy size={16} />
+
+                                {lab.maxScore} điểm tối đa
+                            </span>
+
+                            {/* Lab type */}
+                            <span className="inline-flex items-center gap-2 text-sm text-slate-300">
+                                <Layers size={16} />
+
+                                {labTypeLabels[lab.labType]}
+                            </span>
+
+                        </div>
+
+                    </section>
+
+                    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+
+                        {/* ================================== */}
+                        {/* LEARNING CONTENT                   */}
+                        {/* ================================== */}
+
+                        <div className="min-w-0 space-y-5">
+
+                            {/* Learning objectives */}
+                            {lab.objectives?.trim() && (
+                                <section
+                                    className="rounded-xl border
+                                               border-slate-200
+                                               bg-white p-6"
+                                >
+
+                                    <h2 className="flex items-center gap-3 text-lg font-semibold text-slate-800">
+                                        <Target
+                                            size={22}
+                                            className="text-cyan-600"
+                                        />
+
+                                        Mục tiêu thực hành
+                                    </h2>
+
+                                    <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
+                                        {lab.objectives}
+                                    </p>
+
+                                </section>
+                            )}
+
+                            {/* Theory */}
+                            {lab.theory?.trim() && (
+                                <section
+                                    className="rounded-xl border
+                                               border-slate-200
+                                               bg-white p-6"
+                                >
+
+                                    <h2 className="flex items-center gap-3 text-lg font-semibold text-slate-800">
+                                        <BookOpen
+                                            size={22}
+                                            className="text-cyan-600"
+                                        />
+
+                                        Kiến thức cần biết
+                                    </h2>
+
+                                    <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
+                                        {lab.theory}
+                                    </p>
+
+                                </section>
+                            )}
+
+                            {/* Practice instructions */}
+                            {lab.instructions?.trim() && (
+                                <section
+                                    className="rounded-xl border
+                                               border-slate-200
+                                               bg-white p-6"
+                                >
+
+                                    <h2 className="flex items-center gap-3 text-lg font-semibold text-slate-800">
+                                        <ListChecks
+                                            size={22}
+                                            className="text-cyan-600"
+                                        />
+
+                                        Hướng dẫn thực hành
+                                    </h2>
+
+                                    <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
+                                        {lab.instructions}
+                                    </p>
+
+                                </section>
+                            )}
+
+                        </div>
+
+                        {/* ================================== */}
+                        {/* PRACTICE ENTRY                     */}
+                        {/* ================================== */}
+
+                        <aside
+                            className="rounded-xl border
+                                       border-slate-200
+                                       bg-white p-6"
+                        >
+
+                            <h2 className="text-lg font-semibold text-slate-800">
+                                Thực hành
+                            </h2>
+
+                            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                                Tương tác với bài Lab, quan sát
+                                kết quả và rèn luyện kỹ năng
+                                trong môi trường có kiểm soát.
+                            </p>
+
+                            {isTechStore ? (
+                                <>
+
+                                    {/* TechStore workspace information */}
+                                    <div
+                                        className="mt-4 rounded-lg
+                                                   border border-blue-100
+                                                   bg-blue-50 p-4"
+                                    >
+
+                                        <p className="text-xs font-medium text-blue-700">
+                                            Web Security · CTF Challenge
+                                        </p>
+
+                                        <p className="mt-1 text-lg font-semibold text-slate-800">
+                                            TechStore
+                                        </p>
+
+                                        <p className="mt-1 text-sm font-medium text-blue-700">
+                                            Reflected XSS
+                                        </p>
+
+                                        <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                                            Phân tích HTTP Records,
+                                            Source Files và Incident Reports
+                                            để xác định nguyên nhân
+                                            của sự cố bảo mật.
+                                        </p>
+
+                                        <div className="mt-4 space-y-2 border-t border-blue-100 pt-3">
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Clock size={15} />
+
+                                                {lab.estimatedMinutes} phút
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Trophy size={15} />
+
+                                                {lab.maxScore} điểm tối đa
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    {/* Start TechStore challenge */}
+                                    <Link
+                                        to={TECHSTORE_CHALLENGE_PATH}
+                                        className="mt-5 flex w-full
+                                                   items-center justify-center
+                                                   gap-2 rounded-lg
+                                                   bg-blue-600 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-white
+                                                   transition-colors
+                                                   hover:bg-blue-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-blue-600"
+                                    >
+                                        <Play size={18} />
+
+                                        Bắt đầu thực hành
+                                    </Link>
+
+                                    <p className="mt-3 text-center text-xs text-slate-500">
+                                        Có thể thực hành nhiều lần.
+                                    </p>
+
+                                </>
+                            ) : (
+                                <>
+
+                                    {/* Unsupported workspace */}
+                                    <button
+                                        type="button"
+                                        disabled
+                                        className="mt-5 flex w-full
+                                                   cursor-not-allowed
+                                                   items-center justify-center
+                                                   gap-2 rounded-lg
+                                                   bg-cyan-600 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-white opacity-50"
+                                    >
+                                        <Play size={18} />
+
+                                        Bắt đầu thực hành
+                                    </button>
+
+                                    <p className="mt-3 text-center text-xs text-slate-500">
+                                        Workspace đang được phát triển.
+                                    </p>
+
+                                </>
+                            )}
+
+                        </aside>
+
+                    </div>
+
+                </>
+            )}
+
+        </div>
+    )
+}
+
+export default PracticeLabDetailPage

@@ -1,6 +1,7 @@
 package com.cyberrange.backend.practice.controller;
 
 import com.cyberrange.backend.common.response.ApiResponse;
+import com.cyberrange.backend.practice.dto.PracticeLabDetailResponse;
 import com.cyberrange.backend.practice.dto.PracticeLabResponse;
 import com.cyberrange.backend.practice.service.PracticeLabService;
 
@@ -32,6 +33,16 @@ public class PracticeLabController {
         return ApiResponse.success(
                 "Practice labs retrieved successfully",
                 practiceLabService.getLabsByCategory(slug)
+        );
+    }
+
+    @GetMapping("/labs/{slug}")
+    public ApiResponse<PracticeLabDetailResponse> getLabBySlug(
+            @PathVariable("slug") String slug
+    ) {
+        return ApiResponse.success(
+                "Practice lab retrieved successfully",
+                practiceLabService.getLabBySlug(slug)
         );
     }
 }

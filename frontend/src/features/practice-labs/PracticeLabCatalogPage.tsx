@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 
 import {
     ArrowLeft,
+    ArrowRight,
     BookOpen,
     Clock,
     Trophy,
@@ -11,6 +12,8 @@ import {
     AlertCircle,
     RefreshCw,
     FolderOpen,
+    Code2,
+    Play,
 } from 'lucide-react'
 
 import { practiceService } from '../../services/practiceService'
@@ -21,6 +24,19 @@ import type {
     PracticeLabDifficulty,
     PracticeLabType,
 } from './practice.types'
+
+// ==================================================
+// TECHSTORE CONFIGURATION
+// ==================================================
+
+const TECHSTORE_LAB_SLUG = 'xss-techstore'
+
+const TECHSTORE_CHALLENGE_PATH =
+    '/practice-labs/web-security/xss'
+
+// ==================================================
+// DISPLAY CONFIGURATION
+// ==================================================
 
 const difficultyLabels: Record<PracticeLabDifficulty, string> = {
     BEGINNER: 'Cơ bản',
@@ -40,30 +56,46 @@ const labTypeLabels: Record<PracticeLabType, string> = {
     ANALYSIS: 'Phân tích',
 }
 
+// ==================================================
+// PRACTICE LAB CATALOG PAGE
+// ==================================================
+
 function PracticeLabCatalogPage() {
+
     const { slug } = useParams<{ slug: string }>()
 
     const [category, setCategory] =
         useState<PracticeCategory | null>(null)
 
-    const [labs, setLabs] = useState<PracticeLab[]>([])
+    const [labs, setLabs] =
+        useState<PracticeLab[]>([])
 
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] =
+        useState(true)
 
-    const [error, setError] = useState<string | null>(null)
+    const [error, setError] =
+        useState<string | null>(null)
 
-    const [retryCount, setRetryCount] = useState(0)
+    const [retryCount, setRetryCount] =
+        useState(0)
+
+    // ==================================================
+    // LOAD CATALOG
+    // ==================================================
 
     useEffect(() => {
+
         let active = true
 
         async function loadCatalog() {
+
             setLoading(true)
             setError(null)
             setCategory(null)
             setLabs([])
 
             try {
+
                 if (!slug) {
                     throw new Error('Invalid category')
                 }
@@ -76,6 +108,7 @@ function PracticeLabCatalogPage() {
                 )
 
                 if (!selectedCategory) {
+
                     if (active) {
                         setError(
                             'Danh mục thực hành không tồn tại.'
@@ -92,13 +125,17 @@ function PracticeLabCatalogPage() {
                     setCategory(selectedCategory)
                     setLabs(labList)
                 }
+
             } catch {
+
                 if (active) {
                     setError(
                         'Không thể tải danh sách bài tập. Vui lòng thử lại.'
                     )
                 }
+
             } finally {
+
                 if (active) {
                     setLoading(false)
                 }
@@ -110,7 +147,35 @@ function PracticeLabCatalogPage() {
         return () => {
             active = false
         }
+
     }, [slug, retryCount])
+
+    // ==================================================
+    // TECHSTORE CHALLENGE
+    // ==================================================
+
+    const techStoreLab = labs.find(
+        lab =>
+            lab.categorySlug === 'web-security' &&
+            lab.slug === TECHSTORE_LAB_SLUG &&
+            lab.status === 'PUBLISHED'
+    )
+
+// ==================================================
+// OTHER PRACTICE LABS
+// ==================================================
+
+// TechStore is rendered separately as a dedicated
+// challenge card. All other labs use the standard card.
+
+    const otherLabs = labs.filter(
+        lab => lab.id !== techStoreLab?.id
+    )
+
+// Count only the cards actually displayed.
+
+    const displayedLabCount =
+        otherLabs.length + (techStoreLab ? 1 : 0)
 
     return (
         <div className="space-y-6">
@@ -122,11 +187,13 @@ function PracticeLabCatalogPage() {
                            font-medium text-slate-600 hover:text-blue-600"
             >
                 <ArrowLeft size={18} />
+
                 Quay lại Practice Labs
             </Link>
 
             {/* Page header */}
             <div>
+
                 <h1 className="text-2xl font-bold text-slate-800">
                     {category?.name ?? 'Danh sách bài tập'}
                 </h1>
@@ -135,6 +202,7 @@ function PracticeLabCatalogPage() {
                     {category?.description ??
                         'Khám phá các bài tập trong danh mục thực hành.'}
                 </p>
+
             </div>
 
             {/* Loading */}
@@ -161,8 +229,10 @@ function PracticeLabCatalogPage() {
                     className="rounded-xl border border-red-200
                                bg-red-50 p-6"
                 >
+
                     <div className="flex items-center gap-3 text-red-700">
                         <AlertCircle size={22} />
+
                         <span>{error}</span>
                     </div>
 
@@ -177,8 +247,10 @@ function PracticeLabCatalogPage() {
                                    border border-red-200 hover:bg-red-100"
                     >
                         <RefreshCw size={16} />
+
                         Thử lại
                     </button>
+
                 </div>
             )}
 
@@ -187,22 +259,25 @@ function PracticeLabCatalogPage() {
                 <section className="space-y-4">
 
                     <div className="flex items-center justify-between">
+
                         <h2 className="text-lg font-semibold text-slate-800">
                             Bài tập thực hành
                         </h2>
 
                         <span className="text-sm text-slate-500">
-                            {labs.length} bài tập
+                            {displayedLabCount} bài tập
                         </span>
+
                     </div>
 
                     {/* Empty state */}
-                    {labs.length === 0 && (
+                    {displayedLabCount === 0 && (
                         <div
                             className="flex flex-col items-center
                                        rounded-xl border border-slate-200
                                        bg-white px-6 py-16 text-center"
                         >
+
                             <div
                                 className="mb-4 rounded-full
                                            bg-slate-100 p-5"
@@ -230,14 +305,143 @@ function PracticeLabCatalogPage() {
                             >
                                 Khám phá danh mục khác
                             </Link>
+
                         </div>
                     )}
 
-                    {/* Lab cards */}
-                    {labs.length > 0 && (
+                    {/* Practice lab cards */}
+                    {displayedLabCount > 0 && (
                         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
 
-                            {labs.map(lab => (
+                            {/* ================================== */}
+                            {/* TECHSTORE CHALLENGE CARD           */}
+                            {/* ================================== */}
+
+                            {techStoreLab && (
+                                <article
+                                    className="flex flex-col rounded-xl
+                                               border border-slate-200
+                                               bg-white p-5 shadow-sm
+                                               transition-shadow
+                                               hover:shadow-md"
+                                >
+
+                                    {/* Icon and difficulty */}
+                                    <div className="flex items-center justify-between">
+
+                                        <div className="rounded-lg bg-blue-50 p-3">
+
+                                            <Code2
+                                                size={24}
+                                                className="text-blue-600"
+                                            />
+
+                                        </div>
+
+                                        <span
+                                            className={`rounded-full px-3 py-1
+                                                text-xs font-medium
+                                                ${difficultyStyles[techStoreLab.difficulty]}`}
+                                        >
+                                            {difficultyLabels[techStoreLab.difficulty]}
+                                        </span>
+
+                                    </div>
+
+                                    {/* Challenge title */}
+                                    <h3
+                                        className="mt-4 text-lg font-semibold
+                                                   text-slate-800"
+                                    >
+                                        {techStoreLab.title}
+                                    </h3>
+
+                                    {/* Challenge category */}
+                                    <p
+                                        className="mt-1 text-xs font-medium
+                                                   text-blue-600"
+                                    >
+                                        Web Security · CTF Challenge
+                                    </p>
+
+                                    {/* Challenge description */}
+                                    <p
+                                        className="mt-3 flex-1 text-sm
+                                                   leading-relaxed
+                                                   text-slate-500"
+                                    >
+                                        {techStoreLab.description}
+                                    </p>
+
+                                    {/* Challenge metadata */}
+                                    <div
+                                        className="mt-5 space-y-3 border-t
+                                                   border-slate-100 pt-4"
+                                    >
+
+                                        <div
+                                            className="flex items-center gap-2
+                                                       text-sm text-slate-600"
+                                        >
+                                            <Clock size={16} />
+
+                                            {techStoreLab.estimatedMinutes} phút
+                                        </div>
+
+                                        <div
+                                            className="flex items-center gap-2
+                                                       text-sm text-slate-600"
+                                        >
+                                            <Trophy size={16} />
+
+                                            {techStoreLab.maxScore} điểm tối đa
+                                        </div>
+
+                                        <div
+                                            className="flex items-center gap-2
+                                                       text-sm text-slate-600"
+                                        >
+                                            <Layers size={16} />
+
+                                            {labTypeLabels[techStoreLab.labType]}
+                                        </div>
+
+                                    </div>
+
+                                    {/* Start challenge */}
+                                    <Link
+                                        to={TECHSTORE_CHALLENGE_PATH}
+                                        className="mt-5 flex items-center
+                                                   justify-between rounded-lg
+                                                   bg-blue-600 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-white transition-colors
+                                                   hover:bg-blue-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-blue-600"
+                                    >
+
+                                        <span className="flex items-center gap-2">
+
+                                            <Play size={17} />
+
+                                            Bắt đầu thực hành
+
+                                        </span>
+
+                                        <ArrowRight size={18} />
+
+                                    </Link>
+
+                                </article>
+                            )}
+
+                            {/* ================================== */}
+                            {/* OTHER PRACTICE LAB CARDS           */}
+                            {/* ================================== */}
+
+                            {otherLabs.map(lab => (
                                 <article
                                     key={lab.id}
                                     className="flex flex-col rounded-xl
@@ -245,12 +449,16 @@ function PracticeLabCatalogPage() {
                                                bg-white p-5 shadow-sm
                                                transition-shadow hover:shadow-md"
                                 >
+
                                     <div className="flex items-center justify-between">
+
                                         <div className="rounded-lg bg-blue-50 p-3">
+
                                             <BookOpen
                                                 size={24}
                                                 className="text-blue-600"
                                             />
+
                                         </div>
 
                                         <span
@@ -260,6 +468,7 @@ function PracticeLabCatalogPage() {
                                         >
                                             {difficultyLabels[lab.difficulty]}
                                         </span>
+
                                     </div>
 
                                     <h3
@@ -280,11 +489,13 @@ function PracticeLabCatalogPage() {
                                         className="mt-5 space-y-3 border-t
                                                    border-slate-100 pt-4"
                                     >
+
                                         <div
                                             className="flex items-center gap-2
                                                        text-sm text-slate-600"
                                         >
                                             <Clock size={16} />
+
                                             {lab.estimatedMinutes} phút
                                         </div>
 
@@ -293,6 +504,7 @@ function PracticeLabCatalogPage() {
                                                        text-sm text-slate-600"
                                         >
                                             <Trophy size={16} />
+
                                             {lab.maxScore} điểm tối đa
                                         </div>
 
@@ -301,16 +513,41 @@ function PracticeLabCatalogPage() {
                                                        text-sm text-slate-600"
                                         >
                                             <Layers size={16} />
+
                                             {labTypeLabels[lab.labType]}
                                         </div>
+
                                     </div>
+
+                                    {/* Lab detail navigation */}
+                                    <Link
+                                        to={`/practice-labs/labs/${encodeURIComponent(lab.slug)}`}
+                                        className="mt-5 flex items-center
+                                                   justify-between rounded-lg
+                                                   bg-cyan-50 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-cyan-700
+                                                   transition-colors
+                                                   hover:bg-cyan-100
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-cyan-600"
+                                    >
+                                        Xem bài thực hành
+
+                                        <ArrowRight size={18} />
+
+                                    </Link>
+
                                 </article>
                             ))}
 
                         </div>
                     )}
+
                 </section>
             )}
+
         </div>
     )
 }

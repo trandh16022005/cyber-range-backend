@@ -42,3 +42,11 @@ export interface PracticeLab {
     displayOrder: number
     status: PracticeLabStatus
 }
+
+export interface PracticeLabDetail extends PracticeLab {
+    objectives: string | null
+    theory: string | null
+    instructions: string | null
+    workspaceType: string | null
+    workspaceVersion: number | null
+}

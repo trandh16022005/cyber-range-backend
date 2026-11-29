@@ -29,6 +29,10 @@ import {
 
 import PracticeLabsPage from '../features/practice-labs/PracticeLabsPage'
 import PracticeLabCatalogPage from '../features/practice-labs/PracticeLabCatalogPage'
+import PracticeLabDetailPage from '../features/practice-labs/PracticeLabDetailPage'
+
+// XSS - TechStore Challenge
+import XssPracticePage from '../features/practice-labs/xss/XssPracticePage'
 
 import ProtectedRoute from './ProtectedRoute'
 
@@ -108,6 +112,7 @@ function AppRoutes() {
                                     path="/my-labs"
                                     element={<StudentLabsPage />}
                                 />
+
                                 <Route
                                     path="/my-labs/ssh/:id"
                                     element={<SshWorkspace />}
@@ -129,6 +134,18 @@ function AppRoutes() {
                                 <Route
                                     path="/practice-labs/categories/:slug"
                                     element={<PracticeLabCatalogPage />}
+                                />
+
+                                {/* Practice Lab Details */}
+                                <Route
+                                    path="/practice-labs/labs/:slug"
+                                    element={<PracticeLabDetailPage />}
+                                />
+
+                                {/* XSS - TechStore Challenge */}
+                                <Route
+                                    path="/practice-labs/web-security/xss"
+                                    element={<XssPracticePage />}
                                 />
                             </Route>
 

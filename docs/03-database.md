@@ -1,5 +1,7 @@
 # Database Design
 
+> Phạm vi: Section 1–22 mô tả thiết kế nền tảng V1. Section 23 mô tả phần mở rộng Practice Labs. Các mô tả V1 không phải bản trích xuất schema hiện hành; khi có khác biệt, SQL migration đã áp dụng và schema PostgreSQL thực tế là căn cứ triển khai.
+
 ## 1. Overview
 
 Database của hệ thống Cyber Range được thiết kế để quản lý:
@@ -15,6 +17,7 @@ Database của hệ thống Cyber Range được thiết kế để quản lý:
 * Điểm số chi tiết.
 * Incident Report.
 * Audit Log.
+* Practice Categories, Practice Labs, lịch sử thực hành và tiến độ sinh viên.
 
 Database sử dụng **PostgreSQL**.
 
@@ -169,7 +172,7 @@ WHITE
 
 # 3. Entity List
 
-Database V1 gồm 19 bảng:
+Thiết kế nền tảng Database V1 gồm 19 bảng (không phải tổng số bảng của hệ thống hiện hành):
 
 | # | Table | Purpose |
 |---|---|---|
@@ -1774,10 +1777,236 @@ Database V1 is considered structurally defined when the following are completed:
 * [x] Incident Report structure
 * [x] Audit Log structure
 
-The actual PostgreSQL schema is maintained separately in:
+The base PostgreSQL schema is maintained separately in:
 
 ```text
 database/database.sql
 ```
 
-The application layer will map these tables to Java entities using JPA/Hibernate.
+The application layer maps persistent domain models using JPA/Hibernate. Subsequent schema extensions are maintained in `database/migrations/`. See Section 23 for Practice Labs.
+
+---
+
+# 23. Practice Labs Database Extension
+
+## 23.1. Overview
+
+Practice Labs cung cấp các bài thực hành độc lập cho STUDENT, không yêu cầu Exercise, Team, Exercise Participant, Instructor approval hoặc Exercise Assessment. Module sử dụng PostgreSQL để lưu metadata và chuẩn bị cấu trúc lưu lịch sử thực hành, tiến độ. TechStore hiện sử dụng dữ liệu mô phỏng trong Backend và trạng thái tương tác tại Frontend; chưa tích hợp lưu attempt và progress.
+
+## 23.2. Entity List
+
+| Table | Purpose |
+|---|---|
+| `practice_categories` | Phân loại chủ đề |
+| `practice_labs` | Metadata và cấu hình bài thực hành |
+| `practice_lab_attempts` | Lịch sử từng lần thực hành |
+| `practice_lab_progress` | Tiến độ tổng hợp theo sinh viên và bài thực hành |
+
+## 23.3. Entity Relationships
+
+```mermaid
+erDiagram
+    PRACTICE_CATEGORIES ||--o{ PRACTICE_LABS : contains
+    PRACTICE_LABS ||--o{ PRACTICE_LAB_ATTEMPTS : records
+    PRACTICE_LABS ||--o{ PRACTICE_LAB_PROGRESS : tracks
+    USERS ||--o{ PRACTICE_LAB_ATTEMPTS : performs
+    USERS ||--o{ PRACTICE_LAB_PROGRESS : owns
+```
+
+| Table | Foreign Key | References | Delete rule |
+|---|---|---|---|
+| practice_labs | category_id | practice_categories.id | RESTRICT |
+| practice_lab_attempts | lab_id | practice_labs.id | RESTRICT |
+| practice_lab_attempts | user_id | users.id | RESTRICT |
+| practice_lab_progress | lab_id | practice_labs.id | RESTRICT |
+| practice_lab_progress | user_id | users.id | RESTRICT |
+
+## 23.4. Table Details
+
+Trong các bảng sau, NN = NOT NULL; dấu `—` biểu thị không có default được xác định. Các ID sử dụng BIGSERIAL và sequence tương ứng. Các timestamp sử dụng TIMESTAMPTZ.
+
+### 23.4.1. `practice_categories`
+
+| Column | Type | Constraint | Default |
+|---|---|---|---|
+| `id` | BIGSERIAL | PK | sequence |
+| `name` | VARCHAR(100) | NN, UNIQUE | — |
+| `slug` | VARCHAR(100) | NN, UNIQUE | — |
+| `description` | TEXT | nullable | — |
+| `icon` | VARCHAR(50) | nullable | — |
+| `display_order` | INTEGER | NN, >= 0 | 0 |
+| `status` | VARCHAR(20) | NN | ACTIVE |
+| `created_at` | TIMESTAMPTZ | NN | CURRENT_TIMESTAMP |
+| `updated_at` | TIMESTAMPTZ | NN | CURRENT_TIMESTAMP |
+
+Status: `ACTIVE`, `INACTIVE`.
+
+### 23.4.2. `practice_labs`
+
+| Column | Type | Constraint | Default |
+|---|---|---|---|
+| `id` | BIGSERIAL | PK | sequence |
+| `category_id` | BIGINT | NN, FK | — |
+| `title` | VARCHAR(150) | NN | — |
+| `slug` | VARCHAR(150) | NN, UNIQUE | — |
+| `description` | TEXT | NN | — |
+| `objectives` | TEXT | nullable | — |
+| `theory` | TEXT | nullable | — |
+| `instructions` | TEXT | nullable | — |
+| `difficulty` | VARCHAR(20) | NN | BEGINNER |
+| `estimated_minutes` | INTEGER | NN, > 0 | 15 |
+| `max_score` | NUMERIC(8,2) | NN, > 0 | 100.00 |
+| `lab_type` | VARCHAR(30) | NN | SIMULATION |
+| `configuration` | JSONB | NN, object | {} |
+| `display_order` | INTEGER | NN, >= 0 | 0 |
+| `status` | VARCHAR(20) | NN | DRAFT |
+| `created_at` | TIMESTAMPTZ | NN | CURRENT_TIMESTAMP |
+| `updated_at` | TIMESTAMPTZ | NN | CURRENT_TIMESTAMP |
+
+Status: `DRAFT`, `PUBLISHED`, `ARCHIVED`. Difficulty: `BEGINNER`, `INTERMEDIATE`, `ADVANCED`. Lab type: `QUIZ`, `SIMULATION`, `ANALYSIS`.
+
+### 23.4.3. `practice_lab_attempts`
+
+| Column | Type | Constraint | Default |
+|---|---|---|---|
+| `id` | BIGSERIAL | PK | sequence |
+| `lab_id` | BIGINT | NN, FK | — |
+| `user_id` | BIGINT | NN, FK | — |
+| `status` | VARCHAR(20) | NN | IN_PROGRESS |
+| `max_score` | NUMERIC(8,2) | NN, > 0 | — |
+| `score` | NUMERIC(8,2) | nullable, 0 <= score <= max_score | — |
+| `result_data` | JSONB | NN, object | {} |
+| `started_at` | TIMESTAMPTZ | NN | CURRENT_TIMESTAMP |
+| `completed_at` | TIMESTAMPTZ | nullable | — |
+
+Status: `IN_PROGRESS`, `COMPLETED`, `FAILED`, `ABANDONED`. `completed_at` là NULL khi và chỉ khi trạng thái là IN_PROGRESS; nếu có giá trị thì không được trước `started_at`. Partial unique index giới hạn một attempt IN_PROGRESS cho mỗi cặp user và lab.
+
+### 23.4.4. `practice_lab_progress`
+
+| Column | Type | Constraint | Default |
+|---|---|---|---|
+| `id` | BIGSERIAL | PK | sequence |
+| `lab_id` | BIGINT | NN, FK | — |
+| `user_id` | BIGINT | NN, FK | — |
+| `status` | VARCHAR(20) | NN | NOT_STARTED |
+| `best_score` | NUMERIC(8,2) | NN, >= 0 | 0 |
+| `attempt_count` | INTEGER | NN, >= 0 | 0 |
+| `first_started_at` | TIMESTAMPTZ | nullable | — |
+| `last_attempt_at` | TIMESTAMPTZ | nullable | — |
+| `completed_at` | TIMESTAMPTZ | nullable | — |
+
+Status: `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`. Unique constraint trên `(user_id, lab_id)`. `completed_at` có giá trị khi và chỉ khi trạng thái COMPLETED. Nếu `last_attempt_at` hoặc `completed_at` có giá trị thì `first_started_at` phải tồn tại và không được muộn hơn các mốc đó.
+
+## 23.5. Indexing Strategy
+
+| Index | Columns / condition |
+|---|---|
+| `idx_practice_categories_status_order` | status, display_order |
+| `idx_practice_labs_category_status_order` | category_id, status, display_order |
+| `idx_practice_labs_difficulty` | difficulty |
+| `idx_practice_lab_attempts_lab` | lab_id |
+| `idx_practice_lab_attempts_user_lab` | user_id, lab_id |
+| `idx_practice_lab_attempts_user_started` | user_id, started_at DESC |
+| `uq_practice_lab_active_attempt` | UNIQUE (user_id, lab_id) WHERE status = 'IN_PROGRESS' |
+| `idx_practice_lab_progress_lab` | lab_id |
+| `idx_practice_lab_progress_user_status` | user_id, status |
+
+Các index do PRIMARY KEY và UNIQUE constraint tạo tự động không nằm trong danh sách chín index riêng trên.
+
+## 23.6. Seed Configuration
+
+File: `database/seeds/practice_lab_configuration.sql`.
+
+| Order | Category | Slug | Icon | Status |
+|---:|---|---|---|---|
+| 1 | Web Security | web-security | Globe | ACTIVE |
+| 2 | Network Security | network-security | Network | ACTIVE |
+| 3 | Linux Security | linux-security | Terminal | ACTIVE |
+| 4 | Database Security | database-security | Database | ACTIVE |
+| 5 | Windows Security | windows-security | Monitor | ACTIVE |
+| 6 | Cryptography | cryptography | LockKeyhole | ACTIVE |
+| 7 | Security Fundamentals | security-fundamentals | Shield | ACTIVE |
+
+| Title | Slug | Difficulty | Minutes | Max score | Status |
+|---|---|---|---:|---:|---|
+| Web Input Validation Lab | web-input-validation | BEGINNER | 15 | 100.00 | DRAFT |
+| TechStore - Reflected XSS | xss-techstore | BEGINNER | 20 | 100.00 | PUBLISHED |
+
+Cả hai thuộc Web Security và có lab_type SIMULATION. TechStore là bài XSS duy nhất trong cấu hình hiện tại, không chia level.
+
+```json
+{
+  "version": 1,
+  "workspaceType": "XSS",
+  "topic": "XSS",
+  "challenge": "TECHSTORE",
+  "vulnerabilityType": "REFLECTED_XSS"
+}
+```
+
+Seed tra cứu category bằng slug, sử dụng transaction, advisory lock và `ON CONFLICT (slug) DO NOTHING`. Các kiểm tra cấu hình có thể báo lỗi khi dữ liệu hiện có không tương thích. Seed không phải script nâng cấp metadata hay xóa bài thực hành cũ; không tự ghi đè trạng thái xuất bản. Sequence có thể tăng dù INSERT gặp conflict.
+
+## 23.7. Practice Lab Evaluation and Persistence
+
+TechStore sử dụng HTTP records, source files và incident reports mô phỏng để sinh viên phân tích nguyên nhân và biện pháp phòng ngừa Reflected XSS. Backend xác thực kết quả điều tra và flag; điểm tối đa là 100. Luồng này không sử dụng Exercise Assessment hoặc bảng assessment_scores.
+
+```mermaid
+flowchart TD
+    A[Published Practice Lab] --> B[TechStore Workspace]
+    B --> C[Investigation]
+    C --> D[Backend Evaluation]
+    D --> E[Flag Validation]
+    E --> F[Score and Write-up]
+```
+
+Hiện tại Backend stateless; Frontend reset chỉ xóa trạng thái tương tác hiện tại. Chưa có lưu attempt, progress, hint usage hoặc phiên challenge theo từng sinh viên. Việc bắt buộc hoàn thành điều tra trước khi submit flag ở Backend vẫn là phần cần hoàn thiện. Không xem kết quả trả về từ API là bản ghi tiến độ đã lưu.
+
+## 23.8. Database Deployment
+
+| Migration | File |
+|---|---|
+| 001 | `001_ssh_defensive_workflow.sql` |
+| 002 | `002_ssh_practice.sql` |
+| 003 | `003_ssh_practice_assessment.sql` |
+| 004 | `004_training_lab.sql` |
+| 005 | `005_training_connection.sql` |
+| 006 | `006_web_student_work.sql` |
+| 007 | `007_practice_labs.sql` |
+
+Các migration nằm trong `database/migrations/`. Migration 007 yêu cầu bảng `users` đã tồn tại. Với database mới, kiểm tra prerequisites và thứ tự thực thi các migration trước khi áp dụng migration 007, sau đó chạy seed Practice Labs. Toàn bộ thứ tự clean-install chưa được nghiệm thu.
+
+Với database hiện có, backup và đối chiếu schema trước khi thực hiện thay đổi. Không chạy lại migration 007 nếu các bảng đã tồn tại. Không sử dụng Hibernate để tự động tái tạo schema.
+
+Sau khi xác nhận schema phù hợp, có thể thực thi seed đã được phê duyệt từ thư mục gốc repository:
+
+```powershell
+psql -h 127.0.0.1 -p 5432 -U postgres -W -d cyber_range_db -v ON_ERROR_STOP=1 -f .\database\seeds\practice_lab_configuration.sql
+```
+
+Kiểm tra dữ liệu:
+
+```sql
+SELECT id, name, slug, display_order, status
+FROM practice_categories ORDER BY display_order, id;
+
+SELECT id, category_id, title, slug, status
+FROM practice_labs ORDER BY id;
+```
+
+Database phát triển đã xác nhận 7 danh mục ACTIVE, 2 bài thực hành, trong đó TechStore PUBLISHED và Web Input Validation DRAFT. ID có thể khác ở môi trường mới.
+
+## 23.9. Implementation Status
+
+- [x] Tạo migration 007 với bốn bảng và chín index riêng.
+- [x] Tạo seed Practice Labs.
+- [x] Thực thi seed thành công trên database phát triển hiện có.
+- [x] Xác nhận dữ liệu danh mục và bài thực hành.
+- [ ] Xác nhận chạy seed lần thứ hai.
+- [ ] Kiểm thử migration trên database mới.
+- [ ] Tích hợp lưu TechStore attempt và progress.
+- [ ] Compile/build cuối cùng và nghiệm thu end-to-end.
+
+## 23.10. Documentation Boundaries
+
+Section 1–22 được giữ lại làm thiết kế nền tảng V1. Những mô tả cũ như quan hệ Exercise–Assessment 1:1, delete rules và danh sách 19 bảng cần được đối chiếu với SQL hiện hành trước khi sử dụng như đặc tả triển khai. Tài liệu này chưa kiểm kê toàn bộ các bảng được bổ sung bởi migration 001–006. Không suy ra tổng số bảng hiện hành bằng cách cộng 19 và 4.
+

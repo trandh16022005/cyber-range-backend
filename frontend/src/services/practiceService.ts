@@ -14,6 +14,14 @@ import type {
     FlagSubmissionResponse,
 } from '../features/practice-labs/xss/xss.types'
 
+import type {
+    NetWatchResponse,
+    InvestigationRequest as NetWatchInvestigationRequest,
+    InvestigationResponse as NetWatchInvestigationResponse,
+    FlagSubmissionRequest as NetWatchFlagSubmissionRequest,
+    FlagSubmissionResponse as NetWatchFlagSubmissionResponse,
+} from '../features/practice-labs/netwatch/netwatch.types'
+
 interface ApiResponse<T> {
     success: boolean
     message: string
@@ -22,6 +30,8 @@ interface ApiResponse<T> {
 }
 
 const TECHSTORE_BASE_URL = '/practice/xss/techstore'
+
+const NETWATCH_BASE_URL = '/practice/network/netwatch'
 
 export const practiceService = {
 
@@ -132,6 +142,72 @@ export const practiceService = {
             ApiResponse<FlagSubmissionResponse>
         >(
             `${TECHSTORE_BASE_URL}/submit`,
+            request
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // NETWATCH - GET CHALLENGE
+    // ==================================================
+
+    async getNetWatchChallenge(): Promise<NetWatchResponse> {
+
+        const response = await api.get<
+            ApiResponse<NetWatchResponse>
+        >(NETWATCH_BASE_URL)
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // NETWATCH - GET HINT
+    // ==================================================
+
+    async getNetWatchHint(
+        number: number
+    ): Promise<string> {
+
+        const response = await api.get<
+            ApiResponse<string>
+        >(
+            `${NETWATCH_BASE_URL}/hints/${number}`
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // NETWATCH - INVESTIGATION
+    // ==================================================
+
+    async investigateNetWatch(
+        request: NetWatchInvestigationRequest
+    ): Promise<NetWatchInvestigationResponse> {
+
+        const response = await api.post<
+            ApiResponse<NetWatchInvestigationResponse>
+        >(
+            `${NETWATCH_BASE_URL}/investigate`,
+            request
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // NETWATCH - FLAG SUBMISSION
+    // ==================================================
+
+    async submitNetWatchFlag(
+        request: NetWatchFlagSubmissionRequest
+    ): Promise<NetWatchFlagSubmissionResponse> {
+
+        const response = await api.post<
+            ApiResponse<NetWatchFlagSubmissionResponse>
+        >(
+            `${NETWATCH_BASE_URL}/submit`,
             request
         )
 

@@ -1,3 +1,4 @@
+
 import {
     BrowserRouter,
     Navigate,
@@ -33,6 +34,9 @@ import PracticeLabDetailPage from '../features/practice-labs/PracticeLabDetailPa
 
 // XSS - TechStore Challenge
 import XssPracticePage from '../features/practice-labs/xss/XssPracticePage'
+
+// NetWatch - Network Traffic Analysis
+import NetWatchPage from '../features/practice-labs/netwatch/NetWatchPage'
 
 import ProtectedRoute from './ProtectedRoute'
 
@@ -146,6 +150,12 @@ function AppRoutes() {
                                 <Route
                                     path="/practice-labs/web-security/xss"
                                     element={<XssPracticePage />}
+                                />
+
+                                {/* NetWatch - Network Traffic Analysis */}
+                                <Route
+                                    path="/practice-labs/network-security/netwatch"
+                                    element={<NetWatchPage />}
                                 />
                             </Route>
 

@@ -8,6 +8,7 @@ DO $seed$
     DECLARE
         category_config RECORD;
         web_category_key BIGINT;
+        network_category_key BIGINT;
     BEGIN
 
         -- ==================================================
@@ -116,6 +117,16 @@ DO $seed$
         INTO STRICT web_category_key
         FROM practice_categories
         WHERE slug = 'web-security';
+
+
+        -- ==================================================
+        -- RESOLVE NETWORK SECURITY CATEGORY
+        -- ==================================================
+
+        SELECT id
+        INTO STRICT network_category_key
+        FROM practice_categories
+        WHERE slug = 'network-security';
 
 
         -- ==================================================
@@ -271,6 +282,86 @@ DO $seed$
            ) <> 1 THEN
             RAISE EXCEPTION
                 'Expected exactly one non-archived XSS challenge';
+        END IF;
+
+
+        -- ==================================================
+        -- NETWATCH - NETWORK TRAFFIC ANALYSIS
+        -- ==================================================
+
+        INSERT INTO practice_labs (
+            category_id,
+            title,
+            slug,
+            description,
+            objectives,
+            theory,
+            instructions,
+            difficulty,
+            estimated_minutes,
+            max_score,
+            lab_type,
+            configuration,
+            display_order,
+            status
+        )
+        VALUES (
+                   network_category_key,
+                   'NetWatch - Network Traffic Analysis',
+                   'network-traffic-netwatch',
+
+                   'Investigate suspicious outbound network activity within the NovaTech enterprise network using simulated packet records, connection summaries, asset inventory, security alerts and corporate network policies.',
+
+                   'Identify the affected network asset, analyze suspicious connections, examine relevant packet evidence, correlate security alerts and classify the incident using corporate network policies.',
+
+                   'Network traffic analysis involves examining communication between network endpoints, understanding protocol behavior and correlating network evidence. Ethernet addresses describe local network delivery, while IP addresses identify network endpoints. Common service ports and encrypted protocols do not necessarily indicate authorized activity. Security conclusions must be supported by available evidence and applicable network policies.',
+
+                   'Review the mission briefing and network overview. Explore the network topology, inspect assets, analyze packet records and network connections, review security alerts and compare the observed activity with corporate network policies. Submit your investigation, unlock the flag and complete the challenge.',
+
+                   'BEGINNER',
+                   30,
+                   100.00,
+                   'SIMULATION',
+
+                   '{
+                     "version": 1,
+                     "workspaceType": "NETWORK_TRAFFIC_ANALYSIS",
+                     "topic": "NETWORK_TRAFFIC_ANALYSIS",
+                     "challenge": "NETWATCH",
+                     "incidentType": "UNAUTHORIZED_OUTBOUND_CONNECTION"
+                   }'::jsonb,
+
+                   1,
+                   'PUBLISHED'
+               )
+        ON CONFLICT (slug) DO NOTHING;
+
+
+        -- ==================================================
+        -- VALIDATE NETWATCH CONFIGURATION
+        -- ==================================================
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM practice_labs
+            WHERE slug = 'network-traffic-netwatch'
+              AND category_id = network_category_key
+              AND title = 'NetWatch - Network Traffic Analysis'
+              AND difficulty = 'BEGINNER'
+              AND estimated_minutes = 30
+              AND max_score = 100.00
+              AND lab_type = 'SIMULATION'
+              AND display_order = 1
+              AND configuration = '{
+              "version": 1,
+              "workspaceType": "NETWORK_TRAFFIC_ANALYSIS",
+              "topic": "NETWORK_TRAFFIC_ANALYSIS",
+              "challenge": "NETWATCH",
+              "incidentType": "UNAUTHORIZED_OUTBOUND_CONNECTION"
+            }'::jsonb
+        ) THEN
+            RAISE EXCEPTION
+                'NetWatch configuration conflict';
         END IF;
 
     END

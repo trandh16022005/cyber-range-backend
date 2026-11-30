@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
@@ -14,6 +15,7 @@ import {
     FolderOpen,
     Code2,
     Play,
+    Network,
 } from 'lucide-react'
 
 import { practiceService } from '../../services/practiceService'
@@ -33,6 +35,15 @@ const TECHSTORE_LAB_SLUG = 'xss-techstore'
 
 const TECHSTORE_CHALLENGE_PATH =
     '/practice-labs/web-security/xss'
+
+// ==================================================
+// NETWATCH CONFIGURATION
+// ==================================================
+
+const NETWATCH_LAB_SLUG = 'network-traffic-netwatch'
+
+const NETWATCH_CHALLENGE_PATH =
+    '/practice-labs/network-security/netwatch'
 
 // ==================================================
 // DISPLAY CONFIGURATION
@@ -161,21 +172,37 @@ function PracticeLabCatalogPage() {
             lab.status === 'PUBLISHED'
     )
 
-// ==================================================
-// OTHER PRACTICE LABS
-// ==================================================
+    // ==================================================
+    // NETWATCH CHALLENGE
+    // ==================================================
 
-// TechStore is rendered separately as a dedicated
-// challenge card. All other labs use the standard card.
-
-    const otherLabs = labs.filter(
-        lab => lab.id !== techStoreLab?.id
+    const netWatchLab = labs.find(
+        lab =>
+            lab.categorySlug === 'network-security' &&
+            lab.slug === NETWATCH_LAB_SLUG &&
+            lab.status === 'PUBLISHED'
     )
 
-// Count only the cards actually displayed.
+    // ==================================================
+    // OTHER PRACTICE LABS
+    // ==================================================
+
+    // TechStore and NetWatch are rendered separately
+    // as dedicated challenge cards.
+    // All other labs use the standard card.
+
+    const otherLabs = labs.filter(
+        lab =>
+            lab.id !== techStoreLab?.id &&
+            lab.id !== netWatchLab?.id
+    )
+
+    // Count only the cards actually displayed.
 
     const displayedLabCount =
-        otherLabs.length + (techStoreLab ? 1 : 0)
+        otherLabs.length +
+        (techStoreLab ? 1 : 0) +
+        (netWatchLab ? 1 : 0)
 
     return (
         <div className="space-y-6">
@@ -420,6 +447,130 @@ function PracticeLabCatalogPage() {
                                                    focus-visible:outline-2
                                                    focus-visible:outline-offset-2
                                                    focus-visible:outline-blue-600"
+                                    >
+
+                                        <span className="flex items-center gap-2">
+
+                                            <Play size={17} />
+
+                                            Bắt đầu thực hành
+
+                                        </span>
+
+                                        <ArrowRight size={18} />
+
+                                    </Link>
+
+                                </article>
+                            )}
+
+                            {/* ================================== */}
+                            {/* NETWATCH CHALLENGE CARD            */}
+                            {/* ================================== */}
+
+                            {netWatchLab && (
+                                <article
+                                    className="flex flex-col rounded-xl
+                                               border border-slate-700
+                                               bg-slate-900 p-5 text-slate-100
+                                               shadow-sm transition-shadow
+                                               hover:shadow-md"
+                                >
+
+                                    {/* Icon and difficulty */}
+                                    <div className="flex items-center justify-between">
+
+                                        <div className="rounded-lg bg-sky-500/10 p-3">
+
+                                            <Network
+                                                size={24}
+                                                className="text-sky-400"
+                                            />
+
+                                        </div>
+
+                                        <span
+                                            className={`rounded-full px-3 py-1
+                                                text-xs font-medium
+                                                ${difficultyStyles[netWatchLab.difficulty]}`}
+                                        >
+                                            {difficultyLabels[netWatchLab.difficulty]}
+                                        </span>
+
+                                    </div>
+
+                                    {/* Challenge title */}
+                                    <h3
+                                        className="mt-4 text-lg font-semibold
+                                                   text-slate-100"
+                                    >
+                                        {netWatchLab.title}
+                                    </h3>
+
+                                    {/* Challenge category */}
+                                    <p
+                                        className="mt-1 text-xs font-medium
+                                                   text-sky-400"
+                                    >
+                                        Network Security · Traffic Analysis
+                                    </p>
+
+                                    {/* Challenge description */}
+                                    <p
+                                        className="mt-3 flex-1 text-sm
+                                                   leading-relaxed
+                                                   text-slate-400"
+                                    >
+                                        {netWatchLab.description}
+                                    </p>
+
+                                    {/* Challenge metadata */}
+                                    <div
+                                        className="mt-5 space-y-3 border-t
+                                                   border-slate-700 pt-4"
+                                    >
+
+                                        <div
+                                            className="flex items-center gap-2
+                                                       text-sm text-slate-300"
+                                        >
+                                            <Clock size={16} />
+
+                                            {netWatchLab.estimatedMinutes} phút
+                                        </div>
+
+                                        <div
+                                            className="flex items-center gap-2
+                                                       text-sm text-slate-300"
+                                        >
+                                            <Trophy size={16} />
+
+                                            {netWatchLab.maxScore} điểm tối đa
+                                        </div>
+
+                                        <div
+                                            className="flex items-center gap-2
+                                                       text-sm text-slate-300"
+                                        >
+                                            <Layers size={16} />
+
+                                            {labTypeLabels[netWatchLab.labType]}
+                                        </div>
+
+                                    </div>
+
+                                    {/* Start challenge */}
+                                    <Link
+                                        to={NETWATCH_CHALLENGE_PATH}
+                                        className="mt-5 flex items-center
+                                                   justify-between rounded-lg
+                                                   bg-sky-600 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-white transition-colors
+                                                   hover:bg-sky-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-sky-400"
                                     >
 
                                         <span className="flex items-center gap-2">

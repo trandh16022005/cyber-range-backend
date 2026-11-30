@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { isAxiosError } from 'axios'
@@ -32,6 +33,15 @@ const TECHSTORE_LAB_SLUG = 'xss-techstore'
 
 const TECHSTORE_CHALLENGE_PATH =
     '/practice-labs/web-security/xss'
+
+// ==================================================
+// NETWATCH CONFIGURATION
+// ==================================================
+
+const NETWATCH_LAB_SLUG = 'network-traffic-netwatch'
+
+const NETWATCH_CHALLENGE_PATH =
+    '/practice-labs/network-security/netwatch'
 
 // ==================================================
 // DISPLAY CONFIGURATION
@@ -137,13 +147,20 @@ function PracticeLabDetailPage() {
     }, [slug, retryCount])
 
     // ==================================================
-    // RESOLVE SUPPORTED WORKSPACE
+    // RESOLVE SUPPORTED WORKSPACES
     // ==================================================
 
     const isTechStore =
         lab?.slug === TECHSTORE_LAB_SLUG &&
         lab.workspaceType === 'XSS' &&
         lab.categorySlug === 'web-security' &&
+        lab.status === 'PUBLISHED'
+
+    const isNetWatch =
+        lab?.slug === NETWATCH_LAB_SLUG &&
+        lab.workspaceType === 'NETWORK_TRAFFIC_ANALYSIS' &&
+        lab.workspaceVersion === 1 &&
+        lab.categorySlug === 'network-security' &&
         lab.status === 'PUBLISHED'
 
     // ==================================================
@@ -392,7 +409,10 @@ function PracticeLabDetailPage() {
                             {isTechStore ? (
                                 <>
 
-                                    {/* TechStore workspace information */}
+                                    {/* ================================== */}
+                                    {/* TECHSTORE WORKSPACE                */}
+                                    {/* ================================== */}
+
                                     <div
                                         className="mt-4 rounded-lg
                                                    border border-blue-100
@@ -461,10 +481,91 @@ function PracticeLabDetailPage() {
                                     </p>
 
                                 </>
+                            ) : isNetWatch ? (
+                                <>
+
+                                    {/* ================================== */}
+                                    {/* NETWATCH WORKSPACE                 */}
+                                    {/* ================================== */}
+
+                                    <div
+                                        className="mt-4 rounded-lg
+                                                   border border-slate-700
+                                                   bg-slate-900 p-4"
+                                    >
+
+                                        <p className="text-xs font-medium text-sky-400">
+                                            Network Security · Traffic Analysis
+                                        </p>
+
+                                        <p className="mt-1 text-lg font-semibold text-slate-100">
+                                            NetWatch
+                                        </p>
+
+                                        <p className="mt-1 text-sm font-medium text-sky-400">
+                                            Network Traffic Analysis
+                                        </p>
+
+                                        <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                                            Phân tích lưu lượng mạng mô phỏng,
+                                            kiểm tra tài sản, kết nối, gói tin,
+                                            cảnh báo và chính sách bảo mật để
+                                            xác định sự cố an ninh mạng.
+                                        </p>
+
+                                        <div
+                                            className="mt-4 space-y-2 border-t
+                                                       border-slate-700 pt-3"
+                                        >
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-300">
+                                                <Clock size={15} />
+
+                                                {lab.estimatedMinutes} phút
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-300">
+                                                <Trophy size={15} />
+
+                                                {lab.maxScore} điểm tối đa
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    {/* Start NetWatch challenge */}
+                                    <Link
+                                        to={NETWATCH_CHALLENGE_PATH}
+                                        className="mt-5 flex w-full
+                                                   items-center justify-center
+                                                   gap-2 rounded-lg
+                                                   bg-sky-600 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-white
+                                                   transition-colors
+                                                   hover:bg-sky-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-sky-400"
+                                    >
+                                        <Play size={18} />
+
+                                        Bắt đầu thực hành
+                                    </Link>
+
+                                    <p className="mt-3 text-center text-xs text-slate-500">
+                                        Có thể thực hành nhiều lần.
+                                    </p>
+
+                                </>
                             ) : (
                                 <>
 
-                                    {/* Unsupported workspace */}
+                                    {/* ================================== */}
+                                    {/* UNSUPPORTED WORKSPACE              */}
+                                    {/* ================================== */}
+
                                     <button
                                         type="button"
                                         disabled

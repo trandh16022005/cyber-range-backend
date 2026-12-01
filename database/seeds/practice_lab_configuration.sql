@@ -9,6 +9,7 @@ DO $seed$
         category_config RECORD;
         web_category_key BIGINT;
         network_category_key BIGINT;
+        linux_category_key BIGINT;
     BEGIN
 
         -- ==================================================
@@ -127,6 +128,17 @@ DO $seed$
         INTO STRICT network_category_key
         FROM practice_categories
         WHERE slug = 'network-security';
+
+
+        -- ==================================================
+        -- RESOLVE LINUX SECURITY CATEGORY
+        -- ==================================================
+
+        SELECT id
+        INTO STRICT linux_category_key
+        FROM practice_categories
+        WHERE slug = 'linux-security'
+          AND status = 'ACTIVE';
 
 
         -- ==================================================
@@ -362,6 +374,87 @@ DO $seed$
         ) THEN
             RAISE EXCEPTION
                 'NetWatch configuration conflict';
+        END IF;
+
+
+        -- ==================================================
+        -- ROOTQUEST - LINUX PRIVILEGE ESCALATION
+        -- ==================================================
+
+        INSERT INTO practice_labs (
+            category_id,
+            title,
+            slug,
+            description,
+            objectives,
+            theory,
+            instructions,
+            difficulty,
+            estimated_minutes,
+            max_score,
+            lab_type,
+            configuration,
+            display_order,
+            status
+        )
+        VALUES (
+                   linux_category_key,
+                   'RootQuest - Linux Privilege Escalation',
+                   'linux-privilege-escalation-rootquest',
+
+                   'Complete an interactive Linux security challenge in a simulated NovaTech workspace. Progress through six guided checkpoints, explore the virtual file system and discover the hidden challenge flag.',
+
+                   'Complete the guided privilege simulation, understand virtual access control boundaries, locate the challenge flag and submit it successfully.',
+
+                   'Linux privilege management relies on authorization policies and the principle of least privilege. Incorrect privilege configurations can undermine access control boundaries. RootQuest represents these concepts using isolated application state and a virtual file system.',
+
+                   'Start the challenge, complete six simulation checkpoints, explore the unlocked virtual workspace using supported terminal commands, locate the hidden flag and submit it to complete the challenge.',
+
+                   'BEGINNER',
+                   20,
+                   100.00,
+                   'SIMULATION',
+
+                   '{
+                     "version": 1,
+                     "workspaceType": "LINUX_PRIVILEGE_ESCALATION",
+                     "topic": "LINUX_PRIVILEGE_ESCALATION",
+                     "challenge": "ROOTQUEST",
+                     "vulnerabilityType": "SUDO_MISCONFIGURATION"
+                   }'::jsonb,
+
+                   1,
+                   'PUBLISHED'
+               )
+        ON CONFLICT (slug) DO NOTHING;
+
+
+        -- ==================================================
+        -- VALIDATE ROOTQUEST CONFIGURATION
+        -- ==================================================
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM practice_labs
+            WHERE slug = 'linux-privilege-escalation-rootquest'
+              AND category_id = linux_category_key
+              AND title = 'RootQuest - Linux Privilege Escalation'
+              AND difficulty = 'BEGINNER'
+              AND estimated_minutes = 20
+              AND max_score = 100.00
+              AND lab_type = 'SIMULATION'
+              AND display_order = 1
+              AND status = 'PUBLISHED'
+              AND configuration = '{
+              "version": 1,
+              "workspaceType": "LINUX_PRIVILEGE_ESCALATION",
+              "topic": "LINUX_PRIVILEGE_ESCALATION",
+              "challenge": "ROOTQUEST",
+              "vulnerabilityType": "SUDO_MISCONFIGURATION"
+            }'::jsonb
+        ) THEN
+            RAISE EXCEPTION
+                'RootQuest configuration conflict';
         END IF;
 
     END

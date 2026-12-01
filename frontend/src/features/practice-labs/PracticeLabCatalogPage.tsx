@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
@@ -16,6 +15,7 @@ import {
     Code2,
     Play,
     Network,
+    Terminal,
 } from 'lucide-react'
 
 import { practiceService } from '../../services/practiceService'
@@ -44,6 +44,15 @@ const NETWATCH_LAB_SLUG = 'network-traffic-netwatch'
 
 const NETWATCH_CHALLENGE_PATH =
     '/practice-labs/network-security/netwatch'
+
+// ==================================================
+// ROOTQUEST CONFIGURATION
+// ==================================================
+
+const ROOTQUEST_LAB_SLUG = 'linux-privilege-escalation-rootquest'
+
+const ROOTQUEST_CHALLENGE_PATH =
+    '/practice-labs/linux-security/rootquest'
 
 // ==================================================
 // DISPLAY CONFIGURATION
@@ -184,17 +193,29 @@ function PracticeLabCatalogPage() {
     )
 
     // ==================================================
+    // ROOTQUEST CHALLENGE
+    // ==================================================
+
+    const rootQuestLab = labs.find(
+        lab =>
+            lab.categorySlug === 'linux-security' &&
+            lab.slug === ROOTQUEST_LAB_SLUG &&
+            lab.status === 'PUBLISHED'
+    )
+
+    // ==================================================
     // OTHER PRACTICE LABS
     // ==================================================
 
-    // TechStore and NetWatch are rendered separately
+    // TechStore, NetWatch and RootQuest are rendered separately
     // as dedicated challenge cards.
     // All other labs use the standard card.
 
     const otherLabs = labs.filter(
         lab =>
             lab.id !== techStoreLab?.id &&
-            lab.id !== netWatchLab?.id
+            lab.id !== netWatchLab?.id &&
+            lab.id !== rootQuestLab?.id
     )
 
     // Count only the cards actually displayed.
@@ -202,7 +223,8 @@ function PracticeLabCatalogPage() {
     const displayedLabCount =
         otherLabs.length +
         (techStoreLab ? 1 : 0) +
-        (netWatchLab ? 1 : 0)
+        (netWatchLab ? 1 : 0) +
+        (rootQuestLab ? 1 : 0)
 
     return (
         <div className="space-y-6">
@@ -571,6 +593,130 @@ function PracticeLabCatalogPage() {
                                                    focus-visible:outline-2
                                                    focus-visible:outline-offset-2
                                                    focus-visible:outline-sky-400"
+                                    >
+
+                                        <span className="flex items-center gap-2">
+
+                                            <Play size={17} />
+
+                                            Bắt đầu thực hành
+
+                                        </span>
+
+                                        <ArrowRight size={18} />
+
+                                    </Link>
+
+                                </article>
+                            )}
+
+                            {/* ================================== */}
+                            {/* ROOTQUEST CHALLENGE CARD            */}
+                            {/* ================================== */}
+
+                            {rootQuestLab && (
+                                <article
+                                    className="flex flex-col rounded-xl
+                                               border border-slate-700
+                                               bg-slate-900 p-5 text-slate-100
+                                               shadow-sm transition-shadow
+                                               hover:shadow-md"
+                                >
+
+                                    {/* Icon and difficulty */}
+                                    <div className="flex items-center justify-between">
+
+                                        <div className="rounded-lg bg-emerald-500/10 p-3">
+
+                                            <Terminal
+                                                size={24}
+                                                className="text-emerald-400"
+                                            />
+
+                                        </div>
+
+                                        <span
+                                            className={`rounded-full px-3 py-1
+                                                text-xs font-medium
+                                                ${difficultyStyles[rootQuestLab.difficulty]}`}
+                                        >
+                                            {difficultyLabels[rootQuestLab.difficulty]}
+                                        </span>
+
+                                    </div>
+
+                                    {/* Challenge title */}
+                                    <h3
+                                        className="mt-4 text-lg font-semibold
+                                                   text-slate-100"
+                                    >
+                                        {rootQuestLab.title}
+                                    </h3>
+
+                                    {/* Challenge category */}
+                                    <p
+                                        className="mt-1 text-xs font-medium
+                                                   text-emerald-400"
+                                    >
+                                        Linux Security · Virtual Linux Workspace
+                                    </p>
+
+                                    {/* Challenge description */}
+                                    <p
+                                        className="mt-3 flex-1 text-sm
+                                                   leading-relaxed
+                                                   text-slate-400"
+                                    >
+                                        {rootQuestLab.description}
+                                    </p>
+
+                                    {/* Challenge metadata */}
+                                    <div
+                                        className="mt-5 space-y-3 border-t
+                                                   border-slate-700 pt-4"
+                                    >
+
+                                        <div
+                                            className="flex items-center gap-2
+                                                       text-sm text-slate-300"
+                                        >
+                                            <Clock size={16} />
+
+                                            {rootQuestLab.estimatedMinutes} phút
+                                        </div>
+
+                                        <div
+                                            className="flex items-center gap-2
+                                                       text-sm text-slate-300"
+                                        >
+                                            <Trophy size={16} />
+
+                                            {rootQuestLab.maxScore} điểm tối đa
+                                        </div>
+
+                                        <div
+                                            className="flex items-center gap-2
+                                                       text-sm text-slate-300"
+                                        >
+                                            <Layers size={16} />
+
+                                            {labTypeLabels[rootQuestLab.labType]}
+                                        </div>
+
+                                    </div>
+
+                                    {/* Start challenge */}
+                                    <Link
+                                        to={ROOTQUEST_CHALLENGE_PATH}
+                                        className="mt-5 flex items-center
+                                                   justify-between rounded-lg
+                                                   bg-emerald-600 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-white transition-colors
+                                                   hover:bg-emerald-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-emerald-400"
                                     >
 
                                         <span className="flex items-center gap-2">

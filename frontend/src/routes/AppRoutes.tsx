@@ -1,4 +1,3 @@
-
 import {
     BrowserRouter,
     Navigate,
@@ -37,6 +36,9 @@ import XssPracticePage from '../features/practice-labs/xss/XssPracticePage'
 
 // NetWatch - Network Traffic Analysis
 import NetWatchPage from '../features/practice-labs/netwatch/NetWatchPage'
+
+// RootQuest - Linux Security
+import RootQuestPage from '../features/practice-labs/rootquest/RootQuestPage'
 
 import ProtectedRoute from './ProtectedRoute'
 
@@ -156,6 +158,12 @@ function AppRoutes() {
                                 <Route
                                     path="/practice-labs/network-security/netwatch"
                                     element={<NetWatchPage />}
+                                />
+
+                                {/* RootQuest - Linux Security */}
+                                <Route
+                                    path="/practice-labs/linux-security/rootquest"
+                                    element={<RootQuestPage />}
                                 />
                             </Route>
 

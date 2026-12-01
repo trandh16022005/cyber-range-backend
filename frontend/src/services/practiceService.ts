@@ -22,6 +22,20 @@ import type {
     FlagSubmissionResponse as NetWatchFlagSubmissionResponse,
 } from '../features/practice-labs/netwatch/netwatch.types'
 
+import type {
+    RootQuestResponse,
+    RootQuestSessionResponse,
+    ExecutionRequest as RootQuestExecutionRequest,
+    ExecutionResponse as RootQuestExecutionResponse,
+    TerminalRequest as RootQuestTerminalRequest,
+    TerminalResponse as RootQuestTerminalResponse,
+    HintRequest as RootQuestHintRequest,
+    HintResponse as RootQuestHintResponse,
+    FlagSubmissionRequest as RootQuestFlagSubmissionRequest,
+    FlagSubmissionResponse as RootQuestFlagSubmissionResponse,
+    ResetRequest as RootQuestResetRequest,
+} from '../features/practice-labs/rootquest/rootquest.types'
+
 interface ApiResponse<T> {
     success: boolean
     message: string
@@ -32,6 +46,8 @@ interface ApiResponse<T> {
 const TECHSTORE_BASE_URL = '/practice/xss/techstore'
 
 const NETWATCH_BASE_URL = '/practice/network/netwatch'
+
+const ROOTQUEST_BASE_URL = '/practice/linux/rootquest'
 
 export const practiceService = {
 
@@ -208,6 +224,140 @@ export const practiceService = {
             ApiResponse<NetWatchFlagSubmissionResponse>
         >(
             `${NETWATCH_BASE_URL}/submit`,
+            request
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // ROOTQUEST - GET CHALLENGE
+    // ==================================================
+
+    async getRootQuestChallenge(): Promise<RootQuestResponse> {
+
+        const response = await api.get<
+            ApiResponse<RootQuestResponse>
+        >(ROOTQUEST_BASE_URL)
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // ROOTQUEST - GET SESSION
+    // ==================================================
+
+    async getRootQuestSession(): Promise<RootQuestSessionResponse> {
+
+        const response = await api.get<
+            ApiResponse<RootQuestSessionResponse>
+        >(
+            `${ROOTQUEST_BASE_URL}/session`
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // ROOTQUEST - START SESSION
+    // ==================================================
+
+    async startRootQuest(): Promise<RootQuestSessionResponse> {
+
+        const response = await api.post<
+            ApiResponse<RootQuestSessionResponse>
+        >(
+            `${ROOTQUEST_BASE_URL}/start`
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // ROOTQUEST - EXECUTE SIMULATION ACTION
+    // ==================================================
+
+    async executeRootQuestAction(
+        request: RootQuestExecutionRequest
+    ): Promise<RootQuestExecutionResponse> {
+
+        const response = await api.post<
+            ApiResponse<RootQuestExecutionResponse>
+        >(
+            `${ROOTQUEST_BASE_URL}/execute`,
+            request
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // ROOTQUEST - VIRTUAL TERMINAL
+    // ==================================================
+
+    async executeRootQuestTerminal(
+        request: RootQuestTerminalRequest
+    ): Promise<RootQuestTerminalResponse> {
+
+        const response = await api.post<
+            ApiResponse<RootQuestTerminalResponse>
+        >(
+            `${ROOTQUEST_BASE_URL}/terminal`,
+            request
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // ROOTQUEST - REVEAL HINT
+    // ==================================================
+
+    async revealRootQuestHint(
+        number: number,
+        request: RootQuestHintRequest
+    ): Promise<RootQuestHintResponse> {
+
+        const response = await api.post<
+            ApiResponse<RootQuestHintResponse>
+        >(
+            `${ROOTQUEST_BASE_URL}/hints/${number}`,
+            request
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // ROOTQUEST - FLAG SUBMISSION
+    // ==================================================
+
+    async submitRootQuestFlag(
+        request: RootQuestFlagSubmissionRequest
+    ): Promise<RootQuestFlagSubmissionResponse> {
+
+        const response = await api.post<
+            ApiResponse<RootQuestFlagSubmissionResponse>
+        >(
+            `${ROOTQUEST_BASE_URL}/submit`,
+            request
+        )
+
+        return response.data.data
+    },
+
+    // ==================================================
+    // ROOTQUEST - RESET SESSION
+    // ==================================================
+
+    async resetRootQuest(
+        request: RootQuestResetRequest
+    ): Promise<RootQuestSessionResponse> {
+
+        const response = await api.post<
+            ApiResponse<RootQuestSessionResponse>
+        >(
+            `${ROOTQUEST_BASE_URL}/reset`,
             request
         )
 

@@ -1,17 +1,21 @@
-
 package com.cyberrange.backend.user.repository;
 
 import com.cyberrange.backend.user.entity.User;
+
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface UserRepository
+        extends JpaRepository<User, Long> {
 
     // Used by Login
     @EntityGraph(attributePaths = "role")
@@ -30,6 +34,17 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Override
     @EntityGraph(attributePaths = "role")
     Optional<User> findById(Long id);
+
+    // Serialize practice lab write operations
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT u
+            FROM User u
+            WHERE u.id = :userId
+            """)
+    Optional<User> findByIdForUpdate(
+            @Param("userId") Long userId
+    );
 
     // Search, filter and paginate users
     @EntityGraph(attributePaths = "role")

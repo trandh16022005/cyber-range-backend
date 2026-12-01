@@ -15,6 +15,7 @@ import {
     AlertCircle,
     RefreshCw,
     Play,
+    Terminal,
 } from 'lucide-react'
 
 import { practiceService } from '../../services/practiceService'
@@ -42,6 +43,16 @@ const NETWATCH_LAB_SLUG = 'network-traffic-netwatch'
 
 const NETWATCH_CHALLENGE_PATH =
     '/practice-labs/network-security/netwatch'
+
+// ==================================================
+// ROOTQUEST CONFIGURATION
+// ==================================================
+
+const ROOTQUEST_LAB_SLUG =
+    'linux-privilege-escalation-rootquest'
+
+const ROOTQUEST_CHALLENGE_PATH =
+    '/practice-labs/linux-security/rootquest'
 
 // ==================================================
 // DISPLAY CONFIGURATION
@@ -162,6 +173,14 @@ function PracticeLabDetailPage() {
         lab.workspaceVersion === 1 &&
         lab.categorySlug === 'network-security' &&
         lab.status === 'PUBLISHED'
+
+    const isRootQuest =
+        lab?.slug === ROOTQUEST_LAB_SLUG &&
+        lab.workspaceType === 'LINUX_PRIVILEGE_ESCALATION' &&
+        lab.workspaceVersion === 1 &&
+        lab.categorySlug === 'linux-security' &&
+        lab.status === 'PUBLISHED' &&
+        lab.labType === 'SIMULATION'
 
     // ==================================================
     // BACK NAVIGATION
@@ -556,6 +575,133 @@ function PracticeLabDetailPage() {
 
                                     <p className="mt-3 text-center text-xs text-slate-500">
                                         Có thể thực hành nhiều lần.
+                                    </p>
+
+                                </>
+                            ) : isRootQuest ? (
+                                <>
+
+                                    {/* ================================== */}
+                                    {/* ROOTQUEST WORKSPACE                */}
+                                    {/* ================================== */}
+
+                                    <div
+                                        className="mt-4 rounded-lg
+                                                   border border-slate-700
+                                                   bg-slate-900 p-4"
+                                    >
+
+                                        <div className="flex items-center gap-3">
+
+                                            <div
+                                                className="shrink-0 rounded-lg
+                                                           bg-emerald-500/10 p-3"
+                                            >
+
+                                                <Terminal
+                                                    size={24}
+                                                    className="text-emerald-400"
+                                                />
+
+                                            </div>
+
+                                            <div className="min-w-0">
+
+                                                <p className="text-xs font-medium text-emerald-400">
+                                                    Linux Security
+                                                </p>
+
+                                                <p className="mt-1 text-lg font-semibold text-slate-100">
+                                                    RootQuest
+                                                </p>
+
+                                            </div>
+
+                                        </div>
+
+                                        <p className="mt-3 text-sm font-medium text-emerald-400">
+                                            Virtual Linux Workspace
+                                        </p>
+
+                                        <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                                            Tương tác với môi trường Linux
+                                            mô phỏng, hoàn thành các checkpoint,
+                                            khám phá hệ thống file ảo và
+                                            tìm flag để hoàn thành bài thực hành.
+                                        </p>
+
+                                        <div
+                                            className="mt-4 space-y-3 border-t
+                                                       border-slate-700 pt-3"
+                                        >
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-300">
+                                                <Clock size={15} />
+
+                                                {lab.estimatedMinutes} phút
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-300">
+                                                <Trophy size={15} />
+
+                                                {lab.maxScore} điểm tối đa
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-300">
+                                                <Layers size={15} />
+
+                                                {labTypeLabels[lab.labType]}
+                                            </div>
+
+                                        </div>
+
+                                        {/* Persistent session information */}
+
+                                        <div
+                                            className="mt-4 rounded-lg
+                                                       border border-emerald-500/20
+                                                       bg-emerald-500/5 p-3"
+                                        >
+
+                                            <p className="text-xs font-semibold text-emerald-400">
+                                                Persistent Session
+                                            </p>
+
+                                            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                                                Tiến trình thực hành được lưu
+                                                trên hệ thống và có thể tiếp tục
+                                                khi quay lại bài Lab.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    {/* Start RootQuest challenge */}
+                                    <Link
+                                        to={ROOTQUEST_CHALLENGE_PATH}
+                                        className="mt-5 flex w-full
+                                                   items-center justify-center
+                                                   gap-2 rounded-lg
+                                                   bg-emerald-700 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-white
+                                                   transition-colors
+                                                   hover:bg-emerald-600
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-emerald-400"
+                                    >
+
+                                        <Play size={18} />
+
+                                        Bắt đầu thực hành
+
+                                    </Link>
+
+                                    <p className="mt-3 text-center text-xs text-slate-500">
+                                        Có thể tiếp tục hoặc bắt đầu
+                                        lượt thực hành mới.
                                     </p>
 
                                 </>

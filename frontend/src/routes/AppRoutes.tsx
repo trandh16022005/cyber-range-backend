@@ -43,6 +43,9 @@ import RootQuestPage from '../features/practice-labs/rootquest/RootQuestPage'
 // EduVault - Academic Database Security
 import EduVaultPage from '../features/practice-labs/eduvault/EduVaultPage'
 
+// WinWall - Windows Firewall Challenge
+import WinWallPage from '../features/practice-labs/winwall/WinWallPage'
+
 import ProtectedRoute from './ProtectedRoute'
 
 function AppRoutes() {
@@ -173,6 +176,12 @@ function AppRoutes() {
                                 <Route
                                     path="/practice-labs/database-security/eduvault"
                                     element={<EduVaultPage />}
+                                />
+
+                                {/* WinWall - Windows Firewall Challenge */}
+                                <Route
+                                    path="/practice-labs/windows-security/winwall"
+                                    element={<WinWallPage />}
                                 />
                             </Route>
 

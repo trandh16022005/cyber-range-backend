@@ -17,6 +17,7 @@ import {
     Network,
     Terminal,
     Database,
+    Shield,
 } from 'lucide-react'
 
 import { practiceService } from '../../services/practiceService'
@@ -63,6 +64,15 @@ const EDUVAULT_LAB_SLUG = 'database-security-eduvault'
 
 const EDUVAULT_CHALLENGE_PATH =
     '/practice-labs/database-security/eduvault'
+
+// ==================================================
+// WINWALL CONFIGURATION
+// ==================================================
+
+const WINWALL_LAB_SLUG = 'windows-security-winwall'
+
+const WINWALL_CHALLENGE_PATH =
+    '/practice-labs/windows-security/winwall'
 
 // ==================================================
 // DISPLAY CONFIGURATION
@@ -226,10 +236,22 @@ function PracticeLabCatalogPage() {
     )
 
     // ==================================================
+    // WINWALL CHALLENGE
+    // ==================================================
+
+    const winWallLab = labs.find(
+        lab =>
+            lab.categorySlug === 'windows-security' &&
+            lab.slug === WINWALL_LAB_SLUG &&
+            lab.status === 'PUBLISHED' &&
+            lab.labType === 'SIMULATION'
+    )
+
+    // ==================================================
     // OTHER PRACTICE LABS
     // ==================================================
 
-    // TechStore, NetWatch, RootQuest and EduVault are rendered separately
+    // TechStore, NetWatch, RootQuest, EduVault and WinWall are rendered separately
     // as dedicated challenge cards.
     // All other labs use the standard card.
 
@@ -238,7 +260,8 @@ function PracticeLabCatalogPage() {
             lab.id !== techStoreLab?.id &&
             lab.id !== netWatchLab?.id &&
             lab.id !== rootQuestLab?.id &&
-            lab.id !== eduVaultLab?.id
+            lab.id !== eduVaultLab?.id &&
+            lab.id !== winWallLab?.id
     )
 
     // Count only the cards actually displayed.
@@ -248,7 +271,8 @@ function PracticeLabCatalogPage() {
         (techStoreLab ? 1 : 0) +
         (netWatchLab ? 1 : 0) +
         (rootQuestLab ? 1 : 0) +
-        (eduVaultLab ? 1 : 0)
+        (eduVaultLab ? 1 : 0) +
+        (winWallLab ? 1 : 0)
 
     return (
         <div className="space-y-6">
@@ -855,6 +879,110 @@ function PracticeLabCatalogPage() {
 
                                     <Link
                                         to={`/practice-labs/labs/${encodeURIComponent(eduVaultLab.slug)}`}
+                                        className="mt-3 text-center text-sm
+                                                   font-medium text-blue-600
+                                                   hover:text-blue-800"
+                                    >
+                                        Xem chi ti&#7871;t b&#224;i th&#7921;c h&#224;nh
+                                    </Link>
+
+                                </article>
+                            )}
+
+                            {/* ================================== */}
+                            {/* WINWALL CHALLENGE CARD             */}
+                            {/* ================================== */}
+
+                            {winWallLab && (
+                                <article
+                                    className="flex flex-col rounded-xl
+                                               border border-blue-200
+                                               bg-white p-5 shadow-sm
+                                               transition-shadow
+                                               hover:shadow-md"
+                                >
+                                    <div className="flex items-center justify-between">
+
+                                        <div className="rounded-lg bg-blue-50 p-3">
+                                            <Shield
+                                                size={24}
+                                                className="text-blue-600"
+                                            />
+                                        </div>
+
+                                        <span
+                                            className={`rounded-full px-3 py-1
+                                                text-xs font-medium
+                                                ${difficultyStyles[winWallLab.difficulty]}`}
+                                        >
+                                            {difficultyLabels[winWallLab.difficulty]}
+                                        </span>
+
+                                    </div>
+
+                                    <h3 className="mt-4 text-lg font-semibold text-slate-800">
+                                        {winWallLab.title}
+                                    </h3>
+
+                                    <p className="mt-1 text-xs font-medium text-blue-600">
+                                        Windows Security - Firewall Challenge
+                                    </p>
+
+                                    <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-500">
+                                        {winWallLab.description}
+                                    </p>
+
+                                    <div className="mt-4 rounded-lg border
+                                                    border-blue-100 bg-blue-50
+                                                    p-3 text-xs text-blue-700">
+                                        Virtual Windows Firewall
+
+                                        <p className="mt-1">
+                                            Firewall Profiles - Inbound Rules - Flag
+                                        </p>
+                                    </div>
+
+                                    <div className="mt-5 space-y-3 border-t
+                                                    border-slate-100 pt-4">
+
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Clock size={16} />
+                                            {winWallLab.estimatedMinutes} ph&#250;t
+                                        </div>
+
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Trophy size={16} />
+                                            {winWallLab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                        </div>
+
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Layers size={16} />
+                                            {labTypeLabels[winWallLab.labType]}
+                                        </div>
+
+                                    </div>
+
+                                    <Link
+                                        to={WINWALL_CHALLENGE_PATH}
+                                        className="mt-5 flex items-center
+                                                   justify-between rounded-lg
+                                                   bg-blue-600 px-4 py-3
+                                                   text-sm font-medium text-white
+                                                   transition-colors hover:bg-blue-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-blue-600"
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <Play size={17} />
+                                            B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                        </span>
+
+                                        <ArrowRight size={18} />
+                                    </Link>
+
+                                    <Link
+                                        to={`/practice-labs/labs/${encodeURIComponent(winWallLab.slug)}`}
                                         className="mt-3 text-center text-sm
                                                    font-medium text-blue-600
                                                    hover:text-blue-800"

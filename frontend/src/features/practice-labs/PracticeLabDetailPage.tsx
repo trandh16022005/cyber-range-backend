@@ -17,6 +17,7 @@ import {
     Play,
     Terminal,
     Database,
+    Shield,
 } from 'lucide-react'
 
 import { practiceService } from '../../services/practiceService'
@@ -63,6 +64,15 @@ const EDUVAULT_LAB_SLUG = 'database-security-eduvault'
 
 const EDUVAULT_CHALLENGE_PATH =
     '/practice-labs/database-security/eduvault'
+
+// ==================================================
+// WINWALL CONFIGURATION
+// ==================================================
+
+const WINWALL_LAB_SLUG = 'windows-security-winwall'
+
+const WINWALL_CHALLENGE_PATH =
+    '/practice-labs/windows-security/winwall'
 
 // ==================================================
 // DISPLAY CONFIGURATION
@@ -201,6 +211,18 @@ function PracticeLabDetailPage() {
         lab.workspaceType === 'ACADEMIC_DATABASE_SECURITY' &&
         lab.workspaceVersion === 1 &&
         lab.categorySlug === 'database-security' &&
+        lab.status === 'PUBLISHED' &&
+        lab.labType === 'SIMULATION'
+
+    // ==================================================
+    // WINWALL WORKSPACE
+    // ==================================================
+
+    const isWinWall =
+        lab?.slug === WINWALL_LAB_SLUG &&
+        lab.workspaceType === 'WINDOWS_FIREWALL' &&
+        lab.workspaceVersion === 1 &&
+        lab.categorySlug === 'windows-security' &&
         lab.status === 'PUBLISHED' &&
         lab.labType === 'SIMULATION'
 
@@ -832,6 +854,108 @@ function PracticeLabDetailPage() {
 
                                     <p className="mt-3 text-center text-xs text-slate-500">
                                         Virtual Simulation - Synthetic Data
+                                    </p>
+
+                                </>
+                            ) : isWinWall ? (
+                                <>
+
+                                    {/* ================================== */}
+                                    {/* WINWALL WORKSPACE                  */}
+                                    {/* ================================== */}
+
+                                    <div className="mt-4 rounded-lg border
+                                                    border-blue-100 bg-blue-50 p-4">
+
+                                        <div className="flex items-center gap-3">
+
+                                            <div className="shrink-0 rounded-lg bg-white p-3">
+                                                <Shield
+                                                    size={24}
+                                                    className="text-blue-600"
+                                                />
+                                            </div>
+
+                                            <div className="min-w-0">
+
+                                                <p className="text-xs font-medium text-blue-600">
+                                                    Windows Security
+                                                </p>
+
+                                                <p className="mt-1 text-lg font-semibold text-slate-800">
+                                                    WinWall
+                                                </p>
+
+                                            </div>
+
+                                        </div>
+
+                                        <p className="mt-3 text-sm font-medium text-blue-700">
+                                            Windows Firewall Challenge
+                                        </p>
+
+                                        <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                            Configure simulated firewall profiles
+                                            and inbound rules. Validate your
+                                            configuration and submit the challenge
+                                            flag to complete the lab.
+                                        </p>
+
+                                        <div className="mt-4 space-y-3 border-t
+                                                        border-blue-100 pt-3">
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Clock size={15} />
+                                                {lab.estimatedMinutes} ph&#250;t
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Trophy size={15} />
+                                                {lab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Layers size={15} />
+                                                {labTypeLabels[lab.labType]}
+                                            </div>
+
+                                        </div>
+
+                                        <div className="mt-4 rounded-lg border
+                                                        border-blue-200 bg-white p-3">
+
+                                            <p className="text-xs font-semibold text-blue-700">
+                                                Persistent Session
+                                            </p>
+
+                                            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                                Practice progress is saved.
+                                                Continue or reset your attempt
+                                                inside the workspace.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <Link
+                                        to={WINWALL_CHALLENGE_PATH}
+                                        className="mt-5 flex w-full items-center
+                                                   justify-center gap-2 rounded-lg
+                                                   bg-blue-600 px-4 py-3
+                                                   text-sm font-medium text-white
+                                                   transition-colors hover:bg-blue-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-blue-600"
+                                    >
+                                        <Play size={18} />
+
+                                        B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                    </Link>
+
+                                    <p className="mt-3 text-center text-xs text-slate-500">
+                                        Virtual Simulation - No Host Firewall Changes
                                     </p>
 
                                 </>

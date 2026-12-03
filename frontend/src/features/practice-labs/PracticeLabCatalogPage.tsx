@@ -16,6 +16,7 @@ import {
     Play,
     Network,
     Terminal,
+    Database,
 } from 'lucide-react'
 
 import { practiceService } from '../../services/practiceService'
@@ -53,6 +54,15 @@ const ROOTQUEST_LAB_SLUG = 'linux-privilege-escalation-rootquest'
 
 const ROOTQUEST_CHALLENGE_PATH =
     '/practice-labs/linux-security/rootquest'
+
+// ==================================================
+// EDUVAULT CONFIGURATION
+// ==================================================
+
+const EDUVAULT_LAB_SLUG = 'database-security-eduvault'
+
+const EDUVAULT_CHALLENGE_PATH =
+    '/practice-labs/database-security/eduvault'
 
 // ==================================================
 // DISPLAY CONFIGURATION
@@ -204,10 +214,22 @@ function PracticeLabCatalogPage() {
     )
 
     // ==================================================
+    // EDUVAULT CHALLENGE
+    // ==================================================
+
+    const eduVaultLab = labs.find(
+        lab =>
+            lab.categorySlug === 'database-security' &&
+            lab.slug === EDUVAULT_LAB_SLUG &&
+            lab.status === 'PUBLISHED' &&
+            lab.labType === 'SIMULATION'
+    )
+
+    // ==================================================
     // OTHER PRACTICE LABS
     // ==================================================
 
-    // TechStore, NetWatch and RootQuest are rendered separately
+    // TechStore, NetWatch, RootQuest and EduVault are rendered separately
     // as dedicated challenge cards.
     // All other labs use the standard card.
 
@@ -215,7 +237,8 @@ function PracticeLabCatalogPage() {
         lab =>
             lab.id !== techStoreLab?.id &&
             lab.id !== netWatchLab?.id &&
-            lab.id !== rootQuestLab?.id
+            lab.id !== rootQuestLab?.id &&
+            lab.id !== eduVaultLab?.id
     )
 
     // Count only the cards actually displayed.
@@ -224,7 +247,8 @@ function PracticeLabCatalogPage() {
         otherLabs.length +
         (techStoreLab ? 1 : 0) +
         (netWatchLab ? 1 : 0) +
-        (rootQuestLab ? 1 : 0)
+        (rootQuestLab ? 1 : 0) +
+        (eduVaultLab ? 1 : 0)
 
     return (
         <div className="space-y-6">
@@ -729,6 +753,113 @@ function PracticeLabCatalogPage() {
 
                                         <ArrowRight size={18} />
 
+                                    </Link>
+
+                                </article>
+                            )}
+
+                            {/* ================================== */}
+                            {/* EDUVAULT CHALLENGE CARD             */}
+                            {/* ================================== */}
+
+                            {eduVaultLab && (
+                                <article
+                                    className="flex flex-col rounded-xl
+                                               border border-blue-200
+                                               bg-white p-5 shadow-sm
+                                               transition-shadow
+                                               hover:shadow-md"
+                                >
+
+                                    <div className="flex items-center justify-between">
+
+                                        <div className="rounded-lg bg-blue-50 p-3">
+                                            <Database
+                                                size={24}
+                                                className="text-blue-600"
+                                            />
+                                        </div>
+
+                                        <span
+                                            className={`rounded-full px-3 py-1
+                                                text-xs font-medium
+                                                ${difficultyStyles[eduVaultLab.difficulty]}`}
+                                        >
+                                            {difficultyLabels[eduVaultLab.difficulty]}
+                                        </span>
+
+                                    </div>
+
+                                    <h3 className="mt-4 text-lg font-semibold text-slate-800">
+                                        {eduVaultLab.title}
+                                    </h3>
+
+                                    <p className="mt-1 text-xs font-medium text-blue-600">
+                                        Database Security - Academic Database
+                                    </p>
+
+                                    <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-500">
+                                        {eduVaultLab.description}
+                                    </p>
+
+                                    <div className="mt-4 rounded-lg border border-blue-100
+                                                    bg-blue-50 p-3 text-xs
+                                                    leading-relaxed text-blue-700">
+                                        Virtual Academic Database
+                                        <p className="mt-1">
+                                            Synthetic Data - Read-only Workspace
+                                        </p>
+                                    </div>
+
+                                    <div className="mt-5 space-y-3 border-t
+                                                    border-slate-100 pt-4">
+
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Clock size={16} />
+                                            {eduVaultLab.estimatedMinutes} ph&#250;t
+                                        </div>
+
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Trophy size={16} />
+                                            {eduVaultLab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                        </div>
+
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Layers size={16} />
+                                            {labTypeLabels[eduVaultLab.labType]}
+                                        </div>
+
+                                    </div>
+
+                                    <Link
+                                        to={EDUVAULT_CHALLENGE_PATH}
+                                        className="mt-5 flex items-center
+                                                   justify-between rounded-lg
+                                                   bg-blue-600 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-white transition-colors
+                                                   hover:bg-blue-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-blue-600"
+                                    >
+
+                                        <span className="flex items-center gap-2">
+                                            <Play size={17} />
+                                            B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                        </span>
+
+                                        <ArrowRight size={18} />
+
+                                    </Link>
+
+                                    <Link
+                                        to={`/practice-labs/labs/${encodeURIComponent(eduVaultLab.slug)}`}
+                                        className="mt-3 text-center text-sm
+                                                   font-medium text-blue-600
+                                                   hover:text-blue-800"
+                                    >
+                                        Xem chi ti&#7871;t b&#224;i th&#7921;c h&#224;nh
                                     </Link>
 
                                 </article>

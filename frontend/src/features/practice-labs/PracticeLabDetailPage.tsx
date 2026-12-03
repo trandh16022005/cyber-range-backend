@@ -16,6 +16,7 @@ import {
     RefreshCw,
     Play,
     Terminal,
+    Database,
 } from 'lucide-react'
 
 import { practiceService } from '../../services/practiceService'
@@ -53,6 +54,15 @@ const ROOTQUEST_LAB_SLUG =
 
 const ROOTQUEST_CHALLENGE_PATH =
     '/practice-labs/linux-security/rootquest'
+
+// ==================================================
+// EDUVAULT CONFIGURATION
+// ==================================================
+
+const EDUVAULT_LAB_SLUG = 'database-security-eduvault'
+
+const EDUVAULT_CHALLENGE_PATH =
+    '/practice-labs/database-security/eduvault'
 
 // ==================================================
 // DISPLAY CONFIGURATION
@@ -179,6 +189,18 @@ function PracticeLabDetailPage() {
         lab.workspaceType === 'LINUX_PRIVILEGE_ESCALATION' &&
         lab.workspaceVersion === 1 &&
         lab.categorySlug === 'linux-security' &&
+        lab.status === 'PUBLISHED' &&
+        lab.labType === 'SIMULATION'
+
+    // ==================================================
+    // EDUVAULT WORKSPACE
+    // ==================================================
+
+    const isEduVault =
+        lab?.slug === EDUVAULT_LAB_SLUG &&
+        lab.workspaceType === 'ACADEMIC_DATABASE_SECURITY' &&
+        lab.workspaceVersion === 1 &&
+        lab.categorySlug === 'database-security' &&
         lab.status === 'PUBLISHED' &&
         lab.labType === 'SIMULATION'
 
@@ -702,6 +724,114 @@ function PracticeLabDetailPage() {
                                     <p className="mt-3 text-center text-xs text-slate-500">
                                         Có thể tiếp tục hoặc bắt đầu
                                         lượt thực hành mới.
+                                    </p>
+
+                                </>
+                            ) : isEduVault ? (
+                                <>
+
+                                    {/* ================================== */}
+                                    {/* EDUVAULT WORKSPACE                 */}
+                                    {/* ================================== */}
+
+                                    <div className="mt-4 rounded-lg
+                                                    border border-blue-100
+                                                    bg-blue-50 p-4">
+
+                                        <div className="flex items-center gap-3">
+
+                                            <div className="shrink-0 rounded-lg bg-white p-3">
+                                                <Database
+                                                    size={24}
+                                                    className="text-blue-600"
+                                                />
+                                            </div>
+
+                                            <div className="min-w-0">
+
+                                                <p className="text-xs font-medium text-blue-600">
+                                                    Database Security
+                                                </p>
+
+                                                <p className="mt-1 text-lg font-semibold text-slate-800">
+                                                    EduVault
+                                                </p>
+
+                                            </div>
+
+                                        </div>
+
+                                        <p className="mt-3 text-sm font-medium text-blue-700">
+                                            Academic Database Security
+                                        </p>
+
+                                        <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                            Investigate simulated database security
+                                            incidents, collect evidence, apply
+                                            defensive controls and validate
+                                            remediation results.
+                                        </p>
+
+                                        <div className="mt-4 space-y-3 border-t
+                                                        border-blue-100 pt-3">
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Clock size={15} />
+                                                {lab.estimatedMinutes} ph&#250;t
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Trophy size={15} />
+                                                {lab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Layers size={15} />
+                                                {labTypeLabels[lab.labType]}
+                                            </div>
+
+                                        </div>
+
+                                        <div className="mt-4 rounded-lg border
+                                                        border-blue-200 bg-white p-3">
+
+                                            <p className="text-xs font-semibold text-blue-700">
+                                                Persistent Session
+                                            </p>
+
+                                            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                                Practice progress is saved.
+                                                Continue an existing attempt
+                                                or start a new attempt inside
+                                                the workspace.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <Link
+                                        to={EDUVAULT_CHALLENGE_PATH}
+                                        className="mt-5 flex w-full
+                                                   items-center justify-center
+                                                   gap-2 rounded-lg
+                                                   bg-blue-600 px-4 py-3
+                                                   text-sm font-medium
+                                                   text-white
+                                                   transition-colors
+                                                   hover:bg-blue-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-blue-600"
+                                    >
+                                        <Play size={18} />
+
+                                        B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+
+                                    </Link>
+
+                                    <p className="mt-3 text-center text-xs text-slate-500">
+                                        Virtual Simulation - Synthetic Data
                                     </p>
 
                                 </>

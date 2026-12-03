@@ -40,6 +40,9 @@ import NetWatchPage from '../features/practice-labs/netwatch/NetWatchPage'
 // RootQuest - Linux Security
 import RootQuestPage from '../features/practice-labs/rootquest/RootQuestPage'
 
+// EduVault - Academic Database Security
+import EduVaultPage from '../features/practice-labs/eduvault/EduVaultPage'
+
 import ProtectedRoute from './ProtectedRoute'
 
 function AppRoutes() {
@@ -164,6 +167,12 @@ function AppRoutes() {
                                 <Route
                                     path="/practice-labs/linux-security/rootquest"
                                     element={<RootQuestPage />}
+                                />
+
+                                {/* EduVault - Academic Database Security */}
+                                <Route
+                                    path="/practice-labs/database-security/eduvault"
+                                    element={<EduVaultPage />}
                                 />
                             </Route>
 

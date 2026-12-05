@@ -46,6 +46,9 @@ import EduVaultPage from '../features/practice-labs/eduvault/EduVaultPage'
 // WinWall - Windows Firewall Challenge
 import WinWallPage from '../features/practice-labs/winwall/WinWallPage'
 
+// AESVault - The Encrypted Secret
+import AESVaultPage from '../features/practice-labs/aesvault/AESVaultPage'
+
 import ProtectedRoute from './ProtectedRoute'
 
 function AppRoutes() {
@@ -183,6 +186,13 @@ function AppRoutes() {
                                     path="/practice-labs/windows-security/winwall"
                                     element={<WinWallPage />}
                                 />
+
+                                {/* AESVault - The Encrypted Secret */}
+                                <Route
+                                    path="/practice-labs/cryptography/aesvault"
+                                    element={<AESVaultPage />}
+                                />
+
                             </Route>
 
                             {/* Web exercise workspace */}

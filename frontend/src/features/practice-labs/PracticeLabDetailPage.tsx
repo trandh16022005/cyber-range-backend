@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { isAxiosError } from 'axios'
@@ -18,6 +17,7 @@ import {
     Terminal,
     Database,
     Shield,
+    LockKeyhole,
 } from 'lucide-react'
 
 import { practiceService } from '../../services/practiceService'
@@ -73,6 +73,15 @@ const WINWALL_LAB_SLUG = 'windows-security-winwall'
 
 const WINWALL_CHALLENGE_PATH =
     '/practice-labs/windows-security/winwall'
+
+// ==================================================
+// AESVAULT CONFIGURATION
+// ==================================================
+
+const AESVAULT_LAB_SLUG = 'cryptography-aesvault'
+
+const AESVAULT_CHALLENGE_PATH =
+    '/practice-labs/cryptography/aesvault'
 
 // ==================================================
 // DISPLAY CONFIGURATION
@@ -223,6 +232,18 @@ function PracticeLabDetailPage() {
         lab.workspaceType === 'WINDOWS_FIREWALL' &&
         lab.workspaceVersion === 1 &&
         lab.categorySlug === 'windows-security' &&
+        lab.status === 'PUBLISHED' &&
+        lab.labType === 'SIMULATION'
+
+    // ==================================================
+    // AESVAULT WORKSPACE
+    // ==================================================
+
+    const isAESVault =
+        lab?.slug === AESVAULT_LAB_SLUG &&
+        lab.workspaceType === 'AESVAULT' &&
+        lab.workspaceVersion === 1 &&
+        lab.categorySlug === 'cryptography' &&
         lab.status === 'PUBLISHED' &&
         lab.labType === 'SIMULATION'
 
@@ -956,6 +977,108 @@ function PracticeLabDetailPage() {
 
                                     <p className="mt-3 text-center text-xs text-slate-500">
                                         Virtual Simulation - No Host Firewall Changes
+                                    </p>
+
+                                </>
+                            ) : isAESVault ? (
+                                <>
+
+                                    {/* ================================== */}
+                                    {/* AESVAULT WORKSPACE                  */}
+                                    {/* ================================== */}
+
+                                    <div className="mt-4 rounded-lg border
+                                                    border-blue-100 bg-blue-50 p-4">
+
+                                        <div className="flex items-center gap-3">
+
+                                            <div className="shrink-0 rounded-lg bg-white p-3">
+                                                <LockKeyhole
+                                                    size={24}
+                                                    className="text-blue-600"
+                                                />
+                                            </div>
+
+                                            <div className="min-w-0">
+
+                                                <p className="text-xs font-medium text-blue-600">
+                                                    Cryptography
+                                                </p>
+
+                                                <p className="mt-1 text-lg font-semibold text-slate-800">
+                                                    AESVault
+                                                </p>
+
+                                            </div>
+
+                                        </div>
+
+                                        <p className="mt-3 text-sm font-medium text-blue-700">
+                                            AES-128 / CBC / PKCS#7
+                                        </p>
+
+                                        <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                            Analyze synthetic cryptographic resources,
+                                            recover the encrypted message using
+                                            the provided clue and submit the
+                                            challenge flag.
+                                        </p>
+
+                                        <div className="mt-4 space-y-3 border-t
+                                                        border-blue-100 pt-3">
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Clock size={15} />
+                                                {lab.estimatedMinutes} ph&#250;t
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Trophy size={15} />
+                                                {lab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Layers size={15} />
+                                                {labTypeLabels[lab.labType]}
+                                            </div>
+
+                                        </div>
+
+                                        <div className="mt-4 rounded-lg border
+                                                        border-blue-200 bg-white p-3">
+
+                                            <p className="text-xs font-semibold text-blue-700">
+                                                Persistent Session
+                                            </p>
+
+                                            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                                Practice progress is saved.
+                                                Continue or reset your attempt
+                                                inside the workspace.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <Link
+                                        to={AESVAULT_CHALLENGE_PATH}
+                                        className="mt-5 flex w-full items-center
+                                                   justify-center gap-2 rounded-lg
+                                                   bg-blue-600 px-4 py-3
+                                                   text-sm font-medium text-white
+                                                   transition-colors hover:bg-blue-700
+                                                   focus-visible:outline-2
+                                                   focus-visible:outline-offset-2
+                                                   focus-visible:outline-blue-600"
+                                    >
+                                        <Play size={18} />
+
+                                        B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                    </Link>
+
+                                    <p className="mt-3 text-center text-xs text-slate-500">
+                                        Virtual Simulation - Synthetic Cryptographic Data
                                     </p>
 
                                 </>

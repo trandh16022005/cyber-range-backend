@@ -6,6 +6,9 @@ import com.cyberrange.backend.practice.challenge.osivault.data.OSIVaultMissionDa
 import com.cyberrange.backend.practice.challenge.osivault.dto.OSIVaultSessionResponse;
 import com.cyberrange.backend.practice.challenge.osivault.dto.OSIVaultSessionResponse.*;
 
+import com.cyberrange.backend.practice.challenge.osivault.dto.OSIVaultFinalResponses.FinalPhaseProgressView;
+import com.cyberrange.backend.practice.challenge.osivault.dto.OSIVaultFinalResponses.FinalVaultStatusResponse;
+
 import com.cyberrange.backend.practice.challenge.osivault.model.*;
 
 import com.cyberrange.backend.practice.entity.PracticeLabAttempt;
@@ -15,22 +18,45 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 public class OSIVaultSessionMapper {
 
     private final OSIVaultScoringEngine scoringEngine;
 
+    private final OSIVaultFinalQueryService finalQueryService;
+
     public OSIVaultSessionMapper(
-            OSIVaultScoringEngine scoringEngine
+            OSIVaultScoringEngine scoringEngine,
+            OSIVaultFinalQueryService finalQueryService
     ) {
-        this.scoringEngine = scoringEngine;
+
+        this.scoringEngine =
+                Objects.requireNonNull(scoringEngine);
+
+        this.finalQueryService =
+                Objects.requireNonNull(finalQueryService);
     }
+
+    // ==================================================
+    // BUILD SESSION RESPONSE
+    // ==================================================
 
     public OSIVaultSessionResponse toResponse(
             PracticeLabAttempt attempt,
             OSIVaultSession session
     ) {
+
+        Objects.requireNonNull(
+                session,
+                "OSIVault session is required."
+        );
+
+        Long attemptId =
+                attempt == null
+                        ? null
+                        : attempt.getId();
 
         List<MissionView> missions =
                 buildMissionViews(session);
@@ -38,32 +64,25 @@ public class OSIVaultSessionMapper {
         List<LayerView> layers =
                 buildLayerViews(session);
 
+        // Build the authoritative public Final Vault state.
+
+        FinalVaultStatusResponse finalVault =
+                finalQueryService.buildStatus(
+                        attemptId,
+                        session
+                );
+
+        // Preserve the existing frontend response contract.
+
         List<FinalPhaseView> finalPhases =
-                buildFinalPhaseViews(session);
+                buildFinalPhaseViews(finalVault);
 
         String currentMissionId =
-                OSIVaultMissionData.all()
-                        .stream()
-                        .filter(mission -> {
-
-                            OSIVaultMissionProgress progress =
-                                    session.requireMission(
-                                            mission.id()
-                                    );
-
-                            return !progress.completed()
-                                    && progress.status()
-                                    != OSIVaultMissionStatus.LOCKED;
-                        })
-                        .map(OSIVaultMission::id)
-                        .findFirst()
-                        .orElse(null);
+                resolveCurrentMissionId(session);
 
         return new OSIVaultSessionResponse(
 
-                attempt == null
-                        ? null
-                        : attempt.getId(),
+                attemptId,
 
                 attempt == null
                         ? "NOT_STARTED"
@@ -72,17 +91,21 @@ public class OSIVaultSessionMapper {
                 session.revision(),
 
                 session.totalScore(),
+
                 OSIVaultData.MAX_SCORE,
 
                 session.completedMissions(),
+
                 OSIVaultData.TOTAL_MISSIONS,
 
                 session.layerKeys().size(),
+
                 OSIVaultData.TOTAL_LAYERS,
 
                 currentMissionId,
 
                 session.finalChallengeUnlocked(),
+
                 session.completed(),
 
                 attempt == null
@@ -94,11 +117,51 @@ public class OSIVaultSessionMapper {
                         : attempt.getCompletedAt(),
 
                 missions,
+
                 layers,
+
                 session.layerKeys(),
-                finalPhases
+
+                finalPhases,
+
+                finalVault
         );
     }
+
+    // ==================================================
+    // RESOLVE CURRENT MISSION
+    // ==================================================
+
+    private String resolveCurrentMissionId(
+            OSIVaultSession session
+    ) {
+
+        if (session.completed()) {
+
+            return null;
+        }
+
+        return OSIVaultMissionData.all()
+                .stream()
+                .filter(mission -> {
+
+                    OSIVaultMissionProgress progress =
+                            session.requireMission(
+                                    mission.id()
+                            );
+
+                    return !progress.completed()
+                            && progress.status()
+                            != OSIVaultMissionStatus.LOCKED;
+                })
+                .map(OSIVaultMission::id)
+                .findFirst()
+                .orElse(null);
+    }
+
+    // ==================================================
+    // BUILD MISSION PROGRESS VIEWS
+    // ==================================================
 
     private List<MissionView> buildMissionViews(
             OSIVaultSession session
@@ -151,6 +214,10 @@ public class OSIVaultSessionMapper {
         return List.copyOf(result);
     }
 
+    // ==================================================
+    // BUILD LAYER PROGRESS VIEWS
+    // ==================================================
+
     private List<LayerView> buildLayerViews(
             OSIVaultSession session
     ) {
@@ -193,72 +260,52 @@ public class OSIVaultSessionMapper {
         return List.copyOf(result);
     }
 
+    // ==================================================
+    // BUILD BACKWARD-COMPATIBLE FINAL PHASE VIEWS
+    // ==================================================
+
     private List<FinalPhaseView> buildFinalPhaseViews(
-            OSIVaultSession session
+            FinalVaultStatusResponse finalVault
     ) {
 
         List<FinalPhaseView> result =
                 new ArrayList<>();
 
-        OSIVaultFinalProgress finalProgress =
-                session.finalProgress();
-
-        for (OSIVaultFinalPhase phase :
-                OSIVaultFinalPhase.values()) {
-
-            OSIVaultFinalPhaseProgress progress =
-                    finalProgress.requirePhase(phase);
-
-            String status;
-
-            if (!session.finalChallengeUnlocked()) {
-
-                status = "LOCKED";
-
-            } else if (progress.completed()) {
-
-                status = "COMPLETED";
-
-            } else if (finalProgress.isAccessible(phase)) {
-
-                status = progress.attempts() > 0
-                        || progress.hintsUsed() > 0
-                        ? "IN_PROGRESS"
-                        : "AVAILABLE";
-
-            } else {
-
-                status = "LOCKED";
-            }
+        for (FinalPhaseProgressView phase :
+                finalVault.phases()) {
 
             result.add(
                     new FinalPhaseView(
 
-                            phase.name(),
+                            phase.phase().name(),
 
-                            phase.getSequence(),
+                            phase.sequence(),
 
-                            phase.getDisplayName(),
+                            phase.title(),
 
-                            status,
+                            phase.status(),
 
-                            progress.attempts(),
+                            phase.attempts(),
 
-                            progress.hintsUsed(),
+                            phase.hintsUsed(),
 
-                            score(phase.getMaxScore()),
+                            phase.maxScore(),
 
-                            progress.hintPenalty(),
+                            phase.hintPenalty(),
 
-                            progress.availableScore(),
+                            phase.availableScore(),
 
-                            progress.awardedScore()
+                            phase.awardedScore()
                     )
             );
         }
 
         return List.copyOf(result);
     }
+
+    // ==================================================
+    // SCORE CONVERSION
+    // ==================================================
 
     private BigDecimal score(int value) {
 

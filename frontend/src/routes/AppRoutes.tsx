@@ -49,6 +49,9 @@ import WinWallPage from '../features/practice-labs/winwall/WinWallPage'
 // AESVault - The Encrypted Secret
 import AESVaultPage from '../features/practice-labs/aesvault/AESVaultPage'
 
+// OSIVault - The Last Signal
+import OSIVaultPage from '../features/practice-labs/osivault/OSIVaultPage'
+
 import ProtectedRoute from './ProtectedRoute'
 
 function AppRoutes() {
@@ -191,6 +194,12 @@ function AppRoutes() {
                                 <Route
                                     path="/practice-labs/cryptography/aesvault"
                                     element={<AESVaultPage />}
+                                />
+
+                                {/* OSIVault - The Last Signal */}
+                                <Route
+                                    path="/practice-labs/security-fundamentals/osivault"
+                                    element={<OSIVaultPage />}
                                 />
 
                             </Route>

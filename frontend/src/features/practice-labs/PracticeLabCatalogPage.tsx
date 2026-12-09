@@ -85,6 +85,15 @@ const AESVAULT_CHALLENGE_PATH =
     '/practice-labs/cryptography/aesvault'
 
 // ==================================================
+// OSIVAULT CONFIGURATION
+// ==================================================
+
+const OSIVAULT_LAB_SLUG = 'osivault'
+
+const OSIVAULT_CHALLENGE_PATH =
+    '/practice-labs/security-fundamentals/osivault'
+
+// ==================================================
 // DISPLAY CONFIGURATION
 // ==================================================
 
@@ -270,10 +279,22 @@ function PracticeLabCatalogPage() {
     )
 
     // ==================================================
+    // OSIVAULT CHALLENGE
+    // ==================================================
+
+    const osiVaultLab = labs.find(
+        lab =>
+            lab.categorySlug === 'security-fundamentals' &&
+            lab.slug === OSIVAULT_LAB_SLUG &&
+            lab.status === 'PUBLISHED' &&
+            lab.labType === 'SIMULATION'
+    )
+
+    // ==================================================
     // OTHER PRACTICE LABS
     // ==================================================
 
-    // TechStore, NetWatch, RootQuest, EduVault, WinWall and AESVault are rendered separately
+    // TechStore, NetWatch, RootQuest, EduVault, WinWall, AESVault and OSIVault are rendered separately
     // as dedicated challenge cards.
     // All other labs use the standard card.
 
@@ -284,7 +305,8 @@ function PracticeLabCatalogPage() {
             lab.id !== rootQuestLab?.id &&
             lab.id !== eduVaultLab?.id &&
             lab.id !== winWallLab?.id &&
-            lab.id !== aesVaultLab?.id
+            lab.id !== aesVaultLab?.id &&
+            lab.id !== osiVaultLab?.id
     )
 
     // Count only the cards actually displayed.
@@ -296,7 +318,8 @@ function PracticeLabCatalogPage() {
         (rootQuestLab ? 1 : 0) +
         (eduVaultLab ? 1 : 0) +
         (winWallLab ? 1 : 0) +
-        (aesVaultLab ? 1 : 0)
+        (aesVaultLab ? 1 : 0) +
+        (osiVaultLab ? 1 : 0)
 
     return (
         <div className="space-y-6">
@@ -864,12 +887,12 @@ function PracticeLabCatalogPage() {
 
                                         <div className="flex items-center gap-2 text-sm text-slate-600">
                                             <Clock size={16} />
-                                            {eduVaultLab.estimatedMinutes} ph&#250;t
+                                            {eduVaultLab.estimatedMinutes} phút
                                         </div>
 
                                         <div className="flex items-center gap-2 text-sm text-slate-600">
                                             <Trophy size={16} />
-                                            {eduVaultLab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                            {eduVaultLab.maxScore} điểm tối đa
                                         </div>
 
                                         <div className="flex items-center gap-2 text-sm text-slate-600">
@@ -894,7 +917,7 @@ function PracticeLabCatalogPage() {
 
                                         <span className="flex items-center gap-2">
                                             <Play size={17} />
-                                            B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                            Bắt đầu / Tiếp tục
                                         </span>
 
                                         <ArrowRight size={18} />
@@ -907,7 +930,7 @@ function PracticeLabCatalogPage() {
                                                    font-medium text-blue-600
                                                    hover:text-blue-800"
                                     >
-                                        Xem chi ti&#7871;t b&#224;i th&#7921;c h&#224;nh
+                                        Xem chi tiết bài thực hành
                                     </Link>
 
                                 </article>
@@ -971,12 +994,12 @@ function PracticeLabCatalogPage() {
 
                                         <div className="flex items-center gap-2 text-sm text-slate-600">
                                             <Clock size={16} />
-                                            {winWallLab.estimatedMinutes} ph&#250;t
+                                            {winWallLab.estimatedMinutes} phút
                                         </div>
 
                                         <div className="flex items-center gap-2 text-sm text-slate-600">
                                             <Trophy size={16} />
-                                            {winWallLab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                            {winWallLab.maxScore} điểm tối đa
                                         </div>
 
                                         <div className="flex items-center gap-2 text-sm text-slate-600">
@@ -999,7 +1022,7 @@ function PracticeLabCatalogPage() {
                                     >
                                         <span className="flex items-center gap-2">
                                             <Play size={17} />
-                                            B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                            Bắt đầu / Tiếp tục
                                         </span>
 
                                         <ArrowRight size={18} />
@@ -1011,7 +1034,7 @@ function PracticeLabCatalogPage() {
                                                    font-medium text-blue-600
                                                    hover:text-blue-800"
                                     >
-                                        Xem chi ti&#7871;t b&#224;i th&#7921;c h&#224;nh
+                                        Xem chi tiết bài thực hành
                                     </Link>
 
                                 </article>
@@ -1075,12 +1098,12 @@ function PracticeLabCatalogPage() {
 
                                         <div className="flex items-center gap-2 text-sm text-slate-600">
                                             <Clock size={16} />
-                                            {aesVaultLab.estimatedMinutes} ph&#250;t
+                                            {aesVaultLab.estimatedMinutes} phút
                                         </div>
 
                                         <div className="flex items-center gap-2 text-sm text-slate-600">
                                             <Trophy size={16} />
-                                            {aesVaultLab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                            {aesVaultLab.maxScore} điểm tối đa
                                         </div>
 
                                         <div className="flex items-center gap-2 text-sm text-slate-600">
@@ -1103,7 +1126,7 @@ function PracticeLabCatalogPage() {
                                     >
                                         <span className="flex items-center gap-2">
                                             <Play size={17} />
-                                            B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                            Bắt đầu / Tiếp tục
                                         </span>
 
                                         <ArrowRight size={18} />
@@ -1115,9 +1138,87 @@ function PracticeLabCatalogPage() {
                                                    font-medium text-blue-600
                                                    hover:text-blue-800"
                                     >
-                                        Xem chi ti&#7871;t b&#224;i th&#7921;c h&#224;nh
+                                        Xem chi tiết bài thực hành
                                     </Link>
 
+                                </article>
+                            )}
+
+                            {/* OSIVAULT CHALLENGE CARD */}
+                            {osiVaultLab && (
+                                <article className="flex flex-col rounded-xl border border-cyan-900 bg-slate-950 p-5 text-slate-100 shadow-sm md:col-span-2 xl:col-span-3">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="rounded-lg bg-cyan-500/10 p-3">
+                                            <Layers size={28} className="text-cyan-300" />
+                                        </div>
+                                        <span className={`rounded-full px-3 py-1 text-xs font-medium ${difficultyStyles[osiVaultLab.difficulty]}`}>
+                                            {difficultyLabels[osiVaultLab.difficulty]}
+                                        </span>
+                                    </div>
+                                    <p className="mt-4 font-mono text-xs tracking-widest text-cyan-400">
+                                        OPERATION LAST SIGNAL
+                                    </p>
+                                    <h3 className="mt-2 text-2xl font-bold text-white">
+                                        {osiVaultLab.title}
+                                    </h3>
+                                    <p className="mt-1 text-sm text-cyan-300">
+                                        Security Fundamentals · Beyond the Seven Layers
+                                    </p>
+                                    <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-400">
+                                        {osiVaultLab.description}
+                                    </p>
+                                    <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+                                        {['Physical', 'Data Link', 'Network', 'Transport', 'Session', 'Presentation', 'Application'].map((layer, index) => (
+                                            <div key={layer} className="rounded-lg border border-cyan-900/60 bg-slate-900 p-3 text-center">
+                                                <p className="font-mono text-xs text-cyan-400">L{index + 1}</p>
+                                                <p className="mt-2 text-xs text-slate-300">{layer}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                        {[
+                                            ['OSI Layers', '7'],
+                                            ['Missions', '21'],
+                                            ['Layer Keys', '7'],
+                                            ['Final Phases', '3'],
+                                        ].map(([label, value]) => (
+                                            <div key={label} className="rounded-lg border border-slate-800 bg-slate-900 p-3">
+                                                <p className="font-mono text-xl font-bold text-cyan-300">{value}</p>
+                                                <p className="mt-1 text-xs text-slate-400">{label}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="mt-5 flex flex-wrap gap-4 border-t border-slate-800 pt-4 text-sm text-slate-300">
+                                        <span className="flex items-center gap-2">
+                                            <Clock size={16} />
+                                            {osiVaultLab.estimatedMinutes} phút
+                                        </span>
+                                        <span className="flex items-center gap-2">
+                                            <Trophy size={16} />
+                                            {osiVaultLab.maxScore} điểm tối đa
+                                        </span>
+                                        <span className="flex items-center gap-2">
+                                            <Shield size={16} />
+                                            {labTypeLabels[osiVaultLab.labType]}
+                                        </span>
+                                    </div>
+                                    <div className="mt-5 flex flex-wrap gap-3">
+                                        <Link
+                                            to={OSIVAULT_CHALLENGE_PATH}
+                                            className="inline-flex items-center gap-2 rounded-lg bg-cyan-700 px-4 py-3 text-sm font-medium text-white hover:bg-cyan-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                                        >
+                                            <Play size={17} />
+                                            Bắt đầu / Tiếp tục
+                                            <ArrowRight size={18} />
+                                        </Link>
+                                        <Link
+                                            to={`/practice-labs/labs/${encodeURIComponent(osiVaultLab.slug)}`}
+                                            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800"
+                                        >
+                                            <BookOpen size={17} />
+                                            Xem chi tiết bài thực hành
+                                        </Link>
+                                    </div>
                                 </article>
                             )}
 

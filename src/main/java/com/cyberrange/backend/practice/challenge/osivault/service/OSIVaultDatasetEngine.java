@@ -16,15 +16,27 @@ public class OSIVaultDatasetEngine {
 
     private final SecureRandom random = new SecureRandom();
 
+    private final OSIVaultDatasetValidator datasetValidator;
+
+    public OSIVaultDatasetEngine(
+            OSIVaultDatasetValidator datasetValidator
+    ) {
+        this.datasetValidator = datasetValidator;
+    }
+
+    // ==================================================
+    // GENERATE DATASET
+    // ==================================================
+
     public OSIVaultDataset generate() {
 
         String datasetId = UUID.randomUUID().toString();
 
-        String archiveId = String.format(
-                Locale.ROOT,
-                "NX07-%06d",
-                random.nextInt(1_000_000)
-        );
+        String archiveId = identifier("NX07");
+        String transmissionId = identifier("TX");
+        String sessionReference = identifier("SESSION");
+        String messageId = identifier("MSG");
+        String recoveryReference = identifier("REC");
 
         String channelId = String.format(
                 Locale.ROOT,
@@ -32,8 +44,23 @@ public class OSIVaultDatasetEngine {
                 random.nextInt(90) + 10
         );
 
+        String originalMessage = """
+                NEXUS-07 research archive recovered.
+                Archive reference: %s.
+                Recovery reference: %s.
+                All research records are preserved.
+                Proceed to final integrity verification.
+                """.formatted(
+                archiveId,
+                recoveryReference
+        ).strip();
+
         Map<String, String> resources =
                 new LinkedHashMap<>();
+
+        // ==================================================
+        // PUBLIC SCENARIO RESOURCES
+        // ==================================================
 
         resources.put(
                 "briefing",
@@ -63,11 +90,75 @@ public class OSIVaultDatasetEngine {
                 """
         );
 
-        return new OSIVaultDataset(
+        // ==================================================
+        // SERVER-SIDE SYNTHETIC DATASET RESOURCES
+        // ==================================================
+
+        resources.put("dataset-profile", "CHAINED_V1");
+
+        // Archive identity.
+
+        resources.put("archive-id", archiveId);
+        resources.put("channel-id", channelId);
+
+        // Network identity.
+
+        resources.put("origin-station", "NEXUS-07");
+        resources.put("destination-station", "ARCHIVE");
+
+        // Transmission and session identity.
+
+        resources.put("transmission-id", transmissionId);
+        resources.put("session-reference", sessionReference);
+        resources.put("message-id", messageId);
+        resources.put("recovery-reference", recoveryReference);
+
+        // Protocol definitions.
+
+        resources.put("session-protocol", "AETHER-SESSION/1.0");
+        resources.put("application-protocol", "AETHER/1.0");
+
+        // Presentation definitions.
+
+        resources.put("content-format", "text/plain");
+        resources.put("character-set", "UTF-8");
+        resources.put("content-encoding", "BASE64");
+
+        // Original application message.
+
+        resources.put("original-message", originalMessage);
+
+        // ==================================================
+        // CREATE DATASET
+        // ==================================================
+
+        OSIVaultDataset dataset = new OSIVaultDataset(
                 OSIVaultDataset.SCHEMA_VERSION,
                 datasetId,
                 "NEXUS-07-LAST-SIGNAL",
                 resources
+        );
+
+        // ==================================================
+        // VALIDATE DATASET
+        // ==================================================
+
+        datasetValidator.validateDataset(dataset);
+
+        return dataset;
+    }
+
+    // ==================================================
+    // IDENTIFIER GENERATOR
+    // ==================================================
+
+    private String identifier(String prefix) {
+
+        return String.format(
+                Locale.ROOT,
+                "%s-%06d",
+                prefix,
+                random.nextInt(1_000_000)
         );
     }
 }

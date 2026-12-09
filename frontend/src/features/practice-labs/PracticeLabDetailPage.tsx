@@ -84,6 +84,15 @@ const AESVAULT_CHALLENGE_PATH =
     '/practice-labs/cryptography/aesvault'
 
 // ==================================================
+// OSIVAULT CONFIGURATION
+// ==================================================
+
+const OSIVAULT_LAB_SLUG = 'osivault'
+
+const OSIVAULT_CHALLENGE_PATH =
+    '/practice-labs/security-fundamentals/osivault'
+
+// ==================================================
 // DISPLAY CONFIGURATION
 // ==================================================
 
@@ -244,6 +253,18 @@ function PracticeLabDetailPage() {
         lab.workspaceType === 'AESVAULT' &&
         lab.workspaceVersion === 1 &&
         lab.categorySlug === 'cryptography' &&
+        lab.status === 'PUBLISHED' &&
+        lab.labType === 'SIMULATION'
+
+    // ==================================================
+    // OSIVAULT WORKSPACE
+    // ==================================================
+
+    const isOSIVault =
+        lab?.slug === OSIVAULT_LAB_SLUG &&
+        lab.workspaceType === 'OSIVAULT' &&
+        lab.workspaceVersion === 1 &&
+        lab.categorySlug === 'security-fundamentals' &&
         lab.status === 'PUBLISHED' &&
         lab.labType === 'SIMULATION'
 
@@ -820,12 +841,12 @@ function PracticeLabDetailPage() {
 
                                             <div className="flex items-center gap-2 text-xs text-slate-600">
                                                 <Clock size={15} />
-                                                {lab.estimatedMinutes} ph&#250;t
+                                                {lab.estimatedMinutes} phút
                                             </div>
 
                                             <div className="flex items-center gap-2 text-xs text-slate-600">
                                                 <Trophy size={15} />
-                                                {lab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                                {lab.maxScore} điểm tối đa
                                             </div>
 
                                             <div className="flex items-center gap-2 text-xs text-slate-600">
@@ -869,7 +890,7 @@ function PracticeLabDetailPage() {
                                     >
                                         <Play size={18} />
 
-                                        B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                        Bắt đầu / Tiếp tục
 
                                     </Link>
 
@@ -927,12 +948,12 @@ function PracticeLabDetailPage() {
 
                                             <div className="flex items-center gap-2 text-xs text-slate-600">
                                                 <Clock size={15} />
-                                                {lab.estimatedMinutes} ph&#250;t
+                                                {lab.estimatedMinutes} phút
                                             </div>
 
                                             <div className="flex items-center gap-2 text-xs text-slate-600">
                                                 <Trophy size={15} />
-                                                {lab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                                {lab.maxScore} điểm tối đa
                                             </div>
 
                                             <div className="flex items-center gap-2 text-xs text-slate-600">
@@ -972,7 +993,7 @@ function PracticeLabDetailPage() {
                                     >
                                         <Play size={18} />
 
-                                        B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                        Bắt đầu / Tiếp tục
                                     </Link>
 
                                     <p className="mt-3 text-center text-xs text-slate-500">
@@ -1029,12 +1050,12 @@ function PracticeLabDetailPage() {
 
                                             <div className="flex items-center gap-2 text-xs text-slate-600">
                                                 <Clock size={15} />
-                                                {lab.estimatedMinutes} ph&#250;t
+                                                {lab.estimatedMinutes} phút
                                             </div>
 
                                             <div className="flex items-center gap-2 text-xs text-slate-600">
                                                 <Trophy size={15} />
-                                                {lab.maxScore} &#273;i&#7875;m t&#7889;i &#273;a
+                                                {lab.maxScore} điểm tối đa
                                             </div>
 
                                             <div className="flex items-center gap-2 text-xs text-slate-600">
@@ -1074,13 +1095,84 @@ function PracticeLabDetailPage() {
                                     >
                                         <Play size={18} />
 
-                                        B&#7855;t &#273;&#7847;u / Ti&#7871;p t&#7909;c
+                                        Bắt đầu / Tiếp tục
                                     </Link>
 
                                     <p className="mt-3 text-center text-xs text-slate-500">
                                         Virtual Simulation - Synthetic Cryptographic Data
                                     </p>
 
+                                </>
+                            ) : isOSIVault ? (
+                                <>
+                                    {/* OSIVAULT WORKSPACE */}
+                                    <div className="mt-4 rounded-xl border border-cyan-900 bg-slate-950 p-4 text-slate-100">
+                                        <div className="flex items-center gap-3">
+                                            <div className="shrink-0 rounded-lg bg-cyan-500/10 p-3">
+                                                <Layers size={24} className="text-cyan-300" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-medium text-cyan-400">
+                                                    Security Fundamentals
+                                                </p>
+                                                <h3 className="mt-1 text-lg font-semibold">
+                                                    OSIVault
+                                                </h3>
+                                            </div>
+                                        </div>
+                                        <p className="mt-3 text-xs font-mono text-cyan-400">
+                                            OPERATION LAST SIGNAL
+                                        </p>
+                                        <p className="mt-2 text-sm font-medium text-slate-200">
+                                            Beyond the Seven Layers
+                                        </p>
+                                        <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                                            Khôi phục tín hiệu NEXUS-07 bằng cách phân tích dữ liệu mô phỏng qua bảy tầng OSI liên kết.
+                                        </p>
+                                        <div className="mt-4 grid grid-cols-2 gap-2">
+                                            {[
+                                                ['7', 'OSI Layers'],
+                                                ['21', 'Missions'],
+                                                ['7', 'Layer Keys'],
+                                                ['3', 'Final Phases'],
+                                            ].map(([value, label]) => (
+                                                <div key={label} className="rounded-lg border border-slate-800 bg-slate-900 p-3">
+                                                    <p className="font-mono text-xl font-bold text-cyan-300">{value}</p>
+                                                    <p className="mt-1 text-xs text-slate-400">{label}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="mt-4 space-y-2 border-t border-slate-800 pt-3 text-xs text-slate-300">
+                                            <div className="flex items-center gap-2">
+                                                <Clock size={15} />
+                                                {lab.estimatedMinutes} phút
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <Trophy size={15} />
+                                                {lab.maxScore} điểm tối đa
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <Layers size={15} />
+                                                {labTypeLabels[lab.labType]}
+                                            </div>
+                                        </div>
+                                        <div className="mt-4 rounded-lg border border-cyan-900 bg-cyan-950/40 p-3">
+                                            <p className="text-xs font-semibold text-cyan-300">Persistent Session</p>
+                                            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                                                Tiếp tục tiến trình đã lưu hoặc bắt đầu lượt thực hành mới trong Workspace.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <Link
+                                        to={OSIVAULT_CHALLENGE_PATH}
+                                        className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-700 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600"
+                                    >
+                                        <Play size={18} />
+                                        Bắt đầu / Tiếp tục
+                                    </Link>
+                                    <p className="mt-3 text-center text-xs text-slate-500">
+                                        Investigation Workstation · Synthetic Data
+                                    </p>
                                 </>
                             ) : (
                                 <>

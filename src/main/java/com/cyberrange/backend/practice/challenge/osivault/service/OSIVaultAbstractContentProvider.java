@@ -5,6 +5,7 @@ import com.cyberrange.backend.practice.challenge.osivault.model.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 
 public abstract class OSIVaultAbstractContentProvider
@@ -15,7 +16,8 @@ public abstract class OSIVaultAbstractContentProvider
     protected OSIVaultAbstractContentProvider(
             OSIVaultArtifactCodec artifactCodec
     ) {
-        this.artifactCodec = artifactCodec;
+        this.artifactCodec =
+                Objects.requireNonNull(artifactCodec);
     }
 
     @Override
@@ -24,6 +26,9 @@ public abstract class OSIVaultAbstractContentProvider
             OSIVaultMission mission,
             OSIVaultArtifact parentArtifact
     ) {
+
+        Objects.requireNonNull(dataset);
+        Objects.requireNonNull(mission);
 
         if (mission.layer() != layer()) {
             throw new IllegalArgumentException(
@@ -45,12 +50,42 @@ public abstract class OSIVaultAbstractContentProvider
                         parentArtifact.content()
                 );
 
+        artifactCodec.validateEnvelope(
+                parentArtifact,
+                parentContent
+        );
+
+        Map<String, Object> parentPayload =
+                artifactCodec.requireObject(
+                        parentContent,
+                        "payload"
+                );
+
         Random random =
                 OSIVaultContentSupport.deterministicRandom(
                         dataset,
                         mission.id() + ":"
                                 + parentArtifact.checksum()
                 );
+
+        return buildChainedContent(
+                dataset,
+                mission,
+                parentArtifact,
+                parentContent,
+                parentPayload,
+                random
+        );
+    }
+
+    protected OSIVaultMissionContent buildChainedContent(
+            OSIVaultDataset dataset,
+            OSIVaultMission mission,
+            OSIVaultArtifact parentArtifact,
+            Map<String, Object> parentContent,
+            Map<String, Object> parentPayload,
+            Random random
+    ) {
 
         return buildContent(
                 mission,
@@ -60,12 +95,17 @@ public abstract class OSIVaultAbstractContentProvider
         );
     }
 
-    protected abstract OSIVaultMissionContent buildContent(
+    protected OSIVaultMissionContent buildContent(
             OSIVaultMission mission,
             OSIVaultArtifact parentArtifact,
             Map<String, Object> parentContent,
             Random random
-    );
+    ) {
+
+        throw new UnsupportedOperationException(
+                "Mission content provider is not implemented."
+        );
+    }
 
     protected OSIVaultMissionContent content(
             OSIVaultMission mission,

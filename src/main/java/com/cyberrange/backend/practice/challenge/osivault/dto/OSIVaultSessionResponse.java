@@ -1,5 +1,7 @@
 package com.cyberrange.backend.practice.challenge.osivault.dto;
 
+import com.cyberrange.backend.practice.challenge.osivault.dto.OSIVaultFinalResponses.FinalVaultStatusResponse;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -31,9 +33,15 @@ public record OSIVaultSessionResponse(
         List<MissionView> missions,
         List<LayerView> layers,
         Map<Integer, String> layerKeys,
-        List<FinalPhaseView> finalPhases
+        List<FinalPhaseView> finalPhases,
+
+        FinalVaultStatusResponse finalVault
 
 ) {
+
+    // ==================================================
+    // MISSION PROGRESS
+    // ==================================================
 
     public record MissionView(
 
@@ -55,6 +63,10 @@ public record OSIVaultSessionResponse(
     ) {
     }
 
+    // ==================================================
+    // LAYER PROGRESS
+    // ==================================================
+
     public record LayerView(
 
             int layerNumber,
@@ -72,6 +84,10 @@ public record OSIVaultSessionResponse(
 
     ) {
     }
+
+    // ==================================================
+    // LEGACY FINAL PHASE PROGRESS
+    // ==================================================
 
     public record FinalPhaseView(
 

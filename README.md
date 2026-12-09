@@ -2,7 +2,7 @@
 
 A full-stack cybersecurity training platform for controlled laboratory exercises, independent student practice, evidence-based defensive skills assessment, and automated scoring.
 
-**Development baseline:** `db1dbe3` (AESVault). Six challenge implementations; full product acceptance remains pending.
+**Development baseline:** `8f43993` (OSIVault frontend integration). Seven challenge implementations; full product acceptance remains pending.
 
 **Academic project:** Xây dựng Cyber Range và hệ thống tự động đánh giá kỹ năng phòng thủ.
 
@@ -64,7 +64,7 @@ Exercise roles are not required for independent Practice Labs.
 | Student Practice               | Assigned SSH and Web training activities                                                  |
 | Practice Categories            | Cybersecurity topic classification                                                        |
 | Practice Lab Catalog           | Independent student practice discovery                                                    |
-| Practice Challenge Workspaces  | TechStore, NetWatch, RootQuest, EduVault, WinWall and AESVault                                      |
+| Practice Challenge Workspaces  | TechStore, NetWatch, RootQuest, EduVault, WinWall, AESVault and OSIVault                                      |
 | Practice Attempts and Progress | Persistent student sessions and backend-controlled scoring in the newer challenge modules |
 | Events and Evidence            | Security event ingestion, evidence storage, verification and assessment linking           |
 | Assessment                     | Scenario-specific task evaluation and performance metrics                                 |
@@ -114,6 +114,7 @@ flowchart TD
     X --> V[EduVault]
     X --> WW[WinWall]
     X --> AV[AESVault]
+    X --> OS[OSIVault]
     X --> I[Challenge-specific Evaluation]
     I --> FS[Flag Validation]
     FS --> CS[Score and Progress]
@@ -137,7 +138,7 @@ The managed Windows runtime coordinates the Backend, Runner and Vite development
 
 PostgreSQL and Docker Desktop are external prerequisites for the integrated application.
 
-The six independent challenge workspaces use application-level simulations and training resources. Logical independence from Exercise Assessment does not imply a separate runtime process or database for each challenge. EduVault, WinWall and AESVault, in particular, share the main application backend and persistence infrastructure.
+The seven independent challenge workspaces use application-level simulations and training resources. Logical independence from Exercise Assessment does not imply a separate runtime process or database for each challenge. EduVault, WinWall, AESVault and OSIVault, in particular, share the main application backend and persistence infrastructure.
 
 ### 3.2 Exercise-based Training Workflow
 
@@ -228,7 +229,8 @@ cyber-range-backend/
 │   │   │   │       ├── rootquest/
 │   │   │   │       ├── eduvault/
 │   │   │   │       ├── winwall/
-│   │   │   │       └── aesvault/
+│   │   │   │       ├── aesvault/
+│   │   │   │       └── osivault/
 │   │   │   ├── report/
 │   │   │   ├── runtime/
 │   │   │   ├── scenario/
@@ -254,7 +256,8 @@ cyber-range-backend/
 │   │   │   │   ├── rootquest/
 │   │   │   │   ├── eduvault/
 │   │   │   │   ├── winwall/
-│   │   │   │   └── aesvault/
+│   │   │   │   ├── aesvault/
+│   │   │   │   └── osivault/
 │   │   │   ├── teams/
 │   │   │   └── users/
 │   │   ├── layouts/
@@ -292,7 +295,8 @@ cyber-range-backend/
 │       ├── practice_lab_configuration.sql
 │       ├── eduvault_configuration.sql
 │       ├── winwall_configuration.sql
-│       └── aesvault_configuration.sql
+│       ├── aesvault_configuration.sql
+│       └── seed_osivault_v1.sql
 │
 ├── docs/
 ├── pom.xml
@@ -339,6 +343,7 @@ Challenge-specific code is grouped under `practice/challenge/`. Packages vary by
 | `eduvault`  | Simulated academic database, investigation, remediation and mission evaluation |
 | `winwall`   | Virtual firewall configuration and flag evaluation                             |
 | `aesvault`  | AES-128 educational challenge, cryptographic operations and flag evaluation |
+| `osivault` | Seven-layer synthetic evidence reconstruction, sequential missions and Final Vault evaluation |
 
 WinWall illustrates the feature-oriented package convention:
 
@@ -379,6 +384,8 @@ aesvault/
     └── AESVaultSessionCodec.java
 ```
 
+OSIVault backend follows the same feature-oriented convention, with `controller/`, `data/`, `dto/`, `model/` and `service/` packages. Its dedicated services coordinate attempts, session state, mission evaluation, artifacts, hints, final phases and completion.
+
 ### 5.3 Challenge Frontend Structure
 
 The catalog, detail page and protected routes connect students to dedicated workspaces. Each workspace maintains its own presentation and challenge interactions. WinWall, for example, contains:
@@ -409,6 +416,23 @@ practice-labs/aesvault/
     ├── ChallengePanel.tsx
     ├── ChallengeResources.tsx
     └── DecryptionTool.tsx
+```
+
+OSIVault frontend structure (selected files):
+
+```text
+practice-labs/osivault/
+├── OSIVaultPage.tsx
+├── osivault.types.ts
+├── osivault.api.ts
+├── hooks/useOSIVaultSession.ts
+└── components/final-vault/
+    ├── OSIVaultFinalDashboard.tsx
+    ├── OSIVaultArtifactCorrelation.tsx
+    ├── OSIVaultRecoveryManifest.tsx
+    ├── OSIVaultVaultAuthorization.tsx
+    ├── OSIVaultFinalFlag.tsx
+    └── OSIVaultFinalDebrief.tsx
 ```
 
 The integration also updates `PracticeLabCatalogPage.tsx`, `PracticeLabDetailPage.tsx` and `AppRoutes.tsx`.
@@ -480,9 +504,10 @@ Additional Practice Labs can be introduced independently without modifying exist
 | RootQuest                             | Linux Security    | PUBLISHED          |
 | EduVault - Academic Database Security | Database Security | PUBLISHED          |
 | WinWall - Windows Firewall Challenge  | Windows Security  | PUBLISHED          |
-| AESVault - AES-128 Cryptography Challenge | Cryptography | Implemented; verify database publication |
+| AESVault - The Encrypted Secret | Cryptography | PUBLISHED |
+| OSIVault - The Last Signal | Security Fundamentals | PUBLISHED (reported) |
 
-Cryptography now has the AESVault implementation. Security Fundamentals remains the next planned category for a challenge based on the seven-layer OSI model; its design has not been finalized. The catalog exposes published labs in active categories. Draft and archived labs are excluded. Database metadata is authoritative for titles, difficulty, duration and maximum scores.
+All seven categories now have an implemented challenge. OSIVault publication and startup were reported successful; full student acceptance remains deferred. The catalog exposes published labs in active categories. Draft and archived labs are excluded. Database metadata is authoritative for titles, difficulty, duration and maximum scores.
 
 ### 7.4 Practice Lab Metadata
 
@@ -551,15 +576,52 @@ A beginner, approximately 10-minute virtual firewall exercise. Students manage t
 
 An independent educational cryptography workspace focused on AES-128 and controlled decryption exercises using challenge-provided resources. The implementation includes a dedicated challenge panel, resource viewer and decryption tool, together with backend cryptographic processing, session representation, flag evaluation and configuration seed data.
 
-The challenge is integrated into the Practice Lab catalog, detail page and protected routing. It is intended for synthetic training material, not for accessing third-party encrypted data. Exact scoring, session persistence, reset behavior and publication metadata must be verified against the current implementation and target database. Full student end-to-end acceptance is deferred.
+The challenge is integrated into the Practice Lab catalog, detail page and protected routing. It is intended for synthetic training material, not for accessing third-party encrypted data. Publication was confirmed in the inspected main database; detailed scoring, persistence and reset behavior remain acceptance targets. Full student end-to-end acceptance is deferred.
 
-### 7.11 Practice Attempts, Progress and Scoring
+### 7.11 OSIVault - The Last Signal
 
-The shared Practice Labs schema stores individual attempts and aggregated student progress. Newer challenge services use these records for session lifecycle, results and scoring. Persistence, reset and flag behavior are challenge-specific; do not assume identical behavior across all six modules. The original TechStore README described a stateless implementation; its current persistence contract should be checked against its latest service before making stronger claims.
+An advanced, individual educational simulation based on the seven-layer OSI model. The fictional NEXUS-07 research station provides a connected investigation in which each recovered layer artifact becomes input to the next layer. All records are synthetic; the workspace does not require live network access, a host shell or a separate Docker lab.
+
+| Layer | Chapter | Missions | Maximum points |
+|---|---|---:|---:|
+| Physical | Echoes in the Noise | 3 | 100 |
+| Data Link | The Shattered Frames | 3 | 100 |
+| Network | The Lost Route | 3 | 100 |
+| Transport | Fragments of a Conversation | 3 | 100 |
+| Session | The Forgotten Connection | 3 | 100 |
+| Presentation | Behind the Cipher | 3 | 100 |
+| Application | The Last Transmission | 3 | 100 |
+| Final Vault | Beyond the Seven Layers | 3 phases | 300 |
+| **Total** | | **21 missions + 3 phases** | **1,000** |
+
+Each layer contains investigation, analysis and reconstruction missions worth 20, 30 and 50 points respectively. Completion recovers a layer key and a verified artifact. The Final Vault requires all 21 missions and seven recovered layer keys and artifacts.
+
+```mermaid
+flowchart TD
+    L1[Physical] --> L2[Data Link] --> L3[Network] --> L4[Transport]
+    L4 --> L5[Session] --> L6[Presentation] --> L7[Application]
+    L7 --> F1[Artifact Correlation: 75 points]
+    F1 --> F2[Recovery Manifest: 100 points]
+    F2 --> F3[Vault Authorization: 125 points]
+    F3 --> F4[Final Flag Verification]
+    F4 --> D[Debrief and Write-up]
+```
+
+The backend implements attempt-specific datasets, sequential unlocking, artifact validation, persistent sessions, revision checks and server-controlled scoring. Three hint levels per mission or final phase reduce the available points by cumulative percentages of 10%, 30% and 60%. Incorrect submissions do not deduct points. Final flag verification completes the attempt without awarding additional points. The debrief includes score and progress summaries; the write-up is a local draft and is not backend-graded.
+
+The canonical lab slug is `osivault`, workspace type is `OSIVAULT`, workspace version is numeric `1`, and lab type is `SIMULATION`. The design targets approximately 90–180 minutes without a time limit. The official seed uses the shared Practice Labs schema; no additional OSIVault-specific tables are required by the implementation.
+
+Backend and frontend compilation succeeded at the reported development checkpoint. Database seeding and startup were reported successful by the project owner. Full student E2E, persistence and security acceptance remain deferred.
+
+### 7.12 Practice Attempts, Progress and Scoring
+
+The shared Practice Labs schema stores individual attempts and aggregated student progress. Newer challenge services use these records for session lifecycle, results and scoring. Persistence, reset and flag behavior are challenge-specific; do not assume identical behavior across all seven modules. The original TechStore README described a stateless implementation; its current persistence contract should be checked against its latest service before making stronger claims.
+
+OSIVault uses a 1,000-point challenge-specific maximum (700 mission points and 300 Final Vault points), rather than the 100-point maximum of the earlier published labs.
 
 The backend determines awarded scores. Practice Lab scoring is separate from Exercise Assessment. EduVault awards mission-specific points; WinWall uses flag-only scoring (0 before successful submission, 100 after successful submission). No client-provided score is authoritative.
 
-### 7.12 Practice Labs API and Workspace Routes
+### 7.13 Practice Labs API and Workspace Routes
 
 | Challenge | Canonical slug                         | Frontend workspace                          |
 |-----------|----------------------------------------|---------------------------------------------|
@@ -568,7 +630,8 @@ The backend determines awarded scores. Practice Lab scoring is separate from Exe
 | RootQuest | `linux-privilege-escalation-rootquest` | `/practice-labs/linux-security/rootquest`   |
 | EduVault  | `database-security-eduvault`           | `/practice-labs/database-security/eduvault` |
 | WinWall   | `windows-security-winwall`             | `/practice-labs/windows-security/winwall`   |
-| AESVault | See `aesvault_configuration.sql` | See `AppRoutes.tsx` (AESVault route) |
+| AESVault | `cryptography-aesvault` | See `AppRoutes.tsx` (AESVault route) |
+| OSIVault | `osivault` | See `AppRoutes.tsx` (OSIVault route) |
 
 Shared student-facing endpoints:
 
@@ -577,6 +640,27 @@ Shared student-facing endpoints:
 | GET    | `/api/v1/practice/categories`             |
 | GET    | `/api/v1/practice/categories/{slug}/labs` |
 | GET    | `/api/v1/practice/labs/{slug}`            |
+
+OSIVault exposes the following endpoints under `/api/v1/practice/security-fundamentals/osivault`. Read operations use the current owned attempt where applicable; mutation requests use attempt and revision validation as defined by the DTOs.
+
+| Method | Relative endpoint |
+|---|---|
+| GET | `/workspace` |
+| GET | `/session` |
+| POST | `/start` |
+| POST | `/reset` |
+| GET | `/missions/{missionId}/content` |
+| POST | `/missions/{missionId}/submit` |
+| POST | `/missions/{missionId}/hint` |
+| GET | `/artifacts` |
+| GET | `/layer-keys` |
+| GET | `/final/status` |
+| GET | `/final/phases/{phase}/content` |
+| POST | `/final/phases/{phase}/submit` |
+| POST | `/final/phases/{phase}/hint` |
+| GET | `/final/artifacts` |
+| POST | `/final/flag/issue` |
+| POST | `/final/flag/submit` |
 
 Challenge APIs are grouped under `/api/v1/practice`. Refer to current controllers and DTOs for exact request and response contracts. Confirm authorization on the backend; route visibility alone is not an access-control mechanism.
 
@@ -777,6 +861,7 @@ database/seeds/practice_lab_configuration.sql
 database/seeds/eduvault_configuration.sql
 database/seeds/winwall_configuration.sql
 database/seeds/aesvault_configuration.sql
+database/seeds/seed_osivault_v1.sql
 ```
 
 For a new installation, inspect the base schema, migration prerequisites and seed requirements before initializing the database.
@@ -843,7 +928,7 @@ The existence of attempt and progress tables does not imply that every challenge
 
 ### 9.6 Practice Labs Seed Configuration
 
-The original `database/seeds/practice_lab_configuration.sql` establishes the category catalog and initial lab configuration. Additional challenge configuration has been introduced during development, including `eduvault_configuration.sql`, `winwall_configuration.sql` and `aesvault_configuration.sql`.
+The original `database/seeds/practice_lab_configuration.sql` establishes the category catalog and initial lab configuration. Additional challenge configuration has been introduced during development, including `eduvault_configuration.sql`, `winwall_configuration.sql`, `aesvault_configuration.sql` and `seed_osivault_v1.sql`.
 
 Inspect all current SQL files before preparing a new installation:
 
@@ -854,7 +939,7 @@ Get-ChildItem .\database\seeds -File
 
 The selected file lists in this README are not a verified complete clean-install sequence. Review dependencies, back up existing data and apply only approved outstanding scripts. Preserve student attempts and progress. Workspace configuration uses a numeric `version` field; API detail responses may expose it as `workspaceVersion`.
 
-The current development catalog contains seven active categories, six implemented challenges and the original draft lab (verify AESVault publication in the target database). Verify the actual database rather than relying on fixed identifiers.
+The current development catalog contains seven active categories, seven implemented challenges and the original draft lab. Verify the actual database rather than relying on fixed identifiers.
 
 ### 9.7 Local Configuration
 
@@ -928,7 +1013,7 @@ The managed runtime coordinates the Backend, Runner and Frontend processes.
 
 Open the application:
 
-\[[http://127.0.0.1:5173\](http://127.0.0.1:5173)](http://127.0.0.1:5173](http://127.0.0.1:5173))
+<http://127.0.0.1:5173>
 
 The managed runtime supplies service authentication to the Runner.
 
@@ -963,6 +1048,7 @@ target/runtime-logs/
 | `/practice-labs/database-security/eduvault` | EduVault workspace                       |
 | `/practice-labs/windows-security/winwall`   | WinWall workspace                        |
 | AESVault route (see `AppRoutes.tsx`) | AESVault workspace |
+| OSIVault route (see `AppRoutes.tsx`) | OSIVault workspace |
 
 Routes do not grant access by themselves.
 
@@ -1107,11 +1193,11 @@ SELECT
 FROM practice_labs
 WHERE slug IN ('xss-techstore', 'network-traffic-netwatch',
                'linux-privilege-escalation-rootquest',
-               'database-security-eduvault', 'windows-security-winwall')
-   OR category_id IN (SELECT id FROM practice_categories WHERE slug = 'cryptography');
+               'database-security-eduvault', 'windows-security-winwall',
+               'cryptography-aesvault', 'osivault');
 ```
 
-The current development baseline contains seven categories and six implemented challenges plus the original draft lab, subject to applied seed configuration. Verify actual publication and configuration values in the target database.
+The current development baseline contains seven categories and seven implemented challenges plus the original draft lab, subject to applied seed configuration. Verify actual publication and configuration values in the target database.
 
 Database identifiers may differ between installations.
 
@@ -1141,6 +1227,8 @@ Verify student authorization, catalog visibility, detail retrieval, workspace lo
 For WinWall, verify profile and rule interactions, failed and successful configuration checks, flag issuance and submission, completion, reload persistence and reset. For EduVault, verify all three missions, access restrictions, masking, remediation, mission scoring and resets.
 
 For AESVault, verify catalog and workspace access, challenge resources, invalid and valid decryption inputs, flag validation, awarded score, completion and session lifecycle where supported.
+
+For OSIVault, verify all seven layers and 21 missions, artifact continuity, hint penalties, three final phases, flag completion, debrief, reload, reset and attempt ownership through the student interface. These checks remain pending.
 
 Build success and isolated unit tests do not establish complete end-to-end acceptance.
 
@@ -1187,6 +1275,8 @@ Training environments must not be exposed to unauthorized external targets.
 ### 11.3 Practice Lab Security
 
 Independent challenges require student authorization. The backend controls configuration, evaluation and scoring. Synthetic resources must be rendered safely. Challenge services must enforce ownership of persistent attempts and validate submitted state. EduVault uses synthetic academic records with backend access restrictions and masking. WinWall uses virtual rules and backend validation; it never changes the host firewall. AESVault uses challenge-provided cryptographic resources; keep training data separate from real credentials and sensitive information.
+
+OSIVault uses synthetic evidence, server-side attempt ownership and revision validation. Cross-attempt isolation, generic API data exposure and concurrency behavior remain acceptance targets.
 
 These educational simulations are not production-grade competitive CTF infrastructure. Logical module separation is not equivalent to independent runtime isolation. Security and persistence claims remain subject to challenge-specific verification.
 
@@ -1237,7 +1327,7 @@ REST APIs are exposed under `/api/v1`, with independent Practice Labs grouped un
 
 ### 12.3 Current Project Status
 
-The development baseline includes integrated Backend and Frontend, user/team management, scenarios, Cyber Range assets, Exercise lifecycle, managed runtime, SSH and Web practice workflows, events, evidence, assessment, automated/manual scoring, instructor review and publication, plus six independent Practice Lab challenge implementations.
+The development baseline includes integrated Backend and Frontend, user/team management, scenarios, Cyber Range assets, Exercise lifecycle, managed runtime, SSH and Web practice workflows, events, evidence, assessment, automated/manual scoring, instructor review and publication, plus seven independent Practice Lab challenge implementations.
 
 ### 12.4 Practice Labs Implementation Status
 
@@ -1249,6 +1339,9 @@ The development baseline includes integrated Backend and Frontend, user/team man
 | EduVault  | Implemented; backend checks and frontend build reported successful                               | Full E2E deferred              |
 | WinWall   | Implemented and pushed in `c8e537f`; 42 core unit tests passed; frontend production build passed | Full E2E deferred              |
 | AESVault | Implemented and pushed in `db1dbe3`; TypeScript, targeted ESLint and frontend production build passed | Full student E2E deferred |
+| OSIVault | Backend `d76c766`, frontend `8f43993`; compilation and production build passed; official seed and startup reported successful | Full student E2E deferred |
+
+OSIVault checkpoint (2026-12-10): Maven compiled 411 Java source files successfully. TypeScript checks and Vite production build passed; Vite transformed 2,305 modules in 4.38 seconds. Targeted ESLint reported zero errors and one hook cleanup warning. The JavaScript bundle was 1,315.51 kB (284.28 kB gzip), with a non-blocking chunk-size warning. Both implementation commits were pushed to `origin/main`. These are historical reported results, not fresh verification. The official seed was applied after a verified nonempty backup; the seed Git commit is not confirmed in this checkpoint.
 
 AESVault baseline: 19 changed files, 5,078 insertions and 5 deletions. Vite 6.4.6 transformed 2,278 modules and completed the production build in 4.33 seconds. The JavaScript bundle was 1,083.69 kB (243.39 kB gzip). The chunk-size warning was non-blocking. The push to `origin/main` succeeded and the working tree was clean. B5 was closed by project-owner decision with manual student acceptance deferred. These results are historical, not a fresh build.
 
@@ -1258,11 +1351,11 @@ Practice Lab attempts and progress are integrated in newer challenges. Clean-ins
 
 ### 12.5 Development Priorities
 
-- Complete deferred student end-to-end acceptance, including WinWall, EduVault and AESVault.
+- Complete deferred student end-to-end acceptance, including WinWall, EduVault, AESVault and OSIVault.
 - Verify authorization, persistence, reset and scoring across challenges.
 - Verify clean-install migrations and repeatable seed behavior.
 - Maintain existing SSH and Web exercise functionality.
-- Finalize the Security Fundamentals OSI challenge design with the project owner before implementation.
+- Complete deferred OSIVault student acceptance, including all missions, Final Vault, scoring, resume and reset.
 - Keep documentation synchronized with verified source and runtime behavior.
 
 Specifications describe intended behavior. Current source code, configuration, migrations and verified runtime behavior determine implementation status.

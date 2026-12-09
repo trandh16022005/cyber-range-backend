@@ -7,13 +7,34 @@ import type {
     OSIVaultWorkspace,
     OSIVaultSessionResponse,
     OSIVaultAttemptRequest,
+
     OSIVaultMissionContent,
     OSIVaultMissionSubmissionRequest,
     OSIVaultMissionSubmissionResult,
+
     OSIVaultHintRequest,
     OSIVaultHintResponse,
+
     OSIVaultArtifactCollection,
     OSIVaultLayerKeyCollection,
+
+    OSIVaultFinalPhase,
+    OSIVaultFinalVaultStatusResponse,
+    OSIVaultFinalContentResponse,
+
+    OSIVaultFinalPhaseSubmissionRequest,
+    OSIVaultFinalSubmissionResult,
+
+    OSIVaultFinalHintRequest,
+    OSIVaultFinalHintResponse,
+
+    OSIVaultFinalArtifactCollection,
+
+    OSIVaultFinalFlagIssueRequest,
+    OSIVaultFinalFlagIssueResponse,
+
+    OSIVaultFinalFlagSubmissionRequest,
+    OSIVaultFinalFlagSubmissionResult,
 } from './osivault.types'
 
 // ==================================================
@@ -35,10 +56,27 @@ function unwrapResponse<T>(
 }
 
 // ==================================================
+// FINAL PHASE PATH
+// ==================================================
+
+function finalPhasePath(
+    phase: OSIVaultFinalPhase,
+): string {
+
+    return `${OSIVAULT_API_PATH}/final/phases/${
+        encodeURIComponent(phase)
+    }`
+}
+
+// ==================================================
 // API CLIENT
 // ==================================================
 
 export const osivaultApi = {
+
+    // ==================================================
+    // WORKSPACE
+    // ==================================================
 
     async getWorkspace(): Promise<OSIVaultWorkspace> {
 
@@ -49,6 +87,10 @@ export const osivaultApi = {
         return unwrapResponse(response.data)
     },
 
+    // ==================================================
+    // SESSION
+    // ==================================================
+
     async getSession(): Promise<OSIVaultSessionResponse | null> {
 
         const response = await api.get<
@@ -58,6 +100,10 @@ export const osivaultApi = {
         return unwrapResponse(response.data)
     },
 
+    // ==================================================
+    // START
+    // ==================================================
+
     async start(): Promise<OSIVaultSessionResponse> {
 
         const response = await api.post<
@@ -66,6 +112,10 @@ export const osivaultApi = {
 
         return unwrapResponse(response.data)
     },
+
+    // ==================================================
+    // RESET
+    // ==================================================
 
     async reset(
         request: OSIVaultAttemptRequest,
@@ -80,6 +130,10 @@ export const osivaultApi = {
 
         return unwrapResponse(response.data)
     },
+
+    // ==================================================
+    // MISSION CONTENT
+    // ==================================================
 
     async getMissionContent(
         attemptId: number,
@@ -100,6 +154,10 @@ export const osivaultApi = {
         return unwrapResponse(response.data)
     },
 
+    // ==================================================
+    // MISSION SUBMISSION
+    // ==================================================
+
     async submitMission(
         missionId: string,
         request: OSIVaultMissionSubmissionRequest,
@@ -116,6 +174,10 @@ export const osivaultApi = {
 
         return unwrapResponse(response.data)
     },
+
+    // ==================================================
+    // MISSION HINT
+    // ==================================================
 
     async revealHint(
         missionId: string,
@@ -134,6 +196,10 @@ export const osivaultApi = {
         return unwrapResponse(response.data)
     },
 
+    // ==================================================
+    // MISSION ARTIFACT COLLECTION
+    // ==================================================
+
     async getArtifacts(
         attemptId: number,
     ): Promise<OSIVaultArtifactCollection> {
@@ -150,6 +216,10 @@ export const osivaultApi = {
         return unwrapResponse(response.data)
     },
 
+    // ==================================================
+    // LAYER KEY COLLECTION
+    // ==================================================
+
     async getLayerKeys(
         attemptId: number,
     ): Promise<OSIVaultLayerKeyCollection> {
@@ -161,6 +231,141 @@ export const osivaultApi = {
             {
                 params: { attemptId },
             },
+        )
+
+        return unwrapResponse(response.data)
+    },
+
+    // ==================================================
+    // FINAL VAULT STATUS
+    // ==================================================
+
+    async getFinalStatus(
+        attemptId: number,
+    ): Promise<OSIVaultFinalVaultStatusResponse> {
+
+        const response = await api.get<
+            OSIVaultApiResponse<OSIVaultFinalVaultStatusResponse>
+        >(
+            `${OSIVAULT_API_PATH}/final/status`,
+            {
+                params: { attemptId },
+            },
+        )
+
+        return unwrapResponse(response.data)
+    },
+
+    // ==================================================
+    // FINAL PHASE CONTENT
+    // ==================================================
+
+    async getFinalContent(
+        attemptId: number,
+        phase: OSIVaultFinalPhase,
+    ): Promise<OSIVaultFinalContentResponse> {
+
+        const response = await api.get<
+            OSIVaultApiResponse<OSIVaultFinalContentResponse>
+        >(
+            `${finalPhasePath(phase)}/content`,
+            {
+                params: { attemptId },
+            },
+        )
+
+        return unwrapResponse(response.data)
+    },
+
+    // ==================================================
+    // FINAL PHASE SUBMISSION
+    // ==================================================
+
+    async submitFinalPhase(
+        phase: OSIVaultFinalPhase,
+        request: OSIVaultFinalPhaseSubmissionRequest,
+    ): Promise<OSIVaultFinalSubmissionResult> {
+
+        const response = await api.post<
+            OSIVaultApiResponse<OSIVaultFinalSubmissionResult>
+        >(
+            `${finalPhasePath(phase)}/submit`,
+            request,
+        )
+
+        return unwrapResponse(response.data)
+    },
+
+    // ==================================================
+    // FINAL PHASE HINT
+    // ==================================================
+
+    async revealFinalHint(
+        phase: OSIVaultFinalPhase,
+        request: OSIVaultFinalHintRequest,
+    ): Promise<OSIVaultFinalHintResponse> {
+
+        const response = await api.post<
+            OSIVaultApiResponse<OSIVaultFinalHintResponse>
+        >(
+            `${finalPhasePath(phase)}/hint`,
+            request,
+        )
+
+        return unwrapResponse(response.data)
+    },
+
+    // ==================================================
+    // FINAL ARTIFACT COLLECTION
+    // ==================================================
+
+    async getFinalArtifacts(
+        attemptId: number,
+    ): Promise<OSIVaultFinalArtifactCollection> {
+
+        const response = await api.get<
+            OSIVaultApiResponse<OSIVaultFinalArtifactCollection>
+        >(
+            `${OSIVAULT_API_PATH}/final/artifacts`,
+            {
+                params: { attemptId },
+            },
+        )
+
+        return unwrapResponse(response.data)
+    },
+
+    // ==================================================
+    // FINAL FLAG ISSUANCE
+    // ==================================================
+
+    async issueFinalFlag(
+        request: OSIVaultFinalFlagIssueRequest,
+    ): Promise<OSIVaultFinalFlagIssueResponse> {
+
+        const response = await api.post<
+            OSIVaultApiResponse<OSIVaultFinalFlagIssueResponse>
+        >(
+            `${OSIVAULT_API_PATH}/final/flag/issue`,
+            request,
+        )
+
+        return unwrapResponse(response.data)
+    },
+
+    // ==================================================
+    // FINAL FLAG SUBMISSION
+    // ==================================================
+
+    async submitFinalFlag(
+        request: OSIVaultFinalFlagSubmissionRequest,
+    ): Promise<OSIVaultFinalFlagSubmissionResult> {
+
+        const response = await api.post<
+            OSIVaultApiResponse<OSIVaultFinalFlagSubmissionResult>
+        >(
+            `${OSIVAULT_API_PATH}/final/flag/submit`,
+            request,
         )
 
         return unwrapResponse(response.data)

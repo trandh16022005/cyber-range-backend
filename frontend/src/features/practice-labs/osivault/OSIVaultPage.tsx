@@ -6,10 +6,17 @@ import {
     Loader2,
     Lock,
     RefreshCw,
-    Vault,
 } from 'lucide-react'
 
 import { useState } from 'react'
+import { useAuth } from '../../auth/AuthContext'
+import type { OSIVaultWorkspaceTab, OSIVaultHintLevel } from './osivault.types'
+import OSIVaultFinalDashboard from './components/final-vault/OSIVaultFinalDashboard'
+import OSIVaultArtifactCorrelation from './components/final-vault/OSIVaultArtifactCorrelation'
+import OSIVaultRecoveryManifest from './components/final-vault/OSIVaultRecoveryManifest'
+import OSIVaultVaultAuthorization from './components/final-vault/OSIVaultVaultAuthorization'
+import OSIVaultFinalFlag from './components/final-vault/OSIVaultFinalFlag'
+import OSIVaultFinalDebrief from './components/final-vault/OSIVaultFinalDebrief'
 
 import useOSIVaultSession from './hooks/useOSIVaultSession'
 
@@ -30,6 +37,20 @@ import {
 export default function OSIVaultPage() {
 
     const state = useOSIVaultSession()
+    const { token } = useAuth()
+    let userScope: string | null = null
+    try {
+        const payload = token?.split('.')[1]
+        if (payload) {
+            const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { sub?: unknown }
+            if (typeof decoded.sub === 'string' && decoded.sub) userScope = decoded.sub
+        }
+    } catch { /* Do not persist write-up without a user scope. */ }
+
+    function handleTabChange(tab: OSIVaultWorkspaceTab) {
+        if (tab === 'FINAL_VAULT') void state.openFinalVault()
+        else state.setActiveTab(tab)
+    }
 
     const [resetDialogOpen, setResetDialogOpen] =
         useState(false)
@@ -38,7 +59,6 @@ export default function OSIVaultPage() {
         workspace,
         session,
         activeTab,
-        setActiveTab,
 
         selectedMissionId,
         selectedMission,
@@ -254,7 +274,7 @@ export default function OSIVaultPage() {
                                 void selectMission(missionId)
                             }
                             onOpenFinalVault={() =>
-                                setActiveTab('FINAL_VAULT')
+                                void state.openFinalVault()
                             }
                         />
 
@@ -268,7 +288,7 @@ export default function OSIVaultPage() {
                                     session?.finalChallengeUnlocked ?? false
                                 }
                                 busy={busy}
-                                onChange={setActiveTab}
+                                onChange={handleTabChange}
                             />
 
                             {/* INVESTIGATION */}
@@ -562,87 +582,104 @@ export default function OSIVaultPage() {
                                 </section>
                             )}
 
-                            {/* FINAL VAULT FOUNDATION */}
-
-                            {activeTab === 'FINAL_VAULT' && (
-
-                                <section className="rounded-xl border border-violet-500/20 bg-slate-950 p-6">
-
-                                    <Vault
-                                        size={38}
-                                        className="text-violet-400"
+                            {/* FINAL VAULT */}
+                            {activeTab === 'FINAL_VAULT' && session && (
+                                <div className="space-y-4">
+                                    <OSIVaultFinalDashboard
+                                        session={session}
+                                        busy={busy}
+                                        onOpenPhase={phase => void state.loadFinalContent(phase)}
+                                        onRefresh={() => void state.openFinalVault()}
                                     />
+                                    {session.completed ? (
+                                        userScope ? (
+                                            <OSIVaultFinalDebrief
+                                                key={`${userScope}:${session.attemptId}`}
+                                                session={session}
+                                                finalArtifacts={state.finalArtifacts?.revision === session.revision && state.finalArtifacts.attemptId === session.attemptId ? state.finalArtifacts : null}
+                                                result={state.finalFlagSubmissionResult}
+                                                userScope={userScope}
+                                                busy={busy}
+                                            />
+                                        ) : <p>Reload your authenticated session to access the write-up.</p>
+                                    ) : state.finalVault?.vaultAuthorized ? (
+                                        <OSIVaultFinalFlag
+                                            session={session}
+                                            finalFlag={state.finalFlag?.attemptId === session.attemptId ? state.finalFlag.flag : null}
+                                            flagInput={state.finalFlagInput}
+                                            result={state.finalFlagSubmissionResult}
+                                            busy={busy}
+                                            canIssueFinalFlag={state.canIssueFinalFlag}
+                                            canSubmitFinalFlag={state.canSubmitFinalFlag}
+                                            onFlagInputChange={state.setFinalFlagInput}
+                                            onIssueFlag={() => void state.issueFinalFlag()}
+                                            onSubmitFlag={() => void state.submitFinalFlag()}
+                                            onRefresh={() => void state.openFinalVault()}
+                                        />
+                                    ) : state.selectedFinalPhase?.accessible && (
+                                        <>
+                                            {state.finalContent && state.finalContent.attemptId === session.attemptId && state.finalContent.revision === session.revision && state.finalContent.phase === state.currentFinalPhase ? (
+                                                <div key={`${session.attemptId}:${state.currentFinalPhase}`}>
+                                                    {state.finalContent.phase === 'CROSS_LAYER_INTEGRITY' && (
+                                                        <OSIVaultArtifactCorrelation
+                                                            content={state.finalContent}
+                                                            answer={state.finalAnswer}
+                                                            result={state.finalSubmissionResult?.phase === state.currentFinalPhase ? state.finalSubmissionResult : null}
+                                                            busy={busy}
+                                                            canSubmit={state.canSubmitFinalPhase}
+                                                            onAnswerChange={state.setFinalAnswer}
+                                                            onSubmit={() => void state.submitFinalPhase()}
+                                                            onReset={state.resetFinalAnswer}
 
-                                    <h2 className="mt-4 text-xl font-bold text-white">
-                                        {workspace.finalVault.title}
-                                    </h2>
+                                                        />
+                                                    )}
+                                                    {state.finalContent.phase === 'FINAL_MESSAGE_RECONSTRUCTION' && (
+                                                        <OSIVaultRecoveryManifest
+                                                            content={state.finalContent}
+                                                            answer={state.finalAnswer}
+                                                            result={state.finalSubmissionResult?.phase === state.currentFinalPhase ? state.finalSubmissionResult : null}
+                                                            busy={busy}
+                                                            canSubmit={state.canSubmitFinalPhase}
+                                                            onAnswerChange={state.setFinalAnswer}
+                                                            onSubmit={() => void state.submitFinalPhase()}
+                                                            onReset={state.resetFinalAnswer}
 
-                                    <p className="mt-2 text-sm text-slate-400">
-                                        Final Recovery Authorization
-                                    </p>
-
-                                    {!session?.finalChallengeUnlocked ? (
-
-                                        <div className="mt-5 rounded-xl border border-slate-800 bg-slate-900 p-4">
-
-                                            <p className="flex items-center gap-2 text-sm text-slate-400">
-
-                                                <Lock size={16} />
-
-                                                Final Vault Locked
-
-                                            </p>
-
-                                            <p className="mt-3 text-xs leading-6 text-slate-500">
-                                                Requires {workspace.finalVault.requiredCompletedMissions} completed missions and {workspace.finalVault.requiredLayerKeys} recovered layer keys.
-                                            </p>
-
-                                        </div>
-
-                                    ) : (
-
-                                        <div className="mt-5 space-y-3">
-
-                                            {workspace.finalVault.phases.map(phase => {
-
-                                                const progress =
-                                                    session.finalPhases.find(
-                                                        item => item.phaseId === phase.phaseId,
-                                                    )
-
-                                                return (
-
-                                                    <article
-                                                        key={phase.phaseId}
-                                                        className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4"
-                                                    >
-
-                                                        <p className="font-mono text-xs text-violet-400">
-                                                            PHASE {phase.sequence}
-                                                        </p>
-
-                                                        <h3 className="mt-2 font-semibold text-white">
-                                                            {phase.title}
-                                                        </h3>
-
-                                                        <p className="mt-2 text-xs text-slate-400">
-                                                            {progress?.status ?? 'LOCKED'}
-                                                            {' · '}
-                                                            {phase.maxScore} pts
-                                                        </p>
-
+                                                        />
+                                                    )}
+                                                    {state.finalContent.phase === 'VAULT_AUTHORIZATION' && (
+                                                        <OSIVaultVaultAuthorization
+                                                            content={state.finalContent}
+                                                            answer={state.finalAnswer}
+                                                            result={state.finalSubmissionResult?.phase === state.currentFinalPhase ? state.finalSubmissionResult : null}
+                                                            busy={busy}
+                                                            canSubmit={state.canSubmitFinalPhase}
+                                                            onAnswerChange={state.setFinalAnswer}
+                                                            onSubmit={() => void state.submitFinalPhase()}
+                                                            onReset={state.resetFinalAnswer}
+                                                            layerKeys={session.layerKeys}
+                                                        />
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <button type="button" disabled={busy} onClick={() => void state.openFinalVault()} className="rounded-lg border border-slate-700 p-3 disabled:opacity-40">Load Final Phase</button>
+                                            )}
+                                            <section className="space-y-3 rounded-xl border border-slate-800 p-4">
+                                                <h3 className="font-semibold">Final Phase Hints</h3>
+                                                {state.revealedFinalHints.map(hint => (
+                                                    <article key={hint.level} className="rounded-lg bg-slate-900 p-3">
+                                                        <h4 className="text-sm font-semibold">{hint.title}</h4>
+                                                        <p className="whitespace-pre-wrap text-sm text-slate-300">{hint.content}</p>
                                                     </article>
-                                                )
-                                            })}
-
-                                            <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-200">
-                                                Final Vault interaction is pending implementation.
-                                            </div>
-
-                                        </div>
+                                                ))}
+                                                {state.selectedFinalPhase.hintsUsed < state.selectedFinalPhase.maxHints && (
+                                                    <button type="button" disabled={!state.canRevealFinalHint} onClick={() => void state.revealFinalHint((state.selectedFinalPhase!.hintsUsed + 1) as OSIVaultHintLevel)} className="rounded-lg border border-amber-700 p-3 text-sm text-amber-200 disabled:opacity-40">
+                                                        Reveal next hint (score penalty applies)
+                                                    </button>
+                                                )}
+                                            </section>
+                                        </>
                                     )}
-
-                                </section>
+                                </div>
                             )}
 
                         </div>

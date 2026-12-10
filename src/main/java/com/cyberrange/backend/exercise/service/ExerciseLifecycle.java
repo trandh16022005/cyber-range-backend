@@ -6,6 +6,7 @@ import com.cyberrange.backend.common.exception.BusinessException;
 import com.cyberrange.backend.common.exception.ResourceNotFoundException;
 import com.cyberrange.backend.exercise.dto.ExerciseResponse;
 import com.cyberrange.backend.exercise.entity.Exercise;
+import com.cyberrange.backend.match.service.MatchIntegrationGuard;
 import com.cyberrange.backend.exercise.repository.ExerciseParticipantRepository;
 import com.cyberrange.backend.exercise.repository.ExerciseRepository;
 import com.cyberrange.backend.lab.repository.SshLabRepository;
@@ -38,6 +39,7 @@ public class ExerciseLifecycle {
                        boolean awaitingLabStop) {}
 
     private final ExerciseRepository exercises;
+    private final MatchIntegrationGuard matchGuard;
     private final AssessmentRepository assessments;
     private final ExerciseParticipantRepository participants;
     private final SshLabRepository labRepository;
@@ -46,9 +48,10 @@ public class ExerciseLifecycle {
 
     public ExerciseLifecycle(ExerciseRepository exercises, AssessmentRepository assessments,
                              ExerciseParticipantRepository participants, SshLabRepository labRepository, SshLabService labs,
-                             com.cyberrange.backend.lab.repository.WebSessionRepository webLabs) {
+                             com.cyberrange.backend.lab.repository.WebSessionRepository webLabs, MatchIntegrationGuard matchGuard) {
         this.webLabs=webLabs;
         this.exercises = exercises;
+        this.matchGuard = matchGuard;
         this.assessments = assessments;
         this.participants = participants;
         this.labRepository = labRepository;
@@ -70,6 +73,7 @@ public class ExerciseLifecycle {
     @Transactional
     public void requireStudentPractice(long id) {
         var exercise = exercises.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Exercise not found"));
+        matchGuard.requireLegacyExercise(id);
         if (!exercise.allowsStudentPractice()) {
             throw new BusinessException("Exercise đang tạm dừng hoặc đã kết thúc. Bạn vẫn có thể xem kết quả.");
         }
@@ -84,6 +88,7 @@ public class ExerciseLifecycle {
         // Match the lock order of Lab start and stop, then serialize Exercise mutations.
         labRepository.lockLifecycle();
         var exercise = exercises.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Exercise not found"));
+        matchGuard.requireLegacyExercise(id);
         var lab = labStatus(exercise);
         if (action.target.equals(exercise.getStatus())) {
             return view(exercise, lab, false);

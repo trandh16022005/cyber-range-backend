@@ -5,6 +5,7 @@ import com.cyberrange.backend.common.exception.ResourceNotFoundException;
 import com.cyberrange.backend.exercise.dto.AddExerciseParticipantRequest;
 import com.cyberrange.backend.exercise.dto.ExerciseParticipantResponse;
 import com.cyberrange.backend.exercise.entity.Exercise;
+import com.cyberrange.backend.match.service.MatchIntegrationGuard;
 import com.cyberrange.backend.exercise.entity.ExerciseParticipant;
 import com.cyberrange.backend.exercise.repository.ExerciseParticipantRepository;
 import com.cyberrange.backend.exercise.repository.ExerciseRepository;
@@ -26,6 +27,7 @@ import java.util.Locale;
 public class ExerciseParticipantService {
 
     private final ExerciseRepository exerciseRepository;
+    private final MatchIntegrationGuard matchGuard;
     private final ExerciseParticipantRepository participantRepository;
     private final UserRepository userRepository;
     private final TeamRepository teamRepository;
@@ -36,9 +38,11 @@ public class ExerciseParticipantService {
             ExerciseParticipantRepository participantRepository,
             UserRepository userRepository,
             TeamRepository teamRepository,
-            TeamMemberRepository teamMemberRepository
+            TeamMemberRepository teamMemberRepository,
+            MatchIntegrationGuard matchGuard
     ) {
         this.exerciseRepository = exerciseRepository;
+        this.matchGuard = matchGuard;
         this.participantRepository = participantRepository;
         this.userRepository = userRepository;
         this.teamRepository = teamRepository;
@@ -135,10 +139,12 @@ public class ExerciseParticipantService {
 
         validateId(request.userId(), "User ID");
 
-        Exercise exercise = exerciseRepository.findById(exerciseId)
+        Exercise exercise = exerciseRepository.findByIdForUpdate(exerciseId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Exercise not found with ID: " + exerciseId
                 ));
+
+        matchGuard.requireParticipantChangesAllowed(exerciseId);
 
         User user = userRepository.findById(request.userId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -207,11 +213,12 @@ public class ExerciseParticipantService {
         validateId(exerciseId, "Exercise ID");
         validateId(userId, "User ID");
 
-        if (!exerciseRepository.existsById(exerciseId)) {
-            throw new ResourceNotFoundException(
-                    "Exercise not found with ID: " + exerciseId
-            );
-        }
+        exerciseRepository.findByIdForUpdate(exerciseId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Exercise not found with ID: " + exerciseId
+                ));
+
+        matchGuard.requireParticipantChangesAllowed(exerciseId);
 
         ExerciseParticipant participant =
                 participantRepository

@@ -49,8 +49,11 @@ public final class ManagedRuntime {
             properties.put(RUNNER_TOKEN, token(random));
             properties.put(COLLECTOR_TOKEN, token(random));
             environment.getPropertySources().addFirst(new MapPropertySource("managedCyberRange", properties));
-            var tools = RuntimeTools.preflight();
+            var tools = RuntimeTools.corePreflight();
             context.getBeanFactory().registerSingleton("cyberRangeRuntimeTools", tools);
+            context.getBeanFactory().registerSingleton(
+                    "trainingEnvironmentMonitor",
+                    new TrainingEnvironmentMonitor(tools));
         });
     }
 

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../features/auth/AuthContext'
+import RuntimeStatusPanel from '../features/runtime/RuntimeStatusPanel'
 
 function DashboardLayout() {
     const { role } = useAuth()
@@ -101,6 +102,8 @@ function DashboardLayout() {
                         ),
                     )}
                 </nav>
+
+                <RuntimeStatusPanel />
 
                 <div className="border-t border-slate-700 px-6 py-4 text-xs text-slate-400">
                     Cyber Range Management System

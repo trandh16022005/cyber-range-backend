@@ -70,7 +70,7 @@ Exercise roles are not required for independent Practice Labs.
 | Assessment                     | Scenario-specific task evaluation and performance metrics                                 |
 | Scoring                        | Rule-based automated scoring and manual assessment                                        |
 | Submission and Review          | Incident reporting, submission history, instructor review and score publication           |
-| Managed Runtime                | Coordinated Backend, Frontend and Runner lifecycle on Windows                             |
+| Managed Runtime                | Adaptive Backend and Frontend lifecycle on Windows                             |
 
 Feature availability depends on the training model, scenario, exercise state, assigned role and backend authorization.
 
@@ -800,7 +800,10 @@ The two evaluation models must remain logically independent.
 | Windows PowerShell 5.1 | Documented managed runtime            |
 | IntelliJ IDEA          | Optional development environment      |
 
-Ensure `python.exe`, `node.exe` and `docker.exe` are available on PATH.
+Ensure `node.exe` is available on PATH for managed startup.
+
+Python and Docker Desktop are optional prerequisites for the
+container-based Training environment.
 
 Docker Desktop must use Linux containers.
 
@@ -999,9 +1002,23 @@ JDK: Java 21
 Working directory: Repository root
 ```
 
-Wait for the Runner authentication and Frontend readiness messages.
+Wait for the Backend startup and Frontend readiness messages.
 
-The managed runtime coordinates the Backend, Runner and Frontend processes.
+The adaptive managed runtime coordinates the Backend and Frontend
+processes. PostgreSQL must already be running.
+
+Docker and Python availability is monitored independently.
+The core application can remain available when the Training
+environment is unavailable.
+
+The legacy Runner and Training arenas are not started automatically.
+Their replacement lifecycle is under development.
+
+The optional PowerShell launcher uses the same Maven entry point:
+
+```powershell
+.\Start-CyberRange.ps1
+```
 
 ### 9.9 Local Service Addresses
 
@@ -1015,7 +1032,7 @@ Open the application:
 
 <http://127.0.0.1:5173>
 
-The managed runtime supplies service authentication to the Runner.
+Training environment availability is displayed in the System Runtime panel.
 
 Runtime logs are stored under:
 
@@ -1083,7 +1100,10 @@ For Backend-only development, set the following environment variable in the Java
 CYBER_RANGE_MANAGED=false
 ```
 
-Avoid starting duplicate managed and manual Runner or Frontend processes.
+In non-managed mode, configure the database connection and
+application credentials explicitly, then start the Frontend separately.
+
+Avoid starting duplicate managed and manual Frontend processes.
 
 ### 9.14 Troubleshooting
 

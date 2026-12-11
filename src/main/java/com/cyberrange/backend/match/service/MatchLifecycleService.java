@@ -1,6 +1,8 @@
 package com.cyberrange.backend.match.service;
 
 import com.cyberrange.backend.common.exception.BusinessException;
+import com.cyberrange.backend.competition.service.MatchScoreInitializationService;
+import com.cyberrange.backend.competition.service.MatchResultFinalizationService;
 import com.cyberrange.backend.common.exception.ResourceNotFoundException;
 import com.cyberrange.backend.exercise.entity.Exercise;
 import com.cyberrange.backend.exercise.repository.ExerciseRepository;
@@ -32,6 +34,8 @@ public class MatchLifecycleService {
     private final MatchTeamValidationService teamValidation;
     private final MatchClockCheckpointService checkpoints;
     private final MatchSchedulerGate schedulerGate;
+    private final MatchScoreInitializationService competitionInitialization;
+    private final MatchResultFinalizationService competitionFinalization;
 
     public MatchLifecycleService(
             MatchRepository matches,
@@ -43,7 +47,9 @@ public class MatchLifecycleService {
             MatchAuthorizationService authorization,
             MatchTeamValidationService teamValidation,
             MatchClockCheckpointService checkpoints,
-            MatchSchedulerGate schedulerGate
+            MatchSchedulerGate schedulerGate,
+            MatchScoreInitializationService competitionInitialization,
+            MatchResultFinalizationService competitionFinalization
     ) {
         this.matches = matches;
         this.exercises = exercises;
@@ -55,6 +61,8 @@ public class MatchLifecycleService {
         this.teamValidation = teamValidation;
         this.checkpoints = checkpoints;
         this.schedulerGate = schedulerGate;
+        this.competitionInitialization = competitionInitialization;
+        this.competitionFinalization = competitionFinalization;
     }
 
     @Transactional
@@ -277,6 +285,8 @@ public class MatchLifecycleService {
                 teamValidation.validate(match.getExercise().getId());
                 reservations.requireReserved(match);
 
+                competitionInitialization.initializeIfConfigured(match.getId());
+
                 startedAt = now;
                 runningSince = now;
             }
@@ -322,6 +332,8 @@ public class MatchLifecycleService {
             }
 
             case CANCEL -> {
+                // A match cancelled before START normally
+                // has no competition score or rule snapshots.
                 runningSince = null;
                 finishedAt = now;
                 finishReason = MatchFinishReason.CANCELLED;
@@ -372,6 +384,15 @@ public class MatchLifecycleService {
             }
 
             throw exception;
+        }
+
+        if (action == MatchAction.FINISH
+                || action == MatchAction.TIME_EXPIRED
+                || action == MatchAction.CANCEL) {
+
+            if (competitionInitialization.isInitialized(match.getId())) {
+                competitionFinalization.finalizeResult(match.getId());
+            }
         }
 
         history.record(
@@ -676,6 +697,15 @@ public class MatchLifecycleService {
         matches.saveAndFlush(match);
 
         checkpoints.clear(match);
+
+        if (expired
+                && competitionInitialization.isInitialized(
+                        match.getId()
+                )) {
+            competitionFinalization.finalizeResult(
+                    match.getId()
+            );
+        }
 
         history.record(
                 match,

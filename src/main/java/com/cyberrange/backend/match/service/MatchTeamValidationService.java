@@ -144,13 +144,27 @@ public class MatchTeamValidationService {
             );
         }
 
-        if (user.getRole() == null
-                || !"STUDENT".equals(
-                        user.getRole().getName()
-                )) {
-
+        if (user.getRole() == null) {
             throw new BusinessException(
-                    "Explicit match participants must be students"
+                    "Participant has no system role"
+            );
+        }
+
+        String systemRole = user.getRole().getName();
+
+        if ("WHITE".equals(participant.getRole())) {
+            if (!Set.of(
+                    "STUDENT",
+                    "INSTRUCTOR",
+                    "ADMIN"
+            ).contains(systemRole)) {
+                throw new BusinessException(
+                        "Invalid WHITE participant role"
+                );
+            }
+        } else if (!"STUDENT".equals(systemRole)) {
+            throw new BusinessException(
+                    "RED and BLUE participants must be students"
             );
         }
     }

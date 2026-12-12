@@ -15,7 +15,14 @@ import RuntimeStatusPanel from '../features/runtime/RuntimeStatusPanel'
 function DashboardLayout() {
     const { role } = useAuth()
 
+
     const navigation = [
+        {
+            name: 'RED Team',
+            path: '/red-team',
+            icon: Activity,
+            roles: ['STUDENT'],
+        },
         {
             name: 'WHITE Team',
             path: '/white-team',

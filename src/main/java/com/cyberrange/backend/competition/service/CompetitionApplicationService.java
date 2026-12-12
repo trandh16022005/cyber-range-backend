@@ -188,6 +188,61 @@ public class CompetitionApplicationService {
         );
     }
 
+    public List<TeamObjectiveResponse> getMyObjectives(Long matchId) {
+        Match match = requireAccess(matchId);
+
+        var role = authorization.requireMatchAccess(
+                match.getExercise().getId()
+        );
+
+        if (role != com.cyberrange.backend.match.enums.MatchAccessRole.RED
+                && role != com.cyberrange.backend.match.enums.MatchAccessRole.BLUE) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Team participant access required"
+            );
+        }
+
+        var objectives = rules.findByMatchIdOrderByRuleCodeAsc(matchId)
+                .stream()
+                .filter(rule -> role.name().equals(
+                        rule.getBeneficiarySide().name()
+                ))
+                .toList();
+
+        java.util.Map<Long, Long> counts = new java.util.HashMap<>();
+
+        int page = 0;
+
+        while (true) {
+            var entries = ledger.findByMatchIdOrderBySequenceNumberAsc(
+                    matchId,
+                    PageRequest.of(page, 100)
+            );
+
+            for (var entry : entries.getContent()) {
+                var response = ScoreTransactionResponse.from(entry, false);
+                counts.merge(response.matchRuleId(), 1L, Long::sum);
+            }
+
+            if (!entries.hasNext()) {
+                break;
+            }
+
+            page++;
+        }
+
+        return objectives.stream()
+                .map(rule -> new TeamObjectiveResponse(
+                        rule.getId(),
+                        rule.getRuleCode(),
+                        rule.getName(),
+                        rule.getPoints(),
+                        rule.getMaxAwards(),
+                        counts.getOrDefault(rule.getId(), 0L)
+                ))
+                .toList();
+    }
+
     private Match requireAccess(Long matchId) {
         Match match = matches.findById(matchId)
                 .orElseThrow(() ->

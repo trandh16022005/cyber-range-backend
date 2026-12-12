@@ -53,6 +53,7 @@ import AESVaultPage from '../features/practice-labs/aesvault/AESVaultPage'
 import OSIVaultPage from '../features/practice-labs/osivault/OSIVaultPage'
 
 import ProtectedRoute from './ProtectedRoute'
+import RedTeamPage from '../features/red-team/RedTeamPage'
 import WhiteTeamPage from '../features/white-team/WhiteTeamPage'
 
 function AppRoutes() {
@@ -130,6 +131,10 @@ function AppRoutes() {
                                     />
                                 }
                             >
+                                <Route
+                                    path="/red-team"
+                                    element={<RedTeamPage />}
+                                />
                                 {/* Assigned exercise labs */}
                                 <Route
                                     path="/my-labs"

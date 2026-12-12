@@ -23,6 +23,17 @@ public class CompetitionController {
         this.application = application;
     }
 
+    @GetMapping("/my-objectives")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ApiResponse<List<TeamObjectiveResponse>> getMyObjectives(
+            @PathVariable Long matchId
+    ) {
+        return ApiResponse.success(
+                "Team objectives retrieved successfully",
+                application.getMyObjectives(matchId)
+        );
+    }
+
     @GetMapping("/score")
     @PreAuthorize("isAuthenticated()")
     public ApiResponse<MatchScoreResponse> getScore(

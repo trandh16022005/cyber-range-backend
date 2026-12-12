@@ -54,6 +54,7 @@ import OSIVaultPage from '../features/practice-labs/osivault/OSIVaultPage'
 
 import ProtectedRoute from './ProtectedRoute'
 import RedTeamPage from '../features/red-team/RedTeamPage'
+import BlueTeamPage from '../features/blue-team/BlueTeamPage'
 import WhiteTeamPage from '../features/white-team/WhiteTeamPage'
 
 function AppRoutes() {
@@ -134,6 +135,10 @@ function AppRoutes() {
                                 <Route
                                     path="/red-team"
                                     element={<RedTeamPage />}
+                                />
+                                <Route
+                                    path="/blue-team"
+                                    element={<BlueTeamPage />}
                                 />
                                 {/* Assigned exercise labs */}
                                 <Route

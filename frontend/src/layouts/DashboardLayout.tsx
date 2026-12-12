@@ -24,6 +24,12 @@ function DashboardLayout() {
             roles: ['STUDENT'],
         },
         {
+            name: 'BLUE Team',
+            path: '/blue-team',
+            icon: Activity,
+            roles: ['STUDENT'],
+        },
+        {
             name: 'WHITE Team',
             path: '/white-team',
             icon: Activity,

@@ -35,6 +35,9 @@ public class SshLabService {
     private final AssessmentRepository assessments;
     private final ExerciseParticipantRepository participants;
     private final JsonMapper json;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.cyberrange.backend.arena.service.ArenaResourceGuard arenaResources;
     private volatile boolean acceptingStarts = true;
 
     public SshLabService(SshLabRepository labs, ExerciseRepository exercises, AssessmentRepository assessments,
@@ -48,7 +51,7 @@ public class SshLabService {
 
     @Transactional
     public Status start(long exerciseId, long assessmentId) {
-        labs.lockLifecycle();
+        arenaResources.requireAvailableForLegacyLab();
         if (!acceptingStarts) {
             throw new BusinessException("The managed Lab runner is not available to start a session");
         }

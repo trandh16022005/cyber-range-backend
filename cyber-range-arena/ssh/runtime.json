@@ -1,0 +1,25 @@
+{
+    "version": 1,
+    "arenaType": "SSH",
+    "mode": "DEFENSIVE_SIMULATION",
+    "isolation": {
+        "sessionScoped": true,
+        "externalAccess": false,
+        "publishedPorts": false
+    },
+    "health": {
+        "observationMaxAgeSeconds": 20,
+        "requireServiceVerification": true,
+        "requireCollectorVerification": true,
+        "failClosed": true
+    },
+    "telemetry": {
+        "simulatedIncidents": true,
+        "sessionCorrelationRequired": true,
+        "evidenceVerificationRequired": true
+    },
+    "cleanup": {
+        "requireOwnershipValidation": true,
+        "requireResourceAbsence": true
+    }
+}

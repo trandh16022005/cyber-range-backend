@@ -29,6 +29,9 @@ public class CompetitionApplicationService {
     private final EventRepository events;
     private final ScoreTransactionService transactions;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.cyberrange.backend.arena.service.ArenaMatchIntegrationService arenaIntegration;
+
     public CompetitionApplicationService(
             MatchRepository matches,
             MatchScoreRepository scores,
@@ -111,10 +114,26 @@ public class CompetitionApplicationService {
                         new BusinessException("Match not found")
                 );
 
+        if (arenaIntegration.supports(match)) {
+            throw new BusinessException(
+                    "Arena objectives require staff adjudication"
+            );
+        }
+
         var event = events.findById(eventId)
                 .orElseThrow(() ->
                         new BusinessException("Event not found")
                 );
+
+        // ARENA_TELEMETRY_SCORING_GUARD
+        // Observations are not proof of completed objectives.
+        if (event.getEventType().startsWith("ARENA_")
+                || (event.getData() != null
+                    && event.getData().has("arenaSessionId"))) {
+            throw new BusinessException(
+                    "Arena telemetry cannot be scored directly"
+            );
+        }
 
         var rule = rules.findById(ruleId)
                 .orElseThrow(() ->

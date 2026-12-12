@@ -2,7 +2,7 @@
 
 A full-stack cybersecurity training platform for controlled laboratory exercises, independent student practice, evidence-based defensive skills assessment, and automated scoring.
 
-**Development baseline:** `8f43993` (OSIVault frontend integration). Seven challenge implementations; full product acceptance remains pending.
+**Development baseline:** `4eceacd` (Blue Team workspace), with subsequent local Competition Arena and interactive workstation changes. Seven independent challenge implementations and a 21-mission competition scenario; full product acceptance remains pending.
 
 **Academic project:** Xây dựng Cyber Range và hệ thống tự động đánh giá kỹ năng phòng thủ.
 
@@ -20,12 +20,13 @@ Training activities are restricted to authorized, isolated laboratory environmen
 
 ### 1.1 Training Models
 
-The platform supports two independent training models.
+The platform supports three training models.
 
 | Training Model            | Description                                                                                                                  |
 |---------------------------|------------------------------------------------------------------------------------------------------------------------------|
 | Exercise-based Training   | Instructor-managed exercises with assigned participants, laboratory environments, evidence collection, assessment and review |
 | Independent Practice Labs | Self-directed student practice organized by cybersecurity categories and individual challenges                               |
+| Team Competition | Exercise-backed RED/BLUE/WHITE competition using a controlled simulated arena, missions and team scoring |
 
 Independent Practice Labs do not require Exercise, Team, Exercise Participant or Assessment initialization.
 
@@ -71,6 +72,11 @@ Exercise roles are not required for independent Practice Labs.
 | Scoring                        | Rule-based automated scoring and manual assessment                                        |
 | Submission and Review          | Incident reporting, submission history, instructor review and score publication           |
 | Managed Runtime                | Adaptive Backend and Frontend lifecycle on Windows                             |
+| Competition | Exercise-backed matches, clocks, lifecycle and team scoring |
+| Enterprise Arena | Session-scoped simulation, readiness, telemetry and evidence |
+| Competition Missions | Sequential RED and BLUE investigation objectives and backend validation |
+| Security Workstation | Shared simulated state, investigation tools and configuration validation |
+| Competition Assessment | Defensive mission summaries and competency dashboards |
 
 Feature availability depends on the training model, scenario, exercise state, assigned role and backend authorization.
 
@@ -92,6 +98,12 @@ flowchart TD
 
     B --> E[Exercise Management]
     B --> P[Practice Labs]
+    B --> M[Competition and Match Engine]
+    M --> AR[Simulated Enterprise Arena]
+    M --> MI[Mission Engine]
+    AR --> WS[Shared Security Workstation]
+    MI --> SC[Competition Score Ledger]
+    SC --> D
 
     E <-->|Authenticated service communication| R[Python Runner]
 
@@ -211,6 +223,9 @@ cyber-range-backend/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/cyberrange/backend/
+│   │   │   ├── arena/
+│   │   │   ├── competition/
+│   │   │   ├── match/
 │   │   │   ├── assessment/
 │   │   │   ├── asset/
 │   │   │   ├── auth/
@@ -246,6 +261,11 @@ cyber-range-backend/
 │   │   │   ├── assessments/
 │   │   │   ├── auth/
 │   │   │   ├── blue-team/
+│   │   │   ├── red-team/
+│   │   │   ├── white-team/
+│   │   │   ├── competition-arena/
+│   │   │   ├── competition-assessment/
+│   │   │   ├── competition-mission/
 │   │   │   ├── cyber-ranges/
 │   │   │   ├── dashboard/
 │   │   │   ├── exercises/
@@ -265,6 +285,10 @@ cyber-range-backend/
 │   │   └── services/
 │   └── package.json
 │
+├── cyber-range-arena/
+│   └── ssh/
+│       ├── runtime.json
+│       └── workers/
 ├── cyber-range-lab/
 │   ├── compose.yaml
 │   ├── Dockerfile
@@ -288,7 +312,19 @@ cyber-range-backend/
 │   │   ├── 004_training_lab.sql
 │   │   ├── 005_training_connection.sql
 │   │   ├── 006_web_student_work.sql
-│   │   └── 007_practice_labs.sql
+│   │   ├── 007_practice_labs.sql
+│   │   ├── 008_match_engine.sql
+│   │   ├── 009_match_clock_precision.sql
+│   │   ├── 010_match_archive.sql
+│   │   ├── 011_match_clock_checkpoint.sql
+│   │   ├── 012_competition_scoring_engine.sql
+│   │   ├── 013_competition_arena.sql
+│   │   ├── 014_arena_telemetry.sql
+│   │   ├── 015_arena_objective_submissions.sql
+│   │   ├── 016_competition_missions.sql
+│   │   ├── 017_competition_assessment.sql
+│   │   ├── 018_defensive_competency.sql
+│   │   └── 019_arena_shared_state.sql
 │   └── seeds/
 │       ├── ssh_defensive_configuration.sql
 │       ├── web_defensive_configuration.sql
@@ -780,7 +816,7 @@ Unavailable metrics must not be fabricated.
 | Instructor Review   | Supported                             | Not required for independent practice                    |
 | Persistent History  | Exercise Assessment records           | Persistent attempts and progress in supported challenges |
 
-The two evaluation models must remain logically independent.
+Exercise Assessment, independent Practice Lab evaluation and competition scoring remain logically distinct.
 
 ------------------------------------------------------------------------
 
@@ -854,6 +890,18 @@ Database migrations:
 | 005       | `005_training_connection.sql`     |
 | 006       | `006_web_student_work.sql`        |
 | 007       | `007_practice_labs.sql`           |
+| 008 | `008_match_engine.sql` |
+| 009 | `009_match_clock_precision.sql` |
+| 010 | `010_match_archive.sql` |
+| 011 | `011_match_clock_checkpoint.sql` |
+| 012 | `012_competition_scoring_engine.sql` |
+| 013 | `013_competition_arena.sql` |
+| 014 | `014_arena_telemetry.sql` |
+| 015 | `015_arena_objective_submissions.sql` |
+| 016 | `016_competition_missions.sql` |
+| 017 | `017_competition_assessment.sql` |
+| 018 | `018_defensive_competency.sql` |
+| 019 | `019_arena_shared_state.sql` |
 
 Scenario and Practice Lab configuration:
 
@@ -1011,8 +1059,7 @@ Docker and Python availability is monitored independently.
 The core application can remain available when the Training
 environment is unavailable.
 
-The legacy Runner and Training arenas are not started automatically.
-Their replacement lifecycle is under development.
+The legacy Runner and Training arenas are not started automatically. Competition Arena has a separate managed simulation lifecycle. Its readiness must be checked before starting a competition.
 
 The optional PowerShell launcher uses the same Maven entry point:
 
@@ -1347,7 +1394,7 @@ REST APIs are exposed under `/api/v1`, with independent Practice Labs grouped un
 
 ### 12.3 Current Project Status
 
-The development baseline includes integrated Backend and Frontend, user/team management, scenarios, Cyber Range assets, Exercise lifecycle, managed runtime, SSH and Web practice workflows, events, evidence, assessment, automated/manual scoring, instructor review and publication, plus seven independent Practice Lab challenge implementations.
+The development baseline includes integrated Backend and Frontend, user/team management, scenarios, Cyber Range assets, Exercise lifecycle, managed runtime, SSH and Web practice workflows, events, evidence, assessment, automated/manual scoring, instructor review and publication, plus seven independent Practice Lab challenge implementations and the team competition extension described in Section 13.
 
 ### 12.4 Practice Labs Implementation Status
 
@@ -1371,6 +1418,7 @@ Practice Lab attempts and progress are integrated in newer challenges. Clean-ins
 
 ### 12.5 Development Priorities
 
+- Complete competition student acceptance, scoring, authorization and persistence regression.
 - Complete deferred student end-to-end acceptance, including WinWall, EduVault, AESVault and OSIVault.
 - Verify authorization, persistence, reset and scoring across challenges.
 - Verify clean-install migrations and repeatable seed behavior.
@@ -1379,6 +1427,68 @@ Practice Lab attempts and progress are integrated in newer challenges. Clean-ins
 - Keep documentation synchronized with verified source and runtime behavior.
 
 Specifications describe intended behavior. Current source code, configuration, migrations and verified runtime behavior determine implementation status.
+
+------------------------------------------------------------------------
+
+## 13. Team Competition (Attack–Defense CTF)
+
+### 13.1 Scope and architecture
+
+The competition extends the exercise-backed match engine with role-specific workspaces, a session-scoped fictional enterprise environment, sequential missions, telemetry, evidence, scoring and defensive competency summaries. RED activities are controlled security assessment puzzles using synthetic resources; BLUE activities focus on defensive investigation and configuration review. This is an educational simulation, not a live adversarial network or a production CTF service.
+
+| Component | Responsibility |
+|---|---|
+| `match/` | Match lifecycle, reservation and clock |
+| `competition/` | Competition scoring, missions and assessment |
+| `arena/` | Runtime readiness, telemetry, evidence and objectives |
+| `arena/workstation/` | Persistent simulated state and revision-checked actions |
+| `competition-mission/` (frontend) | Mission workspace, investigation and configuration tools |
+| `competition-assessment/` (frontend) | Defensive assessment and competency dashboards |
+
+### 13.2 Competition workflow
+
+```mermaid
+flowchart TD
+    A[Prepare exercise and participants] --> B[Create match]
+    B --> C[Prepare and verify Arena]
+    C --> D[Confirm readiness and start]
+    D --> E[Initialize missions and workstation]
+    E --> R[RED assessment workspace]
+    E --> BL[BLUE defensive workspace]
+    R --> V[Backend mission validation]
+    BL --> V
+    V --> W[WHITE supervision and review]
+    W --> S[Competition scoring and assessment]
+    S --> F[Finish and review match]
+```
+
+WHITE manages the match, monitors readiness, reviews submissions and evidence, and supervises scoring. RED and BLUE use their assigned workspaces. The backend enforces role, match state and readiness requirements. Match clocks support timed and unlimited modes.
+
+### 13.3 Mission campaign
+
+The Enterprise Cyber Defense Championship scenario defines 11 RED and 10 BLUE missions with sequential dependencies. Missions use generated training datasets, answer validation, submission history and progress. The Investigation Workbench provides record exploration, filtering and inspection. The BLUE Configuration Editor supports editing a fictional policy configuration, saving it atomically and validating its baseline on the server. Mission B08 includes a persisted practical-completion requirement. Other missions primarily use dataset-based investigation; full interactive practical validation across all 21 missions has not been established.
+
+### 13.4 Shared state and evaluation
+
+Migration 019 introduces `arena_shared_states`, keyed by Arena session, with JSONB state and a revision counter. Workstation operations are exposed under `/api/v1/matches/{matchId}/workstation` (GET, POST `/initialize`, POST `/actions`). Manager initialization and student actions are subject to backend authorization. Configuration edits affect only simulated state, not host services. Observation and recovery-plan entries are not independently verified merely because they are recorded. Baseline validation does not itself award competition points.
+
+Competition scoring uses the existing match score ledger and configured rules. Defensive assessment and competency summaries are separate from the original Exercise Assessment engine; automatic mapping of competition missions to Exercise Assessment criteria is outside the current scope.
+
+### 13.5 Development acceptance checkpoint
+
+| Check | Reported status |
+|---|---|
+| Backend compilation | PASS (556 Java source files) |
+| Frontend TypeScript and production build | PASS (2333 modules; non-blocking bundle-size warning) |
+| Migration 019 | Applied after database backup |
+| Match creation, preparation and start | PASS in main environment |
+| Arena readiness | READY reported in main environment |
+| Mission and workstation initialization | Requires explicit runtime confirmation |
+| Student RED/BLUE end-to-end workflow | Deferred |
+| Competition scoring and review end-to-end | Pending |
+| Full authorization, isolation and persistence regression | Pending |
+
+These are reported development checkpoints, not a fresh verification run. The latest local changes are not yet committed at the documented baseline. Complete student acceptance and scoring verification before declaring a final release. The pre-commit screening found no unwanted or oversized changed files; two configuration candidates were confirmed to use environment variables. Pattern screening is not a comprehensive security audit.
 
 ------------------------------------------------------------------------
 

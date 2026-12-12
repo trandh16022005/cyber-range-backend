@@ -39,6 +39,10 @@ public class MatchApplicationService {
     private final MatchManagementService management;
     private final MatchSchedulerGate schedulerGate;
 
+    private final com.cyberrange.backend.arena.service.ArenaMatchIntegrationService arenaIntegration;
+
+    private final com.cyberrange.backend.arena.service.ArenaReadinessGuard arenaReadiness;
+
     public MatchApplicationService(
             MatchRepository matches,
             MatchStateHistoryRepository histories,
@@ -46,7 +50,9 @@ public class MatchApplicationService {
             MatchAuthorizationService authorization,
             MatchClockService clock,
             MatchManagementService management,
-            MatchSchedulerGate schedulerGate
+            MatchSchedulerGate schedulerGate,
+            com.cyberrange.backend.arena.service.ArenaMatchIntegrationService arenaIntegration,
+            com.cyberrange.backend.arena.service.ArenaReadinessGuard arenaReadiness
     ) {
         this.matches = matches;
         this.histories = histories;
@@ -55,6 +61,8 @@ public class MatchApplicationService {
         this.clock = clock;
         this.management = management;
         this.schedulerGate = schedulerGate;
+        this.arenaIntegration = arenaIntegration;
+        this.arenaReadiness = arenaReadiness;
     }
 
     // ====================================
@@ -291,7 +299,16 @@ public class MatchApplicationService {
 
         String reason = request.reason().trim();
 
-        if (ready) {
+        if (ready && arenaIntegration.supports(
+                requireMatch(matchId))) {
+
+            arenaReadiness.requireReady(matchId);
+
+            reason = "Dedicated simulated Arena health verified; manually confirmed: "
+                    + reason;
+
+        } else if (ready) {
+
             var snapshot = runtime.refresh();
 
             if (!snapshot.managed()

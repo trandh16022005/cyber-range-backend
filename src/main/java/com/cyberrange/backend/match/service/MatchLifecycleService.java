@@ -1,5 +1,7 @@
 package com.cyberrange.backend.match.service;
 
+import com.cyberrange.backend.arena.service.ArenaMatchIntegrationService;
+
 import com.cyberrange.backend.common.exception.BusinessException;
 import com.cyberrange.backend.competition.service.MatchScoreInitializationService;
 import com.cyberrange.backend.competition.service.MatchResultFinalizationService;
@@ -24,6 +26,8 @@ import java.util.Objects;
 @Service
 public class MatchLifecycleService {
 
+    private final ArenaMatchIntegrationService arenaIntegration;
+
     private final MatchRepository matches;
     private final ExerciseRepository exercises;
     private final MatchClockService clock;
@@ -38,6 +42,7 @@ public class MatchLifecycleService {
     private final MatchResultFinalizationService competitionFinalization;
 
     public MatchLifecycleService(
+            ArenaMatchIntegrationService arenaIntegration,
             MatchRepository matches,
             ExerciseRepository exercises,
             MatchClockService clock,
@@ -52,6 +57,7 @@ public class MatchLifecycleService {
             MatchResultFinalizationService competitionFinalization
     ) {
         this.matches = matches;
+        this.arenaIntegration = arenaIntegration;
         this.exercises = exercises;
         this.clock = clock;
         this.reservations = reservations;
@@ -407,6 +413,8 @@ public class MatchLifecycleService {
                     "Use match creation service"
             );
         }
+
+        arenaIntegration.beforeTransition(match, action);
 
         match.updateLifecycle(
                 next,

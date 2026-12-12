@@ -1,3 +1,7 @@
+import DefensiveCompetencyDashboard from '../competition-assessment/DefensiveCompetencyDashboard'
+import CompetitionAssessmentDashboard from '../competition-assessment/CompetitionAssessmentDashboard'
+import MissionWorkspace from '../competition-mission/MissionWorkspace'
+import ArenaWorkspace from '../competition-arena/ArenaWorkspace'
 import {
     useCallback,
     useEffect,
@@ -911,6 +915,16 @@ export default function WhiteTeamPage() {
                                 : 'No ledger available'}
                         </p>
                     </Panel>
+
+                    <>
+    <MissionWorkspace matchId={match.id} side="WHITE" />
+                    <CompetitionAssessmentDashboard matchId={match.id} />
+                    <DefensiveCompetencyDashboard matchId={match.id} />
+    <ArenaWorkspace
+                        matchId={match.id}
+                        role="WHITE"
+                    />
+</>
 
                     <Panel title="Final Result">
                         {data.result ? (

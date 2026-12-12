@@ -1,3 +1,5 @@
+import MissionWorkspace from '../competition-mission/MissionWorkspace'
+import ArenaWorkspace from '../competition-arena/ArenaWorkspace'
 import { useEffect, useState } from 'react'
 import { Activity, Clock3, Trophy, RefreshCw } from 'lucide-react'
 
@@ -130,6 +132,14 @@ export default function RedTeamPage() {
                             {data.match.status}
                         </span>
                     </section>
+
+                    <>
+    <MissionWorkspace matchId={data.match.id} side="RED" />
+    <ArenaWorkspace
+                        matchId={data.match.id}
+                        role="RED"
+                    />
+</>
 
                     <section className="grid gap-4 md:grid-cols-3">
                         <div className="rounded-xl border border-red-800 bg-red-950/40 p-5 text-center">

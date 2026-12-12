@@ -272,6 +272,63 @@ public class MatchApplicationService {
     // VALIDATION
     // ====================================
 
+    @Transactional
+    public MatchResponse confirmArena(
+            Long matchId,
+            com.cyberrange.backend.match.dto.ArenaConfirmationRequest request,
+            boolean ready,
+            com.cyberrange.backend.runtime.RuntimeStatusService runtime
+    ) {
+        schedulerGate.requireReady();
+
+        var actor = authorization.requireManager();
+
+        if (!request.confirmed()) {
+            throw new BusinessException(
+                    "Explicit arena confirmation is required"
+            );
+        }
+
+        String reason = request.reason().trim();
+
+        if (ready) {
+            var snapshot = runtime.refresh();
+
+            if (!snapshot.managed()
+                    || !snapshot.manualRefreshAvailable()
+                    || snapshot.trainingEnvironmentStatus()
+                        != com.cyberrange.backend.runtime.TrainingEnvironmentStatus.AVAILABLE
+                    || snapshot.trainingEnvironmentCheckedAt() == null
+                    || snapshot.trainingEnvironmentCheckedAt()
+                        .isBefore(java.time.Instant.now().minusSeconds(30))) {
+
+                throw new BusinessException(
+                        "Training environment preflight is unavailable or failed"
+                );
+            }
+
+            reason = "General preflight passed; arena manually confirmed: "
+                    + reason;
+        } else {
+            reason = "Arena cleanup manually confirmed: " + reason;
+        }
+
+        Match match = lifecycle.confirmArena(
+                matchId,
+                request.expectedRevision(),
+                ready,
+                actor,
+                reason
+        );
+
+        MatchAccessRole role =
+                authorization.requireMatchAccess(
+                        match.getExercise().getId()
+                );
+
+        return toResponse(match, role);
+    }
+
     private Match requireMatch(Long matchId) {
 
         if (matchId == null || matchId <= 0) {

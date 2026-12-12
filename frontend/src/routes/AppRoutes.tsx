@@ -53,6 +53,7 @@ import AESVaultPage from '../features/practice-labs/aesvault/AESVaultPage'
 import OSIVaultPage from '../features/practice-labs/osivault/OSIVaultPage'
 
 import ProtectedRoute from './ProtectedRoute'
+import WhiteTeamPage from '../features/white-team/WhiteTeamPage'
 
 function AppRoutes() {
     return (
@@ -114,6 +115,10 @@ function AppRoutes() {
                                 <Route
                                     path="/lab-workflow"
                                     element={<LabWorkflowPage />}
+                                />
+                                <Route
+                                    path="/white-team"
+                                    element={<WhiteTeamPage />}
                                 />
                             </Route>
 

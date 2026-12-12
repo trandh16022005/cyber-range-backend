@@ -27,10 +27,14 @@ public class MatchController {
 
     private final MatchApplicationService application;
 
+    private final com.cyberrange.backend.runtime.RuntimeStatusService runtime;
+
     public MatchController(
-            MatchApplicationService application
+            MatchApplicationService application,
+            com.cyberrange.backend.runtime.RuntimeStatusService runtime
     ) {
         this.application = application;
+        this.runtime = runtime;
     }
 
     // ====================================
@@ -172,6 +176,32 @@ public class MatchController {
     // ====================================
     // ARCHIVE MATCH
     // ====================================
+
+    @PostMapping("/{id}/arena/confirm-ready")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INSTRUCTOR')")
+    public ApiResponse<MatchResponse> confirmReady(
+            @PathVariable Long id,
+            @Valid @RequestBody
+            com.cyberrange.backend.match.dto.ArenaConfirmationRequest request
+    ) {
+        return ApiResponse.success(
+                "Arena readiness confirmed",
+                application.confirmArena(id, request, true, runtime)
+        );
+    }
+
+    @PostMapping("/{id}/arena/confirm-release")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INSTRUCTOR')")
+    public ApiResponse<MatchResponse> confirmRelease(
+            @PathVariable Long id,
+            @Valid @RequestBody
+            com.cyberrange.backend.match.dto.ArenaConfirmationRequest request
+    ) {
+        return ApiResponse.success(
+                "Arena release confirmed",
+                application.confirmArena(id, request, false, runtime)
+        );
+    }
 
     @PostMapping("/{id}/archive")
     @PreAuthorize("hasRole('ADMIN')")

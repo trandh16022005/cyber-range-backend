@@ -239,6 +239,60 @@ public class MatchLifecycleService {
         );
     }
 
+    @Transactional
+    public Match confirmArena(
+            Long matchId,
+            long expectedRevision,
+            boolean ready,
+            User actor,
+            String reason
+    ) {
+        schedulerGate.requireReady();
+
+        actor = requireManagerActor(actor);
+
+        Match match = lockMatch(matchId);
+
+        requireRevision(match, expectedRevision);
+
+        if (match.isArchived()) {
+            throw new BusinessException(
+                    "Archived match cannot be modified"
+            );
+        }
+
+        if (reason == null || reason.isBlank()) {
+            throw new BusinessException(
+                    "Arena confirmation reason is required"
+            );
+        }
+
+        if (ready) {
+            validateConfiguration(match.getExercise());
+            teamValidation.validate(match.getExercise().getId());
+            reservations.requireReserved(match);
+        } else {
+            if (match.getStatus() != MatchStatus.FINISHED
+                    && match.getStatus() != MatchStatus.CANCELLED) {
+                throw new BusinessException(
+                        "Match status does not allow arena release"
+                );
+            }
+
+            reservations.requireReserved(match);
+        }
+
+        return apply(
+                match,
+                ready
+                        ? MatchAction.MARK_READY
+                        : MatchAction.RELEASE_ARENA,
+                actor,
+                reason,
+                clock.nowFor(match)
+        );
+    }
+
     private Match apply(
             Match match,
             MatchAction action,

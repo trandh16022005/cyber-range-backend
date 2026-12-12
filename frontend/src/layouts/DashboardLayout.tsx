@@ -17,6 +17,12 @@ function DashboardLayout() {
 
     const navigation = [
         {
+            name: 'WHITE Team',
+            path: '/white-team',
+            icon: Activity,
+            roles: ['ADMIN', 'INSTRUCTOR'],
+        },
+        {
             name: 'Dashboard',
             path: '/dashboard',
             icon: LayoutDashboard,
@@ -47,7 +53,7 @@ function DashboardLayout() {
             roles: ['ADMIN', 'INSTRUCTOR'],
         },
         {
-            name: 'Bài thực hành',
+            name: 'BÃ i thá»±c hÃ nh',
             path: '/my-labs',
             icon: Workflow,
             roles: ['STUDENT'],

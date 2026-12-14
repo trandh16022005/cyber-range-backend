@@ -6,6 +6,7 @@ import api from '../../services/api'
 import type { Assessment } from '../assessments/assessment.types'
 import type { ApiResponse } from '../exercises/exercise.types'
 import { getExerciseParticipants } from '../exercises/exerciseService'
+import { useAuth } from '../auth/AuthContext'
 
 interface Observation {
     id: number
@@ -142,8 +143,17 @@ function sshTeam(run: Practice) {
 }
 
 export function SshAssignments() {
+    const { token, role } = useAuth()
+
+    if (!token || role !== 'STUDENT') return null
+
+    return <SshAssignmentsContent key={token} />
+}
+
+function SshAssignmentsContent() {
     const { runs, error } = usePractice('/ssh-practice')
     const { search } = useLocation()
+
     return <section aria-labelledby="ssh-assignment-title" className="space-y-3">
         <h2 id="ssh-assignment-title" className="text-lg font-semibold">SSH</h2>
         {error && <p role="alert" className="text-red-700">{error}</p>}
@@ -159,6 +169,7 @@ export function SshAssignments() {
                     action={review?'Xem lại':run.state==='APPROVED'?'Vào thực hành':'Tiếp tục'}/>
             })}
         </div>
+
     </section>
 }
 

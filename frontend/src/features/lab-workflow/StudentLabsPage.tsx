@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router'
 import { SshAssignments } from './SshPracticePage'
 import { WebAssignments } from './WebPracticePage'
+import StudentSessionCatalog from '../ssh-interactive/components/StudentSessionCatalog'
 
 const filters = [['all','Tất cả'],['web','Web'],['ssh','SSH']] as const
 
@@ -18,6 +19,7 @@ export default function StudentLabsPage() {
                 onClick={()=>setParams(id==='all'?{}:{lab:id})}>{label}</button>)}
         </div>
         {selected!=='ssh' && <WebAssignments/>}
+        {selected!=='web' && <StudentSessionCatalog/>}
         {selected!=='web' && <SshAssignments/>}
     </main>
 }

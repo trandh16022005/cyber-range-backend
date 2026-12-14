@@ -16,6 +16,7 @@ import UserManagementPage from '../features/users/UserManagementPage'
 import TeamManagementPage from '../features/teams/TeamManagementPage'
 import ExerciseManagementPage from '../features/exercises/ExerciseManagementPage'
 import ExerciseDetailPage from '../features/exercises/ExerciseDetailPage'
+import SshInteractiveSessionPage from '../features/ssh-interactive/pages/SshInteractiveSessionPage'
 import AssessmentManagementPage from '../features/assessments/AssessmentManagementPage'
 import AssessmentDetailPage from '../features/assessments/AssessmentDetailPage'
 import LabWorkflowPage from '../features/lab-workflow/LabWorkflowPage'
@@ -102,6 +103,24 @@ function AppRoutes() {
                                 path="/exercises/:id"
                                 element={<ExerciseDetailPage />}
                             />
+
+                            {/* SSH Interactive Session */}
+                            <Route
+                                element={
+                                    <ProtectedRoute
+                                        allowedRoles={[
+                                            'ADMIN',
+                                            'INSTRUCTOR',
+                                            'STUDENT',
+                                        ]}
+                                    />
+                                }
+                            >
+                                <Route
+                                    path="/ssh-interactive/sessions/:sessionId"
+                                    element={<SshInteractiveSessionPage />}
+                                />
+                            </Route>
 
                             {/* ADMIN / INSTRUCTOR routes */}
                             <Route

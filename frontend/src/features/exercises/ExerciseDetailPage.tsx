@@ -11,6 +11,7 @@ import { getExerciseById } from './exerciseService'
 import type { Exercise } from './exercise.types'
 
 import ParticipantList from './components/ParticipantList'
+import ExerciseSessionEntryPanel from '../ssh-interactive/components/ExerciseSessionEntryPanel'
 import ExerciseLifecycleControls from './components/ExerciseLifecycleControls'
 import { useAuth } from '../auth/AuthContext'
 
@@ -31,6 +32,19 @@ function formatDate(value: string | null) {
 }
 
 function ExerciseDetailPage() {
+    const { token } = useAuth()
+    const { id } = useParams()
+
+    if (!token) return null
+
+    return (
+        <ExerciseDetailContent
+            key={JSON.stringify([id ?? '', token])}
+        />
+    )
+}
+
+function ExerciseDetailContent() {
     const { role } = useAuth()
     const { id } = useParams()
     const navigate = useNavigate()
@@ -40,8 +54,15 @@ function ExerciseDetailPage() {
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
+        let disposed = false
+
         const loadExercise = async () => {
-            if (!id || !/^\d+$/.test(id) || Number(id) <= 0) {
+            if (
+                !id ||
+                !/^\d+$/.test(id) ||
+                !Number.isSafeInteger(Number(id)) ||
+                Number(id) <= 0
+            ) {
                 setError('Invalid exercise ID.')
                 setLoading(false)
                 return
@@ -49,8 +70,17 @@ function ExerciseDetailPage() {
 
             try {
                 const result = await getExerciseById(Number(id))
+
+                if (disposed) return
+
+                if (result.id !== Number(id)) {
+                    throw new Error('Unexpected exercise response scope.')
+                }
+
                 setExercise(result)
             } catch (err: unknown) {
+                if (disposed) return
+
                 const message =
                     typeof err === 'object' &&
                     err !== null &&
@@ -66,11 +96,17 @@ function ExerciseDetailPage() {
 
                 setError(message ?? 'Failed to load exercise details.')
             } finally {
-                setLoading(false)
+                if (!disposed) {
+                    setLoading(false)
+                }
             }
         }
 
         void loadExercise()
+
+        return () => {
+            disposed = true
+        }
     }, [id])
 
     if (loading) {
@@ -249,6 +285,28 @@ function ExerciseDetailPage() {
                     </div>
                 </div>
             </div>
+
+            {/* SSH Interactive Session Discovery */}
+            {exercise.id === Number(id) &&
+                exercise.scenarioName.trim().toLowerCase() ===
+                    'ssh security incident response' &&
+                (
+                    role === 'ADMIN' ||
+                    role === 'INSTRUCTOR' ||
+                    role === 'STUDENT'
+                ) && (
+                    <ExerciseSessionEntryPanel
+                        key={`${exercise.id}:${role}`}
+                        exerciseId={exercise.id}
+                        allowCreate={
+                            (role === 'ADMIN' || role === 'INSTRUCTOR') &&
+                            (
+                                exercise.status === 'CREATED' ||
+                                exercise.status === 'READY'
+                            )
+                        }
+                    />
+                )}
 
             {/* Participant Management */}
             {(role === 'ADMIN' || role === 'INSTRUCTOR') && (

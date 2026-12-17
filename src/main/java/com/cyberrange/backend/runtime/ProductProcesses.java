@@ -65,8 +65,30 @@ final class ProductProcesses implements ApplicationRunner, ApplicationListener<C
             var viteEnvironment = new HashMap<>(tools.childEnvironment());
             viteEnvironment.keySet().removeIf(name -> name.startsWith("DOCKER_"));
             viteEnvironment.put("VITE_BACKEND_PROXY_TARGET", ManagedRuntime.BACKEND);
-            frontend = job.start(List.of(tools.node(), "node_modules/vite/bin/vite.js", "--host", "127.0.0.1",
-                            "--port", Integer.toString(ManagedRuntime.FRONTEND_PORT), "--strictPort"),
+            boolean lanDemo = "true".equalsIgnoreCase(
+                    System.getenv("CYBER_RANGE_LAN_DEMO"));
+
+            var frontendCommand = new java.util.ArrayList<String>();
+            frontendCommand.add(tools.node());
+            frontendCommand.add("node_modules/vite/bin/vite.js");
+
+            if (lanDemo) {
+                if (!Files.isRegularFile(
+                        tools.root().resolve("frontend/dist/index.html"))) {
+                    throw new IllegalStateException(
+                            "Build the frontend before starting LAN Demo Mode.");
+                }
+                frontendCommand.add("preview");
+            }
+
+            frontendCommand.addAll(List.of(
+                    "--host", lanDemo ? "0.0.0.0" : "127.0.0.1",
+                    "--port", Integer.toString(ManagedRuntime.FRONTEND_PORT),
+                    "--strictPort"));
+
+            LOG.info("Frontend mode: {}", lanDemo ? "LAN_DEMO" : "LOCAL");
+
+            frontend = job.start(frontendCommand,
                     tools.root().resolve("frontend"), viteEnvironment, frontendLog);
             awaitFrontend();
             frontendReady = true;

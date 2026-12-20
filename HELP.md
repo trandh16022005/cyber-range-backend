@@ -498,5 +498,4 @@ Never commit secrets, database backups, runtime logs or generated build artifact
 Use current source code, configuration and verified runtime behavior when troubleshooting implementation issues.
 
 ---
-
 This document is intended as a practical technical reference for developers maintaining the Cyber Range platform.

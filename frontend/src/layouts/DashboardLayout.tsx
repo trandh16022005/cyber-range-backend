@@ -66,7 +66,7 @@ function DashboardLayout() {
             roles: ['ADMIN', 'INSTRUCTOR'],
         },
         {
-            name: 'BÃ i thá»±c hÃ nh',
+            name: 'Training Exercises',
             path: '/my-labs',
             icon: Workflow,
             roles: ['STUDENT'],

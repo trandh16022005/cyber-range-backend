@@ -474,7 +474,7 @@ No production-readiness or comprehensive security-audit claim is made.
 
 **Project:** Xây dựng nền tảng Cyber Range phục vụ đào tạo, thực hành và đánh giá kỹ năng an toàn thông tin
 
-**Author:** Trần Duy Hòa
+**Author:** Trần Duy Hòa (trandh12022005)
 
 **Repository:** [trandh16022005/cyber-range-backend](https://github.com/trandh16022005/cyber-range-backend)
 

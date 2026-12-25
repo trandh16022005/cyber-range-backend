@@ -1,0 +1,978 @@
+.tlsvault {
+    --tls-primary: #4f46e5;
+    --tls-bg: #f8fafc;
+    --tls-surface: #ffffff;
+    --tls-text: #0f172a;
+    --tls-muted: #64748b;
+    --tls-border: #e2e8f0;
+
+    color-scheme: light;
+    min-height: 100vh;
+    background: var(--tls-bg);
+    color: var(--tls-text);
+    padding: clamp(16px, 3vw, 32px);
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+.tlsvault *,
+.tlsvault *::before,
+.tlsvault *::after {
+    box-sizing: border-box;
+}
+
+.tlsvault h1,
+.tlsvault h2,
+.tlsvault p {
+    margin: 0;
+}
+
+.tlsvault h1 {
+    font-size: 32px;
+    font-weight: 750;
+    letter-spacing: -1px;
+}
+
+.tlsvault h2 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.tlsvault p {
+    color: var(--tls-muted);
+    line-height: 1.7;
+}
+
+.tlsvault .tls-header,
+.tlsvault .tls-panel,
+.tlsvault .tls-navigator {
+    background: var(--tls-surface);
+    border: 1px solid var(--tls-border);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.tlsvault .tls-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.tlsvault .tls-brand-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    color: var(--tls-primary);
+    background: #eef2ff;
+}
+
+.tlsvault .tls-eyebrow {
+    color: var(--tls-primary);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.2px;
+}
+
+.tlsvault .tls-incident,
+.tlsvault .tls-toolbar,
+.tlsvault .tls-actions,
+.tlsvault .tls-mission-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tlsvault .tls-incident {
+    margin: 24px 0 16px;
+    color: var(--tls-muted);
+    font-size: 13px;
+}
+
+.tlsvault .tls-simulation {
+    background: #f0fdf4;
+    color: #166534;
+    padding: 5px 10px;
+    border-radius: 6px;
+}
+
+.tlsvault .tls-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.tlsvault .tls-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--tls-border);
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.tlsvault .tls-stat svg {
+    color: var(--tls-primary);
+}
+
+.tlsvault .tls-stat span {
+    color: var(--tls-muted);
+    font-size: 13px;
+}
+
+.tlsvault .tls-stat strong {
+    font-size: 27px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tlsvault .tls-progress {
+    height: 7px;
+    margin-top: 20px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.tlsvault .tls-progress > div {
+    height: 100%;
+    background: var(--tls-primary);
+}
+
+.tlsvault .tls-toolbar {
+    padding: 18px 0;
+    font-size: 13px;
+    color: var(--tls-muted);
+}
+
+.tlsvault .tls-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--tls-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--tls-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tlsvault .tls-button:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.tlsvault .tls-primary {
+    background: var(--tls-primary);
+    border-color: var(--tls-primary);
+    color: #fff;
+}
+
+.tlsvault .tls-primary:hover:not(:disabled) {
+    background: #4338ca;
+}
+
+.tlsvault .tls-danger {
+    color: #b91c1c;
+}
+
+.tlsvault button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.tlsvault button:focus-visible {
+    outline: 3px solid #818cf8;
+    outline-offset: 3px;
+}
+
+.tlsvault .tls-workspace {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.tlsvault .tls-navigator {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+}
+
+.tlsvault .tls-mission-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    padding: 16px;
+    border: 1px solid var(--tls-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--tls-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.tlsvault .tls-mission-card.is-selected {
+    background: #eef2ff;
+    border-color: #818cf8;
+}
+
+.tlsvault .tls-mission-top {
+    color: var(--tls-primary);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tlsvault .tls-mission-card small {
+    color: var(--tls-muted);
+    font-size: 12px;
+}
+
+.tlsvault .tls-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.tlsvault .tls-welcome {
+    align-items: center;
+    text-align: center;
+    padding: 48px 24px;
+}
+
+.tlsvault .tls-welcome > svg {
+    color: var(--tls-primary);
+}
+
+.tlsvault .tls-welcome p {
+    max-width: 620px;
+}
+
+.tlsvault .tls-briefing-grid {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 10px 0;
+}
+
+.tlsvault .tls-briefing-grid > div {
+    background: #f8fafc;
+    border: 1px solid var(--tls-border);
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.tlsvault .tls-divider {
+    border-top: 1px solid var(--tls-border);
+}
+
+.tlsvault .tls-mission-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--tls-muted);
+}
+
+.tlsvault .tls-notice {
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
+    color: #3730a3;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 13px;
+}
+
+.tlsvault .tls-error {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+    margin-bottom: 16px;
+}
+
+.tlsvault .tls-success {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #bbf7d0;
+}
+
+.tlsvault .tls-key {
+    padding: 14px;
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    color: #166534;
+    border-radius: 8px;
+    font-family: monospace;
+    overflow-wrap: anywhere;
+}
+
+.tlsvault .tls-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, .4);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+}
+
+.tlsvault .tls-dialog {
+    width: min(440px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 28px;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.tlsvault .tls-footer {
+    text-align: center;
+    color: var(--tls-muted);
+    font-size: 12px;
+    padding: 24px 0 8px;
+}
+
+@media (max-width: 850px) {
+    .tlsvault .tls-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .tlsvault .tls-stats {
+        gap: 8px;
+    }
+
+    .tlsvault .tls-stat {
+        padding: 12px;
+    }
+
+    .tlsvault .tls-stat strong {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tlsvault .tls-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .tlsvault .tls-header,
+    .tlsvault .tls-panel {
+        padding: 16px;
+    }
+}
+
+/* TLSVault Protocol Analyzer */
+
+.tlsvault .tls-protocol,
+.tlsvault .tls-assessment {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.tlsvault .tls-tool-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tlsvault .tls-tool-heading > svg {
+    color: var(--tls-primary);
+    flex-shrink: 0;
+}
+
+.tlsvault .tls-tool-heading h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.tlsvault .tls-tool-heading p {
+    font-size: 12px;
+}
+
+.tlsvault .tls-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--tls-border);
+    border-radius: 10px;
+}
+
+.tlsvault .tls-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.tlsvault .tls-data-table th {
+    padding: 14px;
+    text-align: left;
+    background: #f1f5f9;
+    color: var(--tls-muted);
+    font-weight: 600;
+}
+
+.tlsvault .tls-data-table td {
+    padding: 14px;
+    border-top: 1px solid var(--tls-border);
+    color: var(--tls-text);
+}
+
+.tlsvault .tls-data-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.tlsvault .tls-assessment {
+    border: 1px solid var(--tls-border);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.tlsvault .tls-assessment fieldset {
+    min-width: 0;
+    border: 1px solid var(--tls-border);
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.tlsvault .tls-assessment legend {
+    padding: 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tlsvault .tls-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.tlsvault .tls-choice:hover {
+    background: #f8fafc;
+}
+
+.tlsvault .tls-choice input {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    accent-color: var(--tls-primary);
+}
+
+.tlsvault .tls-choice small {
+    color: var(--tls-muted);
+    overflow-wrap: anywhere;
+}
+
+/* TLSVault Cryptography Workbench */
+
+.tlsvault .tls-crypto-mission,
+.tlsvault .tls-crypto-tool {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.tlsvault .tls-crypto-tool {
+    padding: 22px;
+    border: 1px solid var(--tls-border);
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.tlsvault .tls-crypto-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(130px, 1fr)
+    );
+    gap: 12px;
+}
+
+.tlsvault .tls-crypto-value {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid var(--tls-border);
+    border-radius: 8px;
+}
+
+.tlsvault .tls-crypto-value small {
+    font-size: 12px;
+    color: var(--tls-muted);
+}
+
+.tlsvault .tls-crypto-value strong {
+    font-size: 22px;
+    color: var(--tls-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.tlsvault .tls-crypto-tool fieldset {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--tls-border);
+    border-radius: 8px;
+}
+
+.tlsvault .tls-crypto-tool legend {
+    padding: 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tlsvault .tls-crypto-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.tlsvault .tls-crypto-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.tlsvault .tls-crypto-field strong {
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.tlsvault .tls-crypto-field code {
+    font-size: 13px;
+    padding: 10px;
+    background: #eef2ff;
+    color: #4338ca;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.tlsvault .tls-crypto-field input,
+.tlsvault .tls-crypto-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.tlsvault .tls-crypto-field textarea {
+    resize: vertical;
+    overflow-wrap: anywhere;
+}
+
+.tlsvault .tls-crypto-field textarea[readonly] {
+    background: #f8fafc;
+}
+
+.tlsvault .tls-crypto-field input:focus,
+.tlsvault .tls-crypto-field textarea:focus {
+    outline: 2px solid #818cf8;
+    outline-offset: 1px;
+}
+
+.tlsvault .tls-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--tls-muted);
+}
+
+@media (max-width: 650px) {
+    .tlsvault .tls-crypto-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .tlsvault .tls-crypto-tool {
+        padding: 16px;
+    }
+}
+
+/* TLSVault Certificate and Security Policy */
+
+.tlsvault .tls-certificate-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.tlsvault .tls-certificate-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--tls-border);
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.tlsvault .tls-certificate-card:hover {
+    border-color: #a5b4fc;
+}
+
+.tlsvault .tls-certificate-card.is-selected {
+    border-color: #6366f1;
+    background: #eef2ff;
+    outline: 1px solid #6366f1;
+}
+
+.tlsvault .tls-certificate-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tlsvault .tls-certificate-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tlsvault .tls-certificate-header strong {
+    font-family: monospace;
+    font-size: 14px;
+}
+
+.tlsvault .tls-certificate-header small {
+    font-size: 12px;
+    color: var(--tls-muted);
+    overflow-wrap: anywhere;
+}
+
+.tlsvault .tls-certificate-header input,
+.tlsvault .tls-policy-option input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--tls-primary);
+}
+
+.tlsvault .tls-certificate-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.tlsvault .tls-certificate-check svg {
+    flex-shrink: 0;
+}
+
+.tlsvault .tls-certificate-check strong {
+    margin-left: auto;
+    font-size: 10px;
+    letter-spacing: .5px;
+}
+
+.tlsvault .tls-certificate-check.is-valid {
+    color: #15803d;
+}
+
+.tlsvault .tls-certificate-check.is-invalid {
+    color: #b91c1c;
+}
+
+.tlsvault .tls-policy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tlsvault .tls-policy-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--tls-border);
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.tlsvault .tls-policy-option.is-enabled {
+    border-color: #a5b4fc;
+    background: #f5f7ff;
+}
+
+.tlsvault .tls-policy-option input {
+    margin-top: 3px;
+}
+
+.tlsvault .tls-policy-option strong {
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.tlsvault .tls-policy-option p {
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+.tlsvault .tls-policy-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--tls-muted);
+}
+
+.tlsvault .tls-policy-progress strong {
+    color: var(--tls-primary);
+}
+
+.tlsvault .tls-policy-progress + .tls-progress {
+    margin-top: 0;
+}
+
+.tlsvault .tls-policy-footnote {
+    font-size: 12px;
+    color: var(--tls-muted);
+}
+
+@media (max-width: 720px) {
+    .tlsvault .tls-certificate-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* TLSVault Hint Panel and Final Debrief */
+
+.tlsvault .tls-hint-panel .tls-tool-heading > svg {
+    color: #d97706;
+}
+
+.tlsvault .tls-hint-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.tlsvault .tls-penalty {
+    color: #b45309 !important;
+}
+
+.tlsvault .tls-positive {
+    color: #15803d;
+}
+
+.tlsvault .tls-hint-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--tls-border);
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.tlsvault .tls-hint-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tlsvault .tls-hint-heading > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.tlsvault .tls-hint-heading strong {
+    font-size: 13px;
+}
+
+.tlsvault .tls-hint-heading small {
+    color: var(--tls-muted);
+    font-size: 12px;
+}
+
+.tlsvault .tls-hint-content {
+    padding: 14px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    color: #92400e;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tlsvault .tls-debrief {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.tlsvault .tls-debrief-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+    padding: 24px 12px;
+}
+
+.tlsvault .tls-debrief-hero h2 {
+    font-size: clamp(24px, 3vw, 32px);
+}
+
+.tlsvault .tls-debrief-hero p {
+    max-width: 560px;
+}
+
+.tlsvault .tls-trophy-icon {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.tlsvault .tls-debrief-mission {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tlsvault .tls-debrief-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.tlsvault .tls-debrief-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.tlsvault .tls-debrief-row small {
+    color: var(--tls-muted);
+    font-size: 12px;
+}
+
+.tlsvault .tls-completion-progress {
+    margin-top: 0;
+}
+
+.tlsvault .tls-completion-progress > div {
+    background: #16a34a;
+}
+
+.tlsvault .tls-debrief-key {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.tlsvault .tls-debrief-key code {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.tlsvault .tls-debrief-key svg {
+    flex-shrink: 0;
+}
+
+.tlsvault .tls-final-flag {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 12px;
+    color: #166534;
+}
+
+.tlsvault .tls-final-flag .tls-tool-heading > svg {
+    color: #15803d;
+}
+
+.tlsvault .tls-final-flag > code {
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.tlsvault .tls-outcomes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tlsvault .tls-outcomes > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.tlsvault .tls-outcomes svg {
+    color: #15803d;
+    flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+    .tlsvault .tls-hint-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .tlsvault .tls-hint-heading {
+        flex-wrap: wrap;
+    }
+
+    .tlsvault .tls-final-flag {
+        padding: 16px;
+    }
+}

@@ -50,6 +50,9 @@ import WinWallPage from '../features/practice-labs/winwall/WinWallPage'
 // AESVault - The Encrypted Secret
 import AESVaultPage from '../features/practice-labs/aesvault/AESVaultPage'
 
+// TLSVault - The Broken Handshake
+import TLSVaultPage from '../features/practice-labs/tlsvault/TLSVaultPage'
+
 // OSIVault - The Last Signal
 import OSIVaultPage from '../features/practice-labs/osivault/OSIVaultPage'
 
@@ -228,6 +231,12 @@ function AppRoutes() {
                                 <Route
                                     path="/practice-labs/cryptography/aesvault"
                                     element={<AESVaultPage />}
+                                />
+
+                                {/* TLSVault - The Broken Handshake */}
+                                <Route
+                                    path="/practice-labs/cryptography/tlsvault"
+                                    element={<TLSVaultPage />}
                                 />
 
                                 {/* OSIVault - The Last Signal */}

@@ -88,6 +88,15 @@ const AESVAULT_CHALLENGE_PATH =
 // OSIVAULT CONFIGURATION
 // ==================================================
 
+// ==================================================
+// TLSVAULT CONFIGURATION
+// ==================================================
+
+const TLSVAULT_LAB_SLUG = 'cryptography-tlsvault'
+
+const TLSVAULT_CHALLENGE_PATH =
+    '/practice-labs/cryptography/tlsvault'
+
 const OSIVAULT_LAB_SLUG = 'osivault'
 
 const OSIVAULT_CHALLENGE_PATH =
@@ -282,6 +291,18 @@ function PracticeLabCatalogPage() {
     // OSIVAULT CHALLENGE
     // ==================================================
 
+    // ==================================================
+    // TLSVAULT CHALLENGE
+    // ==================================================
+
+    const tlsVaultLab = labs.find(
+        lab =>
+            lab.categorySlug === 'cryptography' &&
+            lab.slug === TLSVAULT_LAB_SLUG &&
+            lab.status === 'PUBLISHED' &&
+            lab.labType === 'SIMULATION'
+    )
+
     const osiVaultLab = labs.find(
         lab =>
             lab.categorySlug === 'security-fundamentals' &&
@@ -306,6 +327,7 @@ function PracticeLabCatalogPage() {
             lab.id !== eduVaultLab?.id &&
             lab.id !== winWallLab?.id &&
             lab.id !== aesVaultLab?.id &&
+            lab.id !== tlsVaultLab?.id &&
             lab.id !== osiVaultLab?.id
     )
 
@@ -319,6 +341,7 @@ function PracticeLabCatalogPage() {
         (eduVaultLab ? 1 : 0) +
         (winWallLab ? 1 : 0) +
         (aesVaultLab ? 1 : 0) +
+        (tlsVaultLab ? 1 : 0) +
         (osiVaultLab ? 1 : 0)
 
     return (
@@ -1139,6 +1162,124 @@ function PracticeLabCatalogPage() {
                                                    hover:text-blue-800"
                                     >
                                         Xem chi tiết bài thực hành
+                                    </Link>
+
+                                </article>
+                            )}
+
+                            {/* TLSVAULT CHALLENGE CARD */}
+                            {tlsVaultLab && (
+                                <article className="flex flex-col rounded-xl border border-indigo-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+
+                                    <div className="flex items-center justify-between gap-3">
+
+                                        <div className="rounded-lg bg-indigo-50 p-3">
+                                            <Shield
+                                                size={26}
+                                                className="text-indigo-600"
+                                            />
+                                        </div>
+
+                                        <span className={`rounded-full px-3 py-1 text-xs font-medium ${difficultyStyles[tlsVaultLab.difficulty]}`}>
+                                            {difficultyLabels[tlsVaultLab.difficulty]}
+                                        </span>
+
+                                    </div>
+
+                                    <h3 className="mt-4 text-lg font-semibold text-slate-800">
+                                        {tlsVaultLab.title}
+                                    </h3>
+
+                                    <p className="mt-1 text-xs font-medium text-indigo-600">
+                                        Cryptography - Secure Communication
+                                    </p>
+
+                                    <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-500">
+                                        {tlsVaultLab.description}
+                                    </p>
+
+                                    <div className="mt-4 rounded-lg border border-indigo-100 bg-indigo-50 p-3">
+
+                                        <p className="text-xs font-semibold text-indigo-700">
+                                            Cryptography Investigation
+                                        </p>
+
+                                        <div className="mt-3 space-y-2 text-xs text-slate-700">
+                                            {[
+                                                '01 - HTTPS and TLS Analysis',
+                                                '02 - RSA, AES and SHA-256',
+                                                '03 - Certificate and Security Policy',
+                                            ].map(item => (
+                                                <div
+                                                    key={item}
+                                                    className="rounded-md bg-white px-3 py-2"
+                                                >
+                                                    {item}
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                    </div>
+
+                                    <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+
+                                        {[
+                                            ['Missions', '3'],
+                                            ['Mission Keys', '3'],
+                                            ['Final Flag', '1'],
+                                        ].map(([label, value]) => (
+                                            <div
+                                                key={label}
+                                                className="rounded-lg border border-slate-200 bg-slate-50 p-2"
+                                            >
+                                                <p className="text-lg font-bold text-indigo-600">
+                                                    {value}
+                                                </p>
+
+                                                <p className="text-xs text-slate-500">
+                                                    {label}
+                                                </p>
+                                            </div>
+                                        ))}
+
+                                    </div>
+
+                                    <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
+
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Clock size={16} />
+                                            {tlsVaultLab.estimatedMinutes} minutes
+                                        </div>
+
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Trophy size={16} />
+                                            {tlsVaultLab.maxScore} maximum points
+                                        </div>
+
+                                        <div className="flex items-center gap-2 text-sm text-slate-600">
+                                            <Layers size={16} />
+                                            {labTypeLabels[tlsVaultLab.labType]}
+                                        </div>
+
+                                    </div>
+
+                                    <Link
+                                        to={TLSVAULT_CHALLENGE_PATH}
+                                        className="mt-5 flex items-center justify-between rounded-lg bg-indigo-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <Play size={17} />
+                                            Start / Continue
+                                        </span>
+
+                                        <ArrowRight size={18} />
+                                    </Link>
+
+                                    <Link
+                                        to={`/practice-labs/labs/${encodeURIComponent(tlsVaultLab.slug)}`}
+                                        className="mt-3 text-center text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                                    >
+                                        View Lab Details
                                     </Link>
 
                                 </article>

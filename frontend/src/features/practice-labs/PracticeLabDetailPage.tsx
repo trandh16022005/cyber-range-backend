@@ -87,6 +87,15 @@ const AESVAULT_CHALLENGE_PATH =
 // OSIVAULT CONFIGURATION
 // ==================================================
 
+// ==================================================
+// TLSVAULT CONFIGURATION
+// ==================================================
+
+const TLSVAULT_LAB_SLUG = 'cryptography-tlsvault'
+
+const TLSVAULT_CHALLENGE_PATH =
+    '/practice-labs/cryptography/tlsvault'
+
 const OSIVAULT_LAB_SLUG = 'osivault'
 
 const OSIVAULT_CHALLENGE_PATH =
@@ -259,6 +268,18 @@ function PracticeLabDetailPage() {
     // ==================================================
     // OSIVAULT WORKSPACE
     // ==================================================
+
+    // ==================================================
+    // TLSVAULT WORKSPACE
+    // ==================================================
+
+    const isTLSVault =
+        lab?.slug === TLSVAULT_LAB_SLUG &&
+        lab.workspaceType === 'TLSVAULT' &&
+        lab.workspaceVersion === 1 &&
+        lab.categorySlug === 'cryptography' &&
+        lab.status === 'PUBLISHED' &&
+        lab.labType === 'SIMULATION'
 
     const isOSIVault =
         lab?.slug === OSIVAULT_LAB_SLUG &&
@@ -1100,6 +1121,117 @@ function PracticeLabDetailPage() {
 
                                     <p className="mt-3 text-center text-xs text-slate-500">
                                         Virtual Simulation - Synthetic Cryptographic Data
+                                    </p>
+
+                                </>
+                            ) : isTLSVault ? (
+                                <>
+                                    {/* TLSVAULT WORKSPACE */}
+
+                                    <div className="mt-4 rounded-lg border border-indigo-100 bg-indigo-50 p-4">
+
+                                        <div className="flex items-center gap-3">
+
+                                            <div className="shrink-0 rounded-lg bg-white p-3">
+                                                <Shield
+                                                    size={26}
+                                                    className="text-indigo-600"
+                                                />
+                                            </div>
+
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-medium text-indigo-600">
+                                                    Cryptography
+                                                </p>
+
+                                                <p className="mt-1 text-lg font-semibold text-slate-800">
+                                                    TLSVault
+                                                </p>
+                                            </div>
+
+                                        </div>
+
+                                        <p className="mt-3 text-sm font-semibold text-indigo-700">
+                                            The Broken Handshake
+                                        </p>
+
+                                        <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                            Investigate a fictional communication security incident
+                                            through three connected educational missions.
+                                        </p>
+
+                                        <div className="mt-4 space-y-2">
+
+                                            {[
+                                                ['01', 'The Broken Connection', '25 pts'],
+                                                ['02', 'The RSA Secret', '45 pts'],
+                                                ['03', 'Restore the Trust', '30 pts'],
+                                            ].map(([number, title, score]) => (
+                                                <div
+                                                    key={number}
+                                                    className="flex items-center gap-3 rounded-lg border border-indigo-100 bg-white p-3"
+                                                >
+                                                    <span className="font-mono text-xs font-bold text-indigo-600">
+                                                        {number}
+                                                    </span>
+
+                                                    <span className="flex-1 text-xs font-medium text-slate-700">
+                                                        {title}
+                                                    </span>
+
+                                                    <span className="text-xs font-semibold text-indigo-600">
+                                                        {score}
+                                                    </span>
+                                                </div>
+                                            ))}
+
+                                        </div>
+
+                                        <div className="mt-4 space-y-3 border-t border-indigo-100 pt-3">
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Clock size={15} />
+                                                {lab.estimatedMinutes} minutes
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Trophy size={15} />
+                                                {lab.maxScore} maximum points
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs text-slate-600">
+                                                <Layers size={15} />
+                                                {labTypeLabels[lab.labType]}
+                                            </div>
+
+                                        </div>
+
+                                        <div className="mt-4 rounded-lg border border-indigo-200 bg-white p-3">
+
+                                            <p className="text-xs font-semibold text-indigo-700">
+                                                Persistent Investigation
+                                            </p>
+
+                                            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                                Progress is saved by the backend.
+                                                Complete missions, collect keys,
+                                                and unlock the final debrief.
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <Link
+                                        to={TLSVAULT_CHALLENGE_PATH}
+                                        className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                                    >
+                                        <Play size={18} />
+                                        Start / Continue Investigation
+                                    </Link>
+
+                                    <p className="mt-3 text-center text-xs text-slate-500">
+                                        Educational Simulation - Synthetic Data
                                     </p>
 
                                 </>

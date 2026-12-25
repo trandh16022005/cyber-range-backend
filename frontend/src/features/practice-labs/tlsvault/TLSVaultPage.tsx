@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 
 import {
     RefreshCw,
     ShieldCheck,
     ArrowRight,
+    ArrowLeft,
 } from 'lucide-react'
 
 import { TLSVaultHeader } from './components/TLSVaultHeader'
@@ -22,6 +24,7 @@ import type { MissionId } from './tlsvault.types'
 import './tlsvault.css'
 
 export default function TLSVaultPage() {
+    const navigate = useNavigate()
     const lab = useTLSVaultSession()
 
     const [selection, setSelection] =
@@ -61,6 +64,19 @@ export default function TLSVaultPage() {
 
     return (
         <div className="tlsvault">
+            <button
+                type="button"
+                className="tls-button"
+                style={{
+                    marginBottom: 16,
+                    width: 'fit-content',
+                }}
+                onClick={() => navigate('/practice-labs/categories/cryptography')}
+            >
+                <ArrowLeft size={16} />
+                Back to Cryptography
+            </button>
+
             <TLSVaultHeader session={session} />
 
             <div className="tls-toolbar">
